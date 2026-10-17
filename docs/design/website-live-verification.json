@@ -1,0 +1,47 @@
+{
+  "checkedOn": "2026-10-17",
+  "origin": "https://ai-ireland-staging.stevenkearney.workers.dev",
+  "websiteReleaseVersion": "c6f5bed3-108b-4485-ac6c-d3da52d95ba6",
+  "concurrentAssessmentDiagnosticVersion": "9dab669a-37c6-4d65-a6cf-6ab4b251cc4a",
+  "sourceSnapshot": "2026-10-17T11:01:39.884Z",
+  "records": 639,
+  "posts": 524,
+  "pages": 114,
+  "products": 1,
+  "identifiedEpisodes": 246,
+  "liveChecks": {
+    "mirrorHtmlMatchesGeneratedBytes": 639,
+    "originalPathsReturning200": 639,
+    "curatedRoutesMatchingLocal": 11,
+    "archiveAndFilterRoutesMatchingLocal": 6,
+    "healthStatus": 200,
+    "unknownPathStatus": 404,
+    "invalidPageStatus": 400,
+    "mobileFeaturedImageDecoded": true,
+    "mobileHorizontalOverflow": false,
+    "accountMutations": 0
+  },
+  "releaseGate": {
+    "command": "AI_IRELAND_TEST_OUTPUT_DIR=/tmp/ai-ireland-full-site-release-final pnpm check:all",
+    "unitAndIntegrationTests": 141,
+    "browserTests": 44,
+    "coverage": {
+      "lines": 99.59,
+      "branches": 97.56,
+      "statements": 98.43,
+      "functions": 98.35
+    },
+    "allPerFileThresholdsPassed": true
+  },
+  "protectedPageBodiesUnavailable": 3,
+  "assessmentComparison": {
+    "unchangedFromWebsiteBaseline": false,
+    "explanation": "A separate active loading investigation changed the assessment HTML during live verification. Its temporary/instrumented builds and host reliability are outside the website release checks."
+  },
+  "limitations": [
+    "Protected page bodies require a source export and access controls.",
+    "Imported media retain source hosting; original forms and checkout remain linked.",
+    "No production domain or DNS change.",
+    "Release gate ran before concurrent assessment diagnostic edits."
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "site": "https://aiireland.ie",
+  "fetchedAt": "2026-10-17T11:01:39.884Z",
+  "collections": {
+    "posts": {
+      "total": 524,
+      "pages": 6,
+      "sha256": "bacf0ae1ba7d283590f90c4cc5c404dcf841317bc3b9474fa8ab8be4cf920453"
+    },
+    "pages": {
+      "total": 114,
+      "pages": 2,
+      "sha256": "4ccf14cf012ffa7b84810dd6fef0fbf74782d37aad8d8ea929bdbb0ad123fdeb"
+    },
+    "product": {
+      "total": 1,
+      "pages": 1,
+      "sha256": "c590cea34e14b92457039da6769ba8366ace3c77caff4548fc184745e6f0db83"
+    },
+    "categories": {
+      "total": 44,
+      "pages": 1,
+      "sha256": "87124da9a88cc145ae80fe28e265f5740dcbce8fb632d38830ab8b68c174f6e9"
+    },
+    "tags": {
+      "total": 1291,
+      "pages": 13,
+      "sha256": "705c202634547461dce319dd041dc35e6bb14e7a5e10885eee2d988bffe9f9b7"
+    }
+  },
+  "featuredImages": 549,
+  "publicContentTypes": {
+    "product": "imported",
+    "jetpack-portfolio": 0,
+    "jp_pay_product": 0,
+    "wpuf_subscription": 0
+  }
+}

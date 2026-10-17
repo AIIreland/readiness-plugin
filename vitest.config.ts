@@ -1,0 +1,42 @@
+import { defineConfig } from 'vitest/config';
+import { fileURLToPath } from 'node:url';
+const aliases = Object.fromEntries(
+  ['contracts', 'domain', 'application', 'adapters'].map((name) => [
+    `@ai-ireland/${name}`,
+    fileURLToPath(new URL(`./packages/${name}/src/index.ts`, import.meta.url)),
+  ]),
+);
+export default defineConfig({
+  resolve: {
+    alias: {
+      ...aliases,
+      'cloudflare:workers': fileURLToPath(
+        new URL('./tests/cloudflare-runtime.ts', import.meta.url),
+      ),
+    },
+  },
+  test: {
+    include: ['tests/unit/**/*.test.{ts,tsx}', 'tests/integration/**/*.test.ts'],
+    environment: 'node',
+    server: { deps: { inline: ['@cloudflare/workers-oauth-provider'] } },
+    setupFiles: ['tests/setup.ts'],
+    coverage: {
+      provider: 'v8',
+      include: ['packages/*/src/**/*.{ts,tsx}', 'apps/*/src/**/*.{ts,tsx}'],
+      exclude: ['**/*.d.ts', '**/*.generated.*'],
+      reporter: ['text', 'html', 'json-summary'],
+      thresholds: {
+        perFile: true,
+        lines: 80,
+        statements: 80,
+        functions: 80,
+        branches: 80,
+        'packages/contracts/src/**': { lines: 95, branches: 95 },
+        'packages/domain/src/**': { lines: 95, branches: 95 },
+        'packages/application/src/**': { lines: 95, branches: 95 },
+        'packages/adapters/src/auth.ts': { lines: 95, branches: 95 },
+        'packages/adapters/src/identity.ts': { lines: 95, branches: 95 },
+      },
+    },
+  },
+});

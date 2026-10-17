@@ -1,0 +1,36 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ai-ireland-staging",
+  "account_id": "d015181a46d41c84d1826adfa15fb00b",
+  "assets": {
+    "directory": "dist/public",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none",
+  },
+  "main": "apps/worker/src/index.ts",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "observability": { "enabled": false },
+  "vars": {
+    "OPENAI_DOMAIN_CHALLENGE": "",
+    "PUBLIC_ORIGIN": "https://ai-ireland-staging.stevenkearney.workers.dev",
+    "UI_ORIGIN": "https://ai-ireland-staging.stevenkearney.workers.dev",
+    "AUTH0_DOMAIN": "dev-54lp7iowe62el7yt.eu.auth0.com",
+    "AUTH0_CLIENT_ID": "afUkao8gRPcT55WAYjR8pbz6iL37lV0A",
+    "SUPPORT_EMAIL": "",
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ai-ireland-staging",
+      "database_id": "78918177-29db-4f9f-9fd0-a5590ff4bef1",
+      "migrations_dir": "migrations",
+    },
+  ],
+  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "be499232f9744e27ab6d9b96b1843b50" }],
+}

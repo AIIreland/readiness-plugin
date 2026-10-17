@@ -1,0 +1,53 @@
+# AI Ireland
+
+A ChatGPT-first generative AI readiness assessment for individuals and companies. Guests receive complete results and a practical 30-day plan. Optional accounts save full answers and versioned results.
+
+## Run locally
+
+Requires Node 24+, the pinned pnpm version via Corepack, and Chromium for browser tests.
+
+```sh
+corepack enable
+pnpm install --frozen-lockfile
+pnpm build:ui
+pnpm db:migrate:local
+pnpm exec playwright install chromium
+pnpm dev
+```
+
+Open http://127.0.0.1:8787/preview for the functional assessment preview and http://127.0.0.1:8787/ for the supporting website. The MCP endpoint is http://127.0.0.1:8787/mcp. Preview runs against the same backend assessment functions as MCP; save is available through the authenticated MCP connection. Guests have no durable assessment storage.
+
+`pnpm check:all` runs formatting, lint, types, architecture checks, coverage, build, and desktop/mobile browser tests. CI uses the same command and also runs `pnpm test:e2e:webkit` for the embedded app in WebKit (`pnpm exec playwright install webkit` installs that engine). The regular mobile project uses Chromium; neither project establishes native ChatGPT iOS compatibility. Coverage output is in `coverage/`; Playwright captures result screenshots and failure traces in `test-results/`.
+
+## Website content
+
+`pnpm build:ui` builds the embedded UI and the public website from checked-in compressed WordPress snapshots; builds do not require the source site. `/news`, `/podcasts` and `/library` provide searchable indexes. Source images and recordings in imported publications retain their original hosting. Original forms, bookings and checkout link to AIIreland.ie.
+
+Run `pnpm content:sync` explicitly to refresh public posts, pages, workshop products and taxonomies from the WordPress API, then rebuild and run `pnpm check:all`. Snapshot counts and SHA-256 checksums are verified during the build. See [website scope, provenance and limitations](docs/design/website.md). This does not change AIIreland.ie DNS or publish password-protected contents.
+
+## Implemented
+
+- Six anchored questions per personal/company track, optional confidence and task input, four directional stages, provisional results for incomplete evidence, and deterministic recommendations.
+- Accessible React UI using the MCP Apps SDK, original illustrated image buttons, native composer integration, host theme variables, optional host state recovery, answer editing, reassessment, and retry-safe saves.
+- Bounded technical client context on UI requests, safe-area and input adaptation, capability-based compatibility, and optional coarse client metrics; detailed hints remain transient.
+- Fourteen MCP tools with validated schemas, explicit annotations, structured and text results, and a separate render tool. App-only tools handle categorical usage events, private data downloads and typed account deletion.
+- Optional, user-confirmed professional context from the conversation or host-available memory, with tailored questions, examples, clarification prompts and action plans. Guests can remove context and retain complete results; scoring still uses explicit answers only.
+- Illustrated assessment by default, with native image-choice forms available on explicit request and signed, transient multi-round-trip progress; optional account preferences through native host settings; packaged setup and personalisation skills. Text tools remain available without custom UI.
+- Cloudflare Worker, OAuth 2.1 provider, explicit browser-bound client consent, Auth0 identity handoff with PKCE/nonce verification, D1 ownership-scoped persistence, account history, versioned session invalidation and durable deletion cleanup.
+- A minimal editorial public website with eleven curated pages and the complete public AIIreland.ie content snapshot: 524 posts, 114 pages and one workshop listing, including 246 identified podcast/series entries. Searchable archives, original article paths and full source-page mirrors share the same accessible design. Three protected page bodies remain unavailable and link to their protected originals.
+- GDPR questions, a complete account JSON download, and permanent account deletion requiring the typed word `delete`, with durable Auth0 cleanup and honest recovery/security retention disclosures.
+- Public privacy/terms/support pages, domain-verification route, plugin ZIP generator, required CI quality gate and submission runbook.
+
+No OpenAI model API key is needed: the host handles conversation; the server calculates readiness using versioned rules.
+
+## Staging
+
+The guest assessment is deployed at [the staging preview](https://ai-ireland-staging.stevenkearney.workers.dev/preview). Connect ChatGPT to `https://ai-ireland-staging.stevenkearney.workers.dev/mcp` with No authentication to test guest tools. See [staging setup and verification](docs/staging.md) for connection instructions, deployment commands and remaining gates. Auth0 is configured for staging Google and email/password sign-in. Google sign-in through the website has been verified live; it currently uses development keys. Email/password, saved-account operations and actual ChatGPT account linking remain live test gates. The GDPR/data-controls code and migration 0004 are deployed; Auth0 Management API read:users/delete:users authorization is awaiting approval, so full sign-in-profile export/erasure is not yet enabled.
+
+## Production configuration still required
+
+The local `wrangler.jsonc` uses **placeholder resource IDs**; `wrangler.staging.jsonc` configures the deployed test environment. For production, provision separate Cloudflare resources and identity configuration, configure public and dedicated widget domains, set secrets, and supply a real publisher/support contact. Complete live authentication tests, actual ChatGPT/Codex host behavior, human usability, directory review, and production operations are separate launch gates; local test results do not establish them.
+
+See [deployment and account setup](docs/deployment.md), [architecture and quality rules](docs/architecture.md), [OpenAI conformance evidence](docs/openai-conformance.md), and [submission cases](docs/submission.md).
+
+The [independent AI UI/UX review](docs/design/ui-ux-review.md) includes design screenshots, resolved findings, and links to the original artwork and generation prompts.
