@@ -1,5 +1,9 @@
 # Architecture and quality rules
 
+## Render delivery and loading recovery
+
+The render tool returns the original JSON text block and structured view plus a separate text block describing delivery limits and recovery. Its model-visible description carries the same guidance, so recovery is available even if component resources do not load. A successful tool result prepares a view; it supplies no component-mounted or visible acknowledgement. The documented invocation-status metadata therefore says “Assessment prepared.” Failed loads should receive one host Retry, the public browser preview link or the text-only questionnaire route. This guidance does not alter authorization, UI bridge behavior, state or persistence and cannot enforce model narration or repair host loading.
+
 ## Boundaries
 
 `contracts` owns Zod schemas and public types. `domain` owns versioned questions, scoring and action selection; it may import contracts and must not use framework, storage, network, time or randomness APIs. `application` owns account use cases and scoped authorization with injected persistence, clock, ID generator and revocation. `adapters` implements D1, MCP and Auth0 consent. The Worker composes these layers. React UI imports contracts and communicates through the MCP Apps bridge. Dependencies and cross-package public exports are enforced by dependency-cruiser.

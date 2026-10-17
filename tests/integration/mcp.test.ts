@@ -88,6 +88,8 @@ describe('MCP public contract', () => {
     expect(tools.filter((tool) => tool._meta['openai/outputTemplate'])).toHaveLength(1);
     expect(tools.find((tool) => tool.name === 'render_assessment')?._meta).toMatchObject({
       'openai/outputTemplate': fixtureUri,
+      'openai/toolInvocation/invoking': 'Preparing assessment',
+      'openai/toolInvocation/invoked': 'Assessment prepared',
     });
     expect(tools.find((tool) => tool.name === 'delete_account')?.annotations.destructiveHint).toBe(
       true,
@@ -167,6 +169,29 @@ describe('MCP public contract', () => {
     expect((await call('render_assessment', { view })).result?.structuredContent).toEqual({ view });
     expect(assessments.save).not.toHaveBeenCalled();
     expect(JSON.stringify(result.result?.content)).toContain('Building');
+  });
+  it('gives text-only clients a browser fallback without claiming the component opened', async () => {
+    const { handler, call, assessments } = setup();
+    const discovery = await rpc(handler, 'tools/list');
+    const tools = z
+      .array(z.object({ name: z.string(), description: z.string() }))
+      .parse(discovery.result?.tools);
+    const description = tools.find((tool) => tool.name === 'render_assessment')?.description;
+    expect(description).toContain('not confirmation that the component opened');
+    expect(description).toContain('https://ai.example.com/preview');
+    const view = { screen: 'welcome' };
+    const response = await call('render_assessment', { view });
+    expect(response.result?.structuredContent).toEqual({ view });
+    const content = z
+      .array(z.object({ type: z.literal('text'), text: z.string() }))
+      .parse(response.result?.content);
+    expect(JSON.parse(content[0]?.text ?? '{}')).toEqual({ view });
+    expect(content[1]?.text).toContain("host's Retry once");
+    expect(content[1]?.text).toContain(
+      '[Open the assessment in your browser](https://ai.example.com/preview)',
+    );
+    expect(content[1]?.text).toContain('get_assessment');
+    expect(assessments.save).not.toHaveBeenCalled();
   });
   it('renders history, saved records and receipts through the same resource without account side effects', async () => {
     const { call, assessments } = setup();

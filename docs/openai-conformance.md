@@ -1,5 +1,13 @@
 # OpenAI conformance evidence
 
+## Loading failure narration — 17 October 2026
+
+A new user photograph shows “Couldn't open Show AI Ireland screen” followed by directions to an unavailable panel. A fresh desktop ChatGPT test reproduces the loading failure and incorrect success narration. Retry loads the illustrated welcome; selecting a track then reports a recoverable question-loading failure. This is not a working end-to-end host assessment.
+
+The official [reference](https://developers.openai.com/plugins/reference) and [troubleshooting guidance](https://developers.openai.com/plugins/deploy/troubleshooting) were rechecked before changing metadata. The render tool now uses the documented invocation-status fields to say “Preparing assessment” and “Assessment prepared.” Its description and additional text result distinguish preparation from confirmed visibility and give a concrete browser fallback, one host Retry and the text-question route. The original JSON text block and structured view remain intact. Packaged skills repeat the recovery instructions. These are model-facing guidance, not a component-loaded acknowledgement or proof the model will follow every instruction. No scopes, CSP, display modes or persistence behavior change.
+
+The initial GitHub Actions run failed: seven browser cases failed and two required retries. Local success does not establish CI or native iOS success. The native first-load issue and separate track-selection failure remain unresolved; no host fix or directory readiness is claimed.
+
 Reviewed against official documentation on 2026-10-16, with UI guidance and the reference rechecked on 2026-10-17 for motion changes. This matrix records implementation evidence and remaining live review work; it is not a certification or an approval guarantee. Recheck all linked requirements before submission.
 
 | Requirement                                                                              | Implementation and evidence                                                                                                                                                                                 | Remaining release evidence                                                                                               |

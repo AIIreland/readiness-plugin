@@ -1,5 +1,13 @@
 # Cloudflare staging
 
+## Loading recovery guidance — 17 October 2026
+
+Staging version `16a64d07-57ec-40b3-a4f7-716ec80828b5` adds render-delivery guidance, a concrete browser fallback and invocation status that says “Assessment prepared.” The UI bundle and its SHA-256 resource are unchanged from the compact toolbar release. Live discovery and a guest welcome call verify the new description/status, two text blocks, unchanged structured view and working preview HTTP response. The existing ChatGPT connection's Refresh tools completed after deployment.
+
+A [fresh desktop ChatGPT test](https://chatgpt.com/c/6ad3af68-0248-83eb-ae1b-47020aa1a004) still fails its first component load. When told the visible error, ChatGPT acknowledges that preparation did not establish display, suggests one Retry and offers the correct browser link and text questionnaire, without another render call. The [cropped recovery response](debugging/screenshots/chatgpt-loading-recovery-2026-10-17.png) verifies this one conversational recovery case, not a universal model guarantee or native UI fix. The host still labels the component “Opening Show AI Ireland screen” despite the server's invocation-status metadata; the displayed host label is not claimed changed.
+
+`pnpm check:all` passes 189 unit/integration tests and 58 local Chromium browser tests with every per-file coverage gate intact. The initial remote CI run failed seven browser cases; it is not represented as passing. The actual ChatGPT first-load failure remains reproducible, Retry loads the welcome, and track selection has a separate question-loading failure. See the [loading investigation](debugging/ios-widget-loading.md) and [unsent support draft](debugging/chatgpt-loading-support.md). The deployed change does not claim to repair these host failures or establish native iOS compatibility.
+
 Initially deployed on 2026-10-16 and updated on 2026-10-17 using `wrangler.staging.jsonc`. The local placeholder configuration remains in `wrangler.jsonc`.
 
 - Website: https://ai-ireland-staging.stevenkearney.workers.dev/

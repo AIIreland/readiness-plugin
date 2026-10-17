@@ -1,5 +1,15 @@
 # Embedded app loading investigation — 17 October 2026
 
+## New “Couldn't open” report and desktop reproduction
+
+A user photograph shows “Worked for 23s” and “Couldn't open Show AI Ireland screen,” while model narration directs the user into the unavailable panel. The photograph does not identify the failing tool error, client version or Retry outcome. Those details and the conversation link have been requested.
+
+A fresh [desktop test](https://chatgpt.com/c/6ad3ae0f-3858-83eb-80d0-dd99a0a166cd) reproduces “Couldn't open Show AI Ireland screen” and “Couldn't display AI Ireland.” The reply incorrectly says the screen opened. A metadata-only Worker tail during the initial request records a successful token refresh and MCP HTTP 200 responses with no Worker exceptions; it does not prove the component loaded or identify every logical tool outcome. Retry visibly loads the illustrated welcome. Selecting “Assess myself” then produces a recoverable question-loading error. The [cropped app pane](screenshots/chatgpt-track-error-after-retry-2026-10-17.png) records that second failure without unrelated account details. No answers were submitted or saved. No new account or access permissions were created.
+
+The render description/text result and packaged skills now explain the difference between preparation and visibility, give one host Retry and the actual browser preview URL, and retain the text-only route. Invocation status says “Assessment prepared.” This mitigates misleading narration; the initial native/client load and post-retry tool failure remain unresolved. Previous tiny-component comparisons remain relevant; no further artwork, CSS, CSP or display-mode changes were made to speculate about their cause.
+
+After deployment and connection refresh, a [fresh desktop conversation](https://chatgpt.com/c/6ad3af68-0248-83eb-ae1b-47020aa1a004) still fails the initial component load. Reporting its visible error produces the [intended recovery response](screenshots/chatgpt-loading-recovery-2026-10-17.png): it distinguishes preparation from display, offers one Retry, links the browser assessment and offers text questions without another tool call. No answer was submitted or saved. This is one successful model-guidance check, not a loading fix or proof of native iOS behavior. The host retains its existing CSP-off developer indicator; it was not changed and the test does not establish host CSP enforcement.
+
 ## Compact toolbar verification follow-up
 
 The staging preview and MCP resource both match the compact-toolbar bundle at `ui://ai-ireland/assessment-c6447bb9fc3209447df7d7b26baef4fe19bf43f2797bb2f1e9d5fe9c771d140b.html`. A fresh browser run passes all 58 desktop/mobile Chromium cases, including the single 44px toolbar row, bounded space below the final answer, image decoding, both themes, magnified reflow and stable question geometry. These checks simulate a host and phone dimensions; they do not inspect the native ChatGPT app.

@@ -18,9 +18,9 @@ The desktop web client reproduces a first-load failure after refreshing the cust
 
 App identifier: `asdk_app_6ad298470ebc819182c37d0339874710`.
 
-Deployed Worker version: `db630155-1871-49f9-b246-5e8d7cf6069d`.
+Deployed Worker version: `16a64d07-57ec-40b3-a4f7-716ec80828b5`.
 
-Current server UI resource: `ui://ai-ireland/assessment-f16fe73ef6066c1667533658e7da3b753b87f19e8dd3e62477e2f7c6ae2ae12b.html`.
+Current server UI resource: `ui://ai-ireland/assessment-c6447bb9fc3209447df7d7b26baef4fe19bf43f2797bb2f1e9d5fe9c771d140b.html`.
 
 The host activity described starting the welcome screen; it did not expose which UI URI it used. No account credentials, token values, raw private assessments or unrelated chat contents are included here. The account owner can supply the failing conversation link privately through the support channel.
 
@@ -29,11 +29,12 @@ The host activity described starting the welcome screen; it did not expose which
 - Live MCP discovery and resource reads return the expected self-contained HTML, correct MCP Apps MIME type and equivalent standard/compatibility metadata.
 - The public `/preview` matches the generated bundle and works with guest answers.
 - The standard MCP Apps SDK, dedicated domain, empty external CSP allowlists and renderer-only resource link remain in place.
-- The full application gate passes 157 unit/integration tests and 48 Chromium browser tests, including a sandboxed simulated host. These are not native iOS tests.
+- The latest local application gate passes 189 unit/integration tests and 58 Chromium browser tests, including a sandboxed simulated host. These are not native iOS tests. The first GitHub Actions run failed seven browser cases; CI and local evidence are distinct.
 - Earlier controlled tests with the full component, SDK-only component and a 1,061-byte dependency-free diagnostic all failed on first desktop opening. The latter diagnostic loaded on retry. That comparison makes application artwork and React unlikely causes of that reproduced navigation failure.
 - Earlier Chrome DevTools evidence showed the first sandbox document navigation stalled for about 20 seconds with zero bytes transferred and an `about:blank` frame. It does not expose the internal host cause.
 - A separate authentication failure prevented refreshing the connection. MCP 401 and token-endpoint 400 responses were observed without response bodies. Reconnecting with existing permissions restored metadata refresh, but the first-load failure remained.
 - Current captured warning/error categories were Statsig errors. They have not been attributed as the root cause.
+- A fresh [desktop reproduction](https://chatgpt.com/c/6ad3ae0f-3858-83eb-80d0-dd99a0a166cd) shows “Couldn't open Show AI Ireland screen,” followed by incorrect model narration that it opened. A metadata-only tail records successful token refresh and MCP HTTP 200 responses during the initial request, without Worker exceptions. Retry loads the welcome. Selecting a track then shows a recoverable question-loading failure; that separate failure is not diagnosed here. The server now supplies explicit preparation/visibility guidance, a browser fallback and “Assessment prepared” invocation status. These improve failure messaging, not the underlying host load.
 
 ## Requested investigation
 

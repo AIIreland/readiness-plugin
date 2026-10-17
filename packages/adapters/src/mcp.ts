@@ -87,6 +87,7 @@ export function createMcpServer(options: {
   assessments: Assessments;
 }): McpServer {
   const { html, origin, uiOrigin, principal, assessments } = options;
+  const renderGuidance = `This response prepares a screen; it is not confirmation that the component opened or became visible. Do not say the screen has opened or direct the user to an invisible panel. Keep accompanying text brief and conditional: use the assessment if it appears. If the host or user reports a loading failure, acknowledge it, suggest the host's Retry once, and offer [Open the assessment in your browser](${origin}/preview) or continue one question at a time with get_assessment. Do not repeatedly reopen the component or claim the loading problem is fixed.`;
   async function withPreferences(response: CallToolResult): Promise<CallToolResult> {
     const preferences = principal?.scopes.includes('assessments:read')
       ? await assessments.preferences(principal).catch(() => DEFAULT_PREFERENCES)
@@ -314,7 +315,8 @@ export function createMcpServer(options: {
       {
         title: 'Show AI Ireland screen',
         description:
-          'Start a new illustrated AI Ireland assessment by calling this tool directly with {view:{screen:"welcome"}}, plus optional user-confirmed view.context, as the first and only tool in the turn. No preliminary data or settings call is needed for welcome. The mounted component fetches questions after the user chooses a track. Keep questions and results inside this component. Also render prepared assessment questions/results, history and receipts in the same style. For an existing assessment or result, supply its actual prepared data; never invent answers or results. For history, first call list_assessments; for a saved record, first call get_saved_assessment. Show a receipt only after the corresponding save_assessment, delete_assessment or delete_account succeeds. This tool renders supplied assessment data and may read the connected account’s assessment preferences. It never loads saved assessments or saves or deletes account data.',
+          'Start a new illustrated AI Ireland assessment by calling this tool directly with {view:{screen:"welcome"}}, plus optional user-confirmed view.context, as the first and only tool in the turn. No preliminary data or settings call is needed for welcome. The mounted component fetches questions after the user chooses a track. Keep questions and results inside this component. Also render prepared assessment questions/results, history and receipts in the same style. For an existing assessment or result, supply its actual prepared data; never invent answers or results. For history, first call list_assessments; for a saved record, first call get_saved_assessment. Show a receipt only after the corresponding save_assessment, delete_assessment or delete_account succeeds. This tool renders supplied assessment data and may read the connected account’s assessment preferences. It never loads saved assessments or saves or deletes account data. ' +
+          renderGuidance,
         inputSchema: renderedViewSchema,
         outputSchema: renderedViewSchema,
         annotations: read,
@@ -322,22 +324,27 @@ export function createMcpServer(options: {
           securitySchemes: [...noauth, ...security(['assessments:read'])],
           ui: { resourceUri: uiUri, visibility: ['model', 'app'] },
           'openai/outputTemplate': uiUri,
+          'openai/toolInvocation/invoking': 'Preparing assessment',
+          'openai/toolInvocation/invoked': 'Assessment prepared',
         },
       },
-      ({ view }) =>
-        withPreferences(
-          reply({
-            view:
-              'screen' in view && view.screen === 'privacy'
-                ? {
-                    screen: 'privacy',
-                    accountUrl: `${origin}/account`,
-                    privacyUrl: `${origin}/privacy`,
-                    supportUrl: `${origin}/support`,
-                  }
-                : view,
-          }),
-        ),
+      ({ view }) => {
+        const response = reply({
+          view:
+            'screen' in view && view.screen === 'privacy'
+              ? {
+                  screen: 'privacy',
+                  accountUrl: `${origin}/account`,
+                  privacyUrl: `${origin}/privacy`,
+                  supportUrl: `${origin}/support`,
+                }
+              : view,
+        });
+        return withPreferences({
+          ...response,
+          content: [...response.content, { type: 'text', text: renderGuidance }],
+        });
+      },
     ),
   );
   registrations.set(
