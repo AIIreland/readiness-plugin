@@ -40,6 +40,10 @@ it('uses host widget state without sending the key to model context and tolerate
   expect(state).toHaveBeenLastCalledWith({ view, guestKey: key });
   session.forgetView();
   expect(state).toHaveBeenLastCalledWith({ guestKey: key });
+  session.remember(view);
+  state.mockClear();
+  session.rotate();
+  for (const [snapshot] of state.mock.calls) expect(snapshot).not.toHaveProperty('view');
   new GuestSession(true).forgetView();
   expect(state).toHaveBeenLastCalledWith(null);
   delete window.openai;

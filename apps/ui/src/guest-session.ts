@@ -40,6 +40,7 @@ export class GuestSession {
     else this.persist();
   }
   rotate(): void {
+    this.view = undefined;
     this.value = undefined;
     this.restore(
       Array.from(crypto.getRandomValues(new Uint8Array(32)), (byte) =>
