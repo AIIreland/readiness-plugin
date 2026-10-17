@@ -85,7 +85,11 @@ export function readClientEnvironment(value: unknown): ClientEnvironment {
     const field = schema.safeParse(source.data[key]);
     if (field.success && field.data !== undefined) accepted[key] = field.data;
   }
-  return clientEnvironmentSchema.parse(accepted);
+  // postMessage preserves undefined object properties; JSON transports omit them.
+  // Hosts can supply e.g. { maxWidth: 768, maxHeight: undefined }. Canonicalize
+  // nested optional fields before sending the same hints through either transport.
+  const json: unknown = JSON.parse(JSON.stringify(accepted));
+  return clientEnvironmentSchema.parse(json);
 }
 
 export const clientPolicySchema = z.strictObject({

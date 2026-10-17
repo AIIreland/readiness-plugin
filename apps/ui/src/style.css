@@ -615,12 +615,14 @@ textarea {
   min-width: 0;
 }
 .confidence-caption {
+  overflow-wrap: anywhere;
   display: block;
   margin-top: var(--ai-space-3);
   font-size: var(--ai-text-caption);
   line-height: 1.4;
 }
 .confidence-cell:last-child .confidence-caption {
+  overflow-wrap: anywhere;
   text-align: right;
 }
 .confidence-face {

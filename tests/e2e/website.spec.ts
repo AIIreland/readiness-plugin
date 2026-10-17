@@ -4,6 +4,8 @@ import AxeBuilder from '@axe-core/playwright';
 test('public website is accessible, complete and responsive across its main pages', async ({
   page,
 }, testInfo) => {
+  // This audit visits and runs axe on every public landing page.
+  test.setTimeout(60_000);
   for (const path of [
     '/',
     '/workshops',

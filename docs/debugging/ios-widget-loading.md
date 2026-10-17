@@ -88,3 +88,56 @@ A separate failure was found on the user's existing ChatGPT connection. **Refres
 A fresh **Try in chat** test requested only the general welcome screen with no save. After the authentication repair, its first load still showed **Couldn’t display AI Ireland** and **This response couldn’t load**. The activity reported starting the welcome screen. Clicking the host's **Try again** loaded the illustrated welcome with the current design wording and title-only image buttons. The [loaded welcome after retry](screenshots/chatgpt-retry-welcome-2026-10-17.png) is cropped to the app pane to exclude unrelated account/project details. No assessment answers were submitted in that test. The exact UI resource address used by that host invocation was not exposed in its visible activity; current server resource verification and visible wording are separate evidence.
 
 The latest captured warning/error entries were categorised as Statsig errors; their detailed contents were neither retained nor used to assert a component cause. Reconnection resolves the observed refresh authentication failure, but it does not resolve the reproduced first-load failure. The current reproduction is on the web client, not on the iPhone. The first-load path between ChatGPT and its sandbox remains unresolved, with the earlier tiny-component/navigation comparisons still relevant. No production source was changed or redeployed during this follow-up. A support draft is available in [chatgpt-loading-support.md](chatgpt-loading-support.md); no support message has been sent.
+
+## Confirmed question-load defect: undefined client dimensions (17 October)
+
+The actual ChatGPT desktop bridge returned JSON-RPC error `-32000` with a
+JSON-value validation failure at `_meta` when selecting a track after Retry.
+DevTools inspection of that same `get_assessment` request showed
+`ai-ireland/client.container = { maxWidth: 768, maxHeight: undefined }`.
+The host advertised `serverTools`; the request reached its adapter and was rejected
+before tool dispatch. This is evidence of a payload defect, not a missing tool
+permission or an OAuth failure.
+
+The client contract accepted optional nested properties with explicit `undefined`.
+HTTP JSON serialization omitted them, masking the defect in preview and server
+checks. `postMessage` structured cloning preserved them. The shared allowlist
+normalizer now performs a JSON round trip after validation and before returning
+client hints, removing undefined properties while preserving valid dimensions.
+A regression test using the observed host dimensions fails on the previous code
+and passes with the fix. The embedded browser fixture now supplies that same
+undefined height and rejects an unnormalized tool request before returning questions.
+
+Production UI builds also remove console calls, including the SDK's debug logging
+of complete protocol payloads. No raw answers or authentication material were
+added to diagnostic logging. Tool permissions, OAuth scopes and CSP are unchanged.
+The initial panel-load timeout is a separate investigation; this fix must not be
+claimed to resolve it without a fresh host test.
+
+Staging version `25543699-4050-4c98-b353-ab8c011cf8de` was deployed with the
+JSON fix and its tools refreshed in the existing ChatGPT connection. A fresh
+[actual ChatGPT conversation](https://chatgpt.com/c/6ad3b267-0e28-83ed-bf5b-4d407a5c974a)
+still failed the initial component load. After the host's Retry, selecting Personal
+successfully loaded the confidence step. Six synthetic answers then progressed
+through the wizard and `evaluate_assessment` returned the illustrated Building
+result and 30-day plan. No save action was taken. This verifies the question-load
+and evaluation repair in desktop ChatGPT, not initial loading or native iOS.
+See [actual result evidence](screenshots/chatgpt-json-fix-result-2026-10-17.png).
+
+The account's pre-existing “Enforce CSP for custom apps” switch is off. Its visible
+explanation says it supplies restricted defaults to apps without a declared CSP;
+our app already declares a restrictive CSP. No account security setting was changed.
+
+### Linux CI findings
+
+Remote run `39053783618` repeated seven browser failures while the macOS local
+gate passed. The retained screenshots show the confidence endpoint caption
+extending outside its narrow cell; it now wraps unbroken words. Linux font
+metrics grew one question by 6.6875px beyond the shared minimum; the shared
+minimum is increased by 8px, without imposing a fixed maximum or clipping text.
+Embedded geometry assertions now request reduced motion, leaving the separate
+motion tests active; measuring a translated element had produced a spurious
+43.99993896484375px target height for a 44px control. The full theme/track axe audit
+is split into independent tests with identical screen checks, and the multi-page
+website audit has a 60-second budget. WebKit's configuration now replaces the
+project list instead of merging it and rerunning all Chromium cases.

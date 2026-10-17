@@ -8,6 +8,7 @@ test('default tool flow opens illustrated choices and resumes explicit answers w
   page,
   request,
 }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   async function call(name: string, args: Record<string, unknown>) {
     const response = await request.post('/mcp', {
       headers: { Accept: 'application/json,text/event-stream' },
@@ -65,10 +66,10 @@ test('default tool flow opens illustrated choices and resumes explicit answers w
       addEventListener('message',event=>{
         if(event.source!==frame.contentWindow) return;
         const m=event.data; let result={};
-        if(m.method==='ui/initialize') result={protocolVersion:m.params.protocolVersion,hostInfo:{name:'Illustrated host',version:'1'},hostCapabilities:{serverTools:{},updateModelContext:{}},hostContext:{theme:'light',displayMode:'inline',availableDisplayModes:['inline','fullscreen']}};
+        if(m.method==='ui/initialize') result={protocolVersion:m.params.protocolVersion,hostInfo:{name:'Illustrated host',version:'1'},hostCapabilities:{serverTools:{},updateModelContext:{}},hostContext:{theme:'light',displayMode:'inline',availableDisplayModes:['inline','fullscreen'],containerDimensions:{maxWidth:768,maxHeight:undefined}}};
         else if(m.method==='ui/notifications/initialized'){deliver(${welcomePayload});return;}
         else if(m.method==='ui/request-display-mode') {document.body.dataset.mode=m.params.mode; result={mode:m.params.mode};}
-        else if(m.method==='tools/call') { document.body.dataset.clientBuild=m.params._meta?.['ai-ireland/client']?.build; result={structuredContent:${JSON.stringify(questionnaire('personal'))},_meta:{'ai-ireland/client':{layout:'compact',input:'touch',motion:'standard',platform:'mobile',locale:'en-IE'}}}; }
+        else if(m.method==='tools/call') { if(Object.hasOwn(m.params._meta?.['ai-ireland/client']?.container??{},'maxHeight')) {event.source.postMessage({jsonrpc:'2.0',id:m.id,error:{code:-32000,message:'Metadata must contain only JSON values'}},'*');return;} document.body.dataset.clientBuild=m.params._meta?.['ai-ireland/client']?.build; result={structuredContent:${JSON.stringify(questionnaire('personal'))},_meta:{'ai-ireland/client':{layout:'compact',input:'touch',motion:'standard',platform:'mobile',locale:'en-IE'}}}; }
         if(m.id!==undefined) event.source.postMessage({jsonrpc:'2.0',id:m.id,result},'*');
       });
       </script></body></html>`,
@@ -156,6 +157,7 @@ test('default tool flow opens illustrated choices and resumes explicit answers w
 });
 
 test('complete plans expand in place without opening host surfaces', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   const input: Assessment = {
     rubricVersion: RUBRIC_VERSION,
     track: 'personal',

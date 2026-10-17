@@ -1,5 +1,19 @@
 # Cloudflare staging
 
+## Confirmed embedded request repair — 17 October 2026
+
+Staging version `25543699-4050-4c98-b353-ab8c011cf8de` fixes undefined nested
+client dimensions in MCP request metadata. The actual ChatGPT bridge rejected
+these values before tool dispatch. After Refresh tools, a fresh desktop ChatGPT
+test successfully completed track selection, six synthetic answers and evaluation
+to the illustrated action plan, without saving. The initial panel still needed
+the host’s Retry; native iOS remains unverified. See the [diagnosis and evidence](debugging/ios-widget-loading.md#confirmed-question-load-defect-undefined-client-dimensions-17-october).
+
+The deployed fix passed 190 unit/integration tests and 58 local Chromium browser
+tests. Production widget bundles omit SDK console payload logging. Separate Linux
+CI geometry and test-budget corrections are being verified; no remote pass is
+claimed for the earlier runs.
+
 ## Loading recovery guidance — 17 October 2026
 
 Staging version `16a64d07-57ec-40b3-a4f7-716ec80828b5` adds render-delivery guidance, a concrete browser fallback and invocation status that says “Assessment prepared.” The UI bundle and its SHA-256 resource are unchanged from the compact toolbar release. Live discovery and a guest welcome call verify the new description/status, two text blocks, unchanged structured view and working preview HTTP response. The existing ChatGPT connection's Refresh tools completed after deployment.

@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-test('the complete personal and company questionnaires render accessibly in both themes', async ({
-  page,
-}, testInfo) => {
-  for (const colorScheme of ['light', 'dark'] as const) {
-    await page.emulateMedia({ colorScheme });
-    for (const track of ['personal', 'company']) {
+for (const colorScheme of ['light', 'dark'] as const) {
+  for (const track of ['personal', 'company']) {
+    test(`the ${track} questionnaire renders accessibly in ${colorScheme}`, async ({
+      page,
+    }, testInfo) => {
+      await page.emulateMedia({ colorScheme });
       await page.goto('/preview');
       await page
         .getByRole('button', {
@@ -54,9 +54,9 @@ test('the complete personal and company questionnaires render accessibly in both
       await page.getByRole('button', { name: 'See my action plan' }).click();
       await expect(page.getByRole('heading', { name: 'Your next 30 days' })).toBeVisible();
       await capture('result');
-    }
+    });
   }
-});
+}
 
 test('questionnaire confidence, answers and task entry reflow at narrow widths and 200% zoom', async ({
   page,

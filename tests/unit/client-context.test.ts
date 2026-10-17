@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 import {
   CLIENT_BUILD,
   CLIENT_META_KEY,
@@ -44,6 +45,15 @@ const environment = {
   },
 };
 describe('bounded client environment', () => {
+  it('omits nested undefined host dimensions before structured-clone delivery', () => {
+    const collected = collectClientEnvironment(
+      { containerDimensions: { maxWidth: 768, maxHeight: undefined, width: undefined } },
+      undefined,
+      { serverTools: {} },
+    );
+    expect(collected.container).toStrictEqual({ maxWidth: 768 });
+    expect(z.json().safeParse({ [CLIENT_META_KEY]: collected }).success).toBe(true);
+  });
   it('accepts useful technical signals and drops identity, location, URL and invalid hints independently', () => {
     expect(clientEnvironmentSchema.parse(environment)).toEqual(environment);
     expect(

@@ -127,3 +127,12 @@ Embedded welcome omits the partner logo because ChatGPT supplies app identity. S
 A native iOS screenshot exposed unnecessary whitespace after the answer choices: Help, Back/Home and Privacy occupied three separate rows with their own spacing. AssessmentToolbar now supplies one shared outline-icon row for Help, Back, Home, Skip and Privacy, with accessible labels/titles and 44px targets. Result Edit/Home share that same toolbar with Privacy. Welcome/account screens reuse its privacy control. There is no separate text privacy footer or isolated help row. “I’m not sure” retains an explicit quiet text action so uncertainty is distinct from requesting help or skipping.
 
 Hints expand inline below the toolbar through an aria-expanded/aria-controls button and reset on question changes. They do not open a host panel or create nested scrolling. Utilities wrap at narrow effective widths for text magnification. The shared scored-question minimum is 500px, retaining consistent positions across the six ordinary questions while allowing longer content to grow; optional steps remain content-sized. A browser regression bounds the final-answer-to-toolbar gap, verifies a single 44px utility row at ordinary widths, and preserves the existing narrow-screen, zoom, theme and stable-geometry checks. No protocol, scope, scoring or persistence changes were introduced.
+
+### JSON-safe client hints
+
+The technical client allowlist normalizes accepted data through JSON serialization
+before returning it. Host contexts can include nested optional fields explicitly
+set to `undefined`; structured cloning preserves those values while HTTP JSON
+omits them. Both transport paths must receive the same JSON-safe hints. The
+production UI bundle strips console calls because upstream bridge debug statements
+include complete request and response payloads.

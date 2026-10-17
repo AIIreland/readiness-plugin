@@ -5,6 +5,8 @@ const output = await build({
   bundle: true,
   write: false,
   minify: true,
+  // The bridge SDK's debug statements include complete request/answer payloads.
+  drop: ['console'],
   format: 'esm',
   target: 'es2022',
   jsx: 'automatic',

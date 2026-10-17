@@ -165,3 +165,14 @@ Privacy returns to its originating screen, detects standard download capability,
 ## Compact utility row — 17 October 2026
 
 A later native iOS screenshot showed excessive space between choices and three separate utility/footer rows. One shared toolbar now provides labelled outline icons for Back, Home, Help, Skip and Privacy, retaining 44px targets. Result editing shares the same utility row. Uncertainty stays a text-labelled answer; hints expand in place and reset on question changes. The embedded step drops inherited outer section margins; the standard question content minimum is reduced to 500px while allowing long text to grow. Browser checks bound the utility gap and verify one row at ordinary sizes, reflow at magnification, accessibility and stable question geometry. This is a component layout change; bridge behavior, protocol metadata, scopes, CSP and privacy enforcement are unchanged. Native iOS adoption of this build remains a fresh-device-session check.
+
+### Embedded client metadata JSON validation — 17 October 2026
+
+Actual desktop ChatGPT rejected `tools/call` with `-32000` when an optional
+container height was explicitly `undefined` inside request metadata. The client
+allowlist now removes nested undefined properties through JSON normalization;
+valid technical hints remain available. Standard MCP Apps calls, tool visibility,
+resource metadata, OAuth and CSP are unchanged. The focused unit regression was
+observed failing against the old implementation and passing after the fix; the
+embedded fixture now models the host's undefined dimension. Initial sandbox
+navigation and native iOS behavior require separate host evidence.
