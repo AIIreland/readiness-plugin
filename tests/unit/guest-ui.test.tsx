@@ -27,7 +27,7 @@ it('keeps a private recovery key across browser sessions and rotates only after 
   localStorage.clear();
 });
 it('uses host widget state without sending the key to model context and tolerates unavailable browser storage', () => {
-  const state = vi.fn();
+  const state = vi.fn<(value: unknown) => void>();
   window.openai = { widgetState: { guestKey: key }, setWidgetState: state };
   const session = new GuestSession(true);
   expect(session.key()).toBe(key);
