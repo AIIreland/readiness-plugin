@@ -24,7 +24,7 @@ export function ConfidenceStep({
   busy: boolean;
   heading: RefObject<HTMLHeadingElement | null>;
   onChoose: (value: number | undefined) => void;
-}) {
+}): React.JSX.Element {
   return (
     <>
       <StepHeading

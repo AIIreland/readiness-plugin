@@ -2,7 +2,13 @@ import { UiIcon } from './icons';
 import { useId } from 'react';
 import type { Action } from '@ai-ireland/contracts';
 
-export function Plan({ actions, compact = false }: { actions: Action[]; compact?: boolean }) {
+export function Plan({
+  actions,
+  compact = false,
+}: {
+  actions: Action[];
+  compact?: boolean;
+}): React.JSX.Element {
   const name = useId();
   return (
     <ol className={compact ? 'plan plan-compact' : 'plan'}>

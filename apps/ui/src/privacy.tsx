@@ -28,7 +28,7 @@ export function PrivacyScreen({
   onDownload: () => void;
   onDelete: () => void;
   onBack: () => void;
-}) {
+}): React.JSX.Element {
   const [confirmation, setConfirmation] = useState('');
   return (
     <>

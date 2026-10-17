@@ -24,7 +24,8 @@ function photo(
   caption: string,
   eager = false,
 ): string {
-  return `<figure class="site-photo"><img src="data:image/webp;base64,${marketingArtwork[name]}" alt="${alt}" width="${name === 'workshop' ? '1200' : name === 'mark-speaking' ? '1000' : '480'}" height="${name === 'workshop' ? '675' : name === 'mark-speaking' ? '667' : '360'}" loading="${eager ? 'eager' : 'lazy'}" decoding="async"><figcaption>${caption}</figcaption></figure>`;
+  const dimensions = photoDimensions(name);
+  return `<figure class="site-photo"><img src="data:image/webp;base64,${marketingArtwork[name]}" alt="${alt}" width="${dimensions.width}" height="${dimensions.height}" loading="${eager ? 'eager' : 'lazy'}" decoding="async"><figcaption>${caption}</figcaption></figure>`;
 }
 const stem = `<svg class="site-stem" viewBox="0 0 240 250" fill="none" aria-hidden="true" focusable="false"><path d="M120 244V65M120 155C37 155 26 104 25 75c61-6 95 23 95 80ZM120 202c79 0 96-55 96-89-64-2-96 32-96 89Z"/><circle cx="120" cy="34" r="29"/><path d="M120 4v60M90 34h60M99 13l42 42M99 55l42-42"/></svg>`;
 const framework = `<div class="site-framework"><p class="site-kicker">The 5Ps AI Readiness Framework</p><p class="site-five">People <span>·</span> Process <span>·</span> Platforms <span>·</span> Proprietary Data <span>·</span> Products &amp; Services</p><a class="site-text-link" href="${sourceLinks.framework}">Explore the framework ${arrow}</a></div>`;
@@ -122,3 +123,9 @@ export const marketingPages: Record<string, MarketingPage> = {
     content: `<section class="site-page-intro site-wrap site-contact-intro"><p class="site-kicker">Say hello</p><h1>What could AI change <br>for <em>your organisation?</em></h1><p class="site-intro">A question, an idea or a challenge you’re working on. A short note is a good place to start.</p><a class="site-email" href="mailto:mark@aiireland.ie">mark@aiireland.ie ${arrow}</a></section><section class="site-section site-wrap site-two-column"><div><h2>Let’s work it out <br>together.</h2><p>Get in touch about workshops, team training, membership, research or collaboration with AI Ireland.</p><p>For a speaking enquiry, share your event date, location, audience and what you would like the session to achieve. Format, scope and fee are agreed in a proposal.</p><a class="site-text-link" href="https://markkellyai.com/book-mark/">Speaking enquiries ${arrow}</a></div><div class="site-note"><p class="site-kicker">Prefer a form?</p><h3>Tell us a little more.</h3><p>Share a few details about your team or event, your question and how you’d like us to get in touch.</p><a class="site-text-link" href="${original}/contact/">Write us a message ${arrow}</a><p class="site-small">Questions, feedback and collaboration are welcome. Please keep messages respectful and professional.</p></div></section>`,
   },
 };
+
+function photoDimensions(name: keyof typeof marketingArtwork): { width: string; height: string } {
+  if (name === 'workshop') return { width: '1200', height: '675' };
+  if (name === 'mark-speaking') return { width: '1000', height: '667' };
+  return { width: '480', height: '360' };
+}

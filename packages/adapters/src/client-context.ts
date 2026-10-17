@@ -1,3 +1,4 @@
+import type { RegisteredTool } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { CLIENT_META_KEY, readClientEnvironment } from '@ai-ireland/contracts';
 import type { ClientReport } from '@ai-ireland/contracts';
@@ -50,21 +51,11 @@ export function describeClient(value: unknown): ClientReport {
     policy: {
       layout: width !== undefined && width <= 420 ? 'compact' : 'regular',
       platform: environment.platform ?? 'unknown',
-      motion:
-        environment.reducedMotion === undefined
-          ? 'unknown'
-          : environment.reducedMotion
-            ? 'reduced'
-            : 'standard',
-      input:
-        environment.touch && environment.hover
-          ? 'mixed'
-          : environment.touch
-            ? 'touch'
-            : environment.hover
-              ? 'pointer'
-              : 'unknown',
-      ...(environment.locale ? { locale: environment.locale } : {}),
+      motion: motionPolicy(environment.reducedMotion),
+      input: inputPolicy(environment.touch, environment.hover),
+      ...(typeof environment.locale === 'string' && environment.locale !== ''
+        ? { locale: environment.locale }
+        : {}),
     },
   };
 }
@@ -81,7 +72,7 @@ export function registerClientTool<Input, Output>(
     args: Input,
     context: ServerContext,
   ) => CallToolResult | InputRequiredResult | Promise<CallToolResult | InputRequiredResult>,
-) {
+): RegisteredTool {
   return registerAppTool<
     StandardSchemaWithJSON<unknown, Output>,
     StandardSchemaWithJSON<unknown, Input>
@@ -95,4 +86,17 @@ export function registerClientTool<Input, Output>(
     }
     return { ...result, _meta: { ...result._meta, [CLIENT_META_KEY]: report.policy } };
   });
+}
+
+function motionPolicy(reduced: boolean | undefined): ClientReport['policy']['motion'] {
+  if (reduced === undefined) return 'unknown';
+  return reduced ? 'reduced' : 'standard';
+}
+function inputPolicy(
+  touch: boolean | undefined,
+  hover: boolean | undefined,
+): ClientReport['policy']['input'] {
+  if (touch === true && hover === true) return 'mixed';
+  if (touch === true) return 'touch';
+  return hover === true ? 'pointer' : 'unknown';
 }

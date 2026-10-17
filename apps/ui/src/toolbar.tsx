@@ -26,7 +26,7 @@ export function AssessmentToolbar({
   onSkip?: (() => void) | undefined;
   onPrivacy: () => void;
   homeLabel?: string;
-}) {
+}): React.JSX.Element {
   const [helpOpen, setHelpOpen] = useState(false);
   const id = useId();
   return (
@@ -71,8 +71,12 @@ export function AssessmentToolbar({
       {question && (
         <aside id={id} className="toolbar-help" aria-label="Question guidance" hidden={!helpOpen}>
           <p>{question.help}</p>
-          {question.example && <p>{question.example}</p>}
-          {question.followUp && <p>{question.followUp}</p>}
+          {typeof question.example === 'string' && question.example !== '' && (
+            <p>{question.example}</p>
+          )}
+          {typeof question.followUp === 'string' && question.followUp !== '' && (
+            <p>{question.followUp}</p>
+          )}
         </aside>
       )}
       <Feedback action="privacy" state={feedback} />

@@ -20,7 +20,7 @@ function navigationLinks(section: string, path: string): string {
     .join('');
 }
 export function marketingPage(path: string): Response | null {
-  const trimmed = path.replace(/\/$/, '') || '/';
+  const trimmed = path === '/' || path === '' ? '/' : path.replace(/\/$/, '');
   const canonical = trimmed;
   const selected = Object.hasOwn(marketingPages, canonical) ? marketingPages[canonical] : undefined;
   if (!selected) return null;

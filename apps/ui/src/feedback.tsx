@@ -17,7 +17,13 @@ export interface FeedbackState {
   kind: 'error' | 'notice';
 }
 
-export function Feedback({ action, state }: { action: ActionName; state: FeedbackState | null }) {
+export function Feedback({
+  action,
+  state,
+}: {
+  action: ActionName;
+  state: FeedbackState | null;
+}): React.JSX.Element | null {
   if (state?.action !== action) return null;
   return (
     <p role={state.kind === 'error' ? 'alert' : 'status'} className={state.kind}>
@@ -34,7 +40,7 @@ export function PendingLabel({
   busy: boolean;
   label: string;
   pending: string;
-}) {
+}): React.JSX.Element {
   return (
     <span className="pending-label">
       <span className={busy ? 'pending-original' : undefined} aria-hidden={busy || undefined}>

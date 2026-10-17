@@ -15,9 +15,9 @@ pnpm exec playwright install chromium
 pnpm dev
 ```
 
-Open http://127.0.0.1:8787/preview for the functional assessment preview and http://127.0.0.1:8787/ for the supporting website. The MCP endpoint is http://127.0.0.1:8787/mcp. Preview runs against the same backend assessment functions as MCP; save is available through the authenticated MCP connection. Guests have no durable assessment storage.
+Open http://127.0.0.1:8787/preview for the functional assessment preview and http://127.0.0.1:8787/ for the supporting website. The MCP endpoint is http://127.0.0.1:8787/mcp. Preview runs against the same backend assessment functions as MCP; explicit saving is available through either an authenticated MCP connection or a signed-in browser session. Signing in alone never saves answers. Guests have no durable assessment storage.
 
-`pnpm check:all` runs formatting, lint, types, architecture checks, coverage, build, and desktop/mobile browser tests. CI uses the same command and also runs `pnpm test:e2e:webkit` for the embedded app in WebKit (`pnpm exec playwright install webkit` installs that engine). The regular mobile project uses Chromium; neither project establishes native ChatGPT iOS compatibility. Coverage output is in `coverage/`; Playwright captures result screenshots and failure traces in `test-results/`.
+`pnpm check:all` runs formatting, lint, types, architecture checks, negative policy fixtures, coverage, build, and desktop/mobile browser tests. CI uses the same command and also runs `pnpm test:e2e:webkit` for the embedded app in WebKit (`pnpm exec playwright install webkit` installs that engine). The regular mobile project uses Chromium; neither project establishes native ChatGPT iOS compatibility. Coverage output is in `coverage/`; Playwright captures result screenshots and failure traces in `test-results/`.
 
 ## Website content
 

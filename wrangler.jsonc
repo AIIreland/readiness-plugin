@@ -12,6 +12,10 @@
   "compatibility_date": "2026-10-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "triggers": { "crons": ["*/5 * * * *"] },
+  "durable_objects": {
+    "bindings": [{ "name": "ACCOUNT_CLEANUP", "class_name": "AccountCleanup" }],
+  },
+  "migrations": [{ "tag": "v1-account-cleanup", "new_sqlite_classes": ["AccountCleanup"] }],
   "observability": { "enabled": false },
   "vars": {
     "OPENAI_DOMAIN_CHALLENGE": "",

@@ -17,6 +17,9 @@ import worker, {
   revokeAccount,
   services,
 } from '../../apps/worker/src/index';
+import { validateTokenExchange } from '../../apps/worker/src/oauth-provider';
+import type { TokenExchangeCallbackOptions } from '@cloudflare/workers-oauth-provider';
+import type { Env } from '../../apps/worker/src/environment';
 import type { GrantSummary } from '@cloudflare/workers-oauth-provider';
 import { describeClient } from '@ai-ireland/adapters';
 import { environment, id, saved } from '../fixtures';
@@ -492,16 +495,11 @@ describe('privacy routes', () => {
     expect(data.assessments).toEqual([]);
   });
   it.each([true, false])('reports provider cleanup completion honestly: %s', async (complete) => {
-    const { vi } = await import('vitest');
     const { env, ctx } = setup();
-    env.OAUTH_PROVIDER.listUserGrants.mockResolvedValue({ items: [] });
-    vi.stubGlobal(
-      'fetch',
-      vi
-        .fn()
-        .mockResolvedValueOnce(Response.json({ access_token: 'synthetic-token' }))
-        .mockResolvedValueOnce(new Response(null, { status: complete ? 204 : 503 })),
-    );
+    const stub =
+      mockDeep<ReturnType<ReturnType<typeof environment>['ACCOUNT_CLEANUP']['getByName']>>();
+    stub.fetch.mockResolvedValue(new Response(null, { status: complete ? 204 : 503 }));
+    env.ACCOUNT_CLEANUP.getByName.mockReturnValue(stub);
     const response = await protectedHandler(
       request('/account/delete', {
         method: 'POST',
@@ -516,4 +514,49 @@ describe('privacy routes', () => {
       complete ? 'Your AI Ireland account has been deleted' : 'Account deletion is in progress',
     );
   });
+});
+
+it('rejects identity substitution during token exchange and propagates storage outages', async () => {
+  const { env } = setup();
+  const options = mockDeep<TokenExchangeCallbackOptions<Env>>();
+  options.env = env;
+  options.userId = 'owner';
+  options.props = { userId: 'other', accountVersion: 0 };
+  await expect(validateTokenExchange(options)).rejects.toMatchObject({ code: 'invalid_grant' });
+  options.props = { userId: 'owner', accountVersion: 0 };
+  env.DB.prepare.mockImplementation(() => {
+    throw new Error('Database unavailable');
+  });
+  await expect(validateTokenExchange(options)).rejects.toThrow('Database unavailable');
+});
+it('records categorical events through the actual MCP handler', async () => {
+  const { env } = setup();
+  env.METRICS = mockDeep<AnalyticsEngineDataset>();
+  const response = await mcp(
+    request('/mcp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json,text/event-stream' },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 2,
+        method: 'tools/call',
+        params: { name: 'record_event', arguments: { event: 'started', track: 'personal' } },
+      }),
+    }),
+    env,
+    null,
+  );
+  expect(response.status).toBe(200);
+  expect(await response.text()).toContain('accepted');
+  expect(env.METRICS.writeDataPoint).toHaveBeenCalled();
+});
+
+it('treats absent deployment secrets and verification challenges as unconfigured', async () => {
+  const { env } = setup();
+  Reflect.deleteProperty(env, 'OPENAI_DOMAIN_CHALLENGE');
+  expect((await publicHandler(request('/.well-known/openai-apps-challenge'), env)).status).toBe(
+    404,
+  );
+  Reflect.deleteProperty(env, 'AUTH0_DOMAIN');
+  expect((await publicHandler(request('/authorize'), env)).status).toBe(503);
 });

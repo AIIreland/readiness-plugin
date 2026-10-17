@@ -32,7 +32,7 @@ export class AccountIdentity {
     });
     if (!token.ok) throw new Error('Identity service unavailable');
     const access = tokenSchema.parse(await token.json());
-    return fetch(`${origin}/api/v2/users/${encodeURIComponent(owner)}`, {
+    return await fetch(`${origin}/api/v2/users/${encodeURIComponent(owner)}`, {
       method,
       redirect: 'error',
       signal: AbortSignal.timeout(15000),
@@ -58,7 +58,10 @@ export async function accountConnections(
   const connections: AccountConnection[] = [];
   let cursor: string | undefined;
   do {
-    const page = await oauth.listUserGrants(owner, cursor ? { cursor } : {});
+    const page = await oauth.listUserGrants(
+      owner,
+      typeof cursor === 'string' && cursor !== '' ? { cursor } : {},
+    );
     for (const grant of page.items) {
       if (grant.userId !== owner) throw new Error('Connection owner mismatch');
       connections.push(
@@ -72,6 +75,6 @@ export async function accountConnections(
       );
     }
     cursor = page.cursor;
-  } while (cursor);
+  } while (typeof cursor === 'string' && cursor !== '');
   return connections;
 }

@@ -418,11 +418,57 @@ describe('component cache invalidation', () => {
     expect(
       (await rpc(second, 'resources/read', { uri: secondUri })).result?.contents,
     ).toMatchObject([{ text: '<main>Second</main>' }]);
+    expect((await rpc(second, 'resources/read', { uri: firstUri })).result?.contents).toMatchObject(
+      [{ uri: firstUri, text: '<main>Second</main>' }],
+    );
+    for (const uri of ['ui://ai-ireland/assessment-invalid.html', 'ui://other/assessment.html'])
+      expect((await rpc(second, 'resources/read', { uri })).error).toBeDefined();
     expect(
       (await rpc(second, 'resources/read', { uri: 'ui://ai-ireland/assessment-v8.html' })).result
         ?.contents,
     ).toMatchObject([{ uri: 'ui://ai-ireland/assessment-v8.html', text: '<main>Second</main>' }]);
   });
+});
+
+it('rejects incomplete, reordered, duplicated or cross-track render data and uses canonical question wording', async () => {
+  const { call } = setup();
+  const questions = questionnaire('personal');
+  const view = { assessment: assessment({ answers: {} }), questionnaire: questions, result: null };
+  for (const candidate of [
+    { ...questions, questions: questions.questions.slice(0, 1) },
+    { ...questions, questions: [...questions.questions].reverse() },
+    {
+      ...questions,
+      questions: questions.questions.map((question) => ({ ...question, id: 'use' })),
+    },
+    questionnaire('company'),
+    {
+      ...questions,
+      questions: questions.questions.map((question) => ({ ...question, options: [] })),
+    },
+    {
+      ...questions,
+      questions: questions.questions.map((question) => ({
+        ...question,
+        options: question.options.map((option) => ({ ...option, value: '0' })),
+      })),
+    },
+  ]) {
+    const response = await call('render_assessment', {
+      view: { ...view, questionnaire: candidate },
+    });
+    expect(response.error ?? response.result?.isError).toBeTruthy();
+  }
+  const mismatch = await call('render_assessment', {
+    view: { ...view, result: evaluate(assessment({ track: 'company' })) },
+  });
+  expect(mismatch.error ?? mismatch.result?.isError).toBeTruthy();
+  const changed = {
+    ...questions,
+    questions: questions.questions.map((question) => ({ ...question, title: 'Invented question' })),
+  };
+  const response = await call('render_assessment', { view: { ...view, questionnaire: changed } });
+  expect(response.result?.structuredContent).toEqual({ view });
 });
 describe('GDPR MCP surfaces', () => {
   it('returns source-backed privacy answers and a renderable privacy screen', async () => {

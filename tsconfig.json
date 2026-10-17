@@ -1,28 +1,8 @@
 {
+  "extends": "./tsconfig.base.json",
   "compilerOptions": {
-    "target": "ES2023",
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
-    "jsx": "react-jsx",
-    "strict": true,
-    "noUncheckedIndexedAccess": true,
-    "exactOptionalPropertyTypes": true,
-    "noImplicitOverride": true,
-    "noFallthroughCasesInSwitch": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "verbatimModuleSyntax": true,
-    "skipLibCheck": true,
-    "resolveJsonModule": true,
-    "allowImportingTsExtensions": true,
-    "types": ["node", "vite/client"],
-    "paths": {
-      "@ai-ireland/contracts": ["./packages/contracts/src/index.ts"],
-      "@ai-ireland/domain": ["./packages/domain/src/index.ts"],
-      "@ai-ireland/application": ["./packages/application/src/index.ts"],
-      "@ai-ireland/adapters": ["./packages/adapters/src/index.ts"]
-    }
+    "types": ["node", "vite/client"]
   },
-  "include": ["apps", "packages", "tests", "*.ts"]
+  "include": ["tests", "*.ts"]
 }

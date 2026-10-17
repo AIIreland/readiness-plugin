@@ -292,9 +292,10 @@ export function evaluate(assessment: Assessment): Result {
       .map((entry) => foundationLabels[entry.dimension]),
     opportunities: priorities.slice(0, 3).map((entry) => actionLibrary[entry.dimension].title),
     actions,
-    exercise: painPoint
-      ? `For your goal “${painPoint}”, make a fictional or public example. Ask an approved AI tool for a first draft, improve the brief, then check the output before using it.`
-      : 'Use a fictional meeting to practise: ask for an agenda, add context, then check whether every item serves the meeting goal.',
+    exercise:
+      typeof painPoint === 'string' && painPoint !== ''
+        ? `For your goal “${painPoint}”, make a fictional or public example. Ask an approved AI tool for a first draft, improve the brief, then check the output before using it.`
+        : 'Use a fictional meeting to practise: ask for an agenda, add context, then check whether every item serves the meeting goal.',
     learningTopics: priorities.slice(0, 3).map((entry) => actionLibrary[entry.dimension].title),
     trainingFormats: [
       'Self-directed practice',
@@ -309,7 +310,7 @@ export function evaluate(assessment: Assessment): Result {
   return assessment.context
     ? personalizeResult(
         result,
-        assessment.painPoint
+        typeof assessment.painPoint === 'string' && assessment.painPoint !== ''
           ? { ...assessment.context, goal: assessment.painPoint }
           : assessment.context,
       )

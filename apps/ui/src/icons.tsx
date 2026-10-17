@@ -10,7 +10,7 @@ const paths = {
   help: 'M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2-3 4m.1 3h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',
 };
 
-export function UiIcon({ name }: { name: keyof typeof paths }) {
+export function UiIcon({ name }: { name: keyof typeof paths }): React.JSX.Element {
   return (
     <svg className="ui-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
       <path d={paths[name]} />
@@ -28,7 +28,7 @@ export function GhostButton({
   label: string;
   disabled: boolean;
   onClick: () => void;
-}) {
+}): React.JSX.Element {
   return (
     <button
       className="ghost-icon"

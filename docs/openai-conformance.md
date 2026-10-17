@@ -182,3 +182,15 @@ passed the complete gate and both embedded WebKit cases on Linux at commit
 `d5aca5e`. A real desktop ChatGPT session completed track selection, six questions
 and evaluation after the host’s Retry. Initial panel startup remains unresolved;
 this is not a native ChatGPT iOS verification.
+
+## Review-fix resource compatibility — 17 October 2026
+
+Rechecked the official [MCP UI guide](https://developers.openai.com/plugins/build/chatgpt-ui) and [plugin reference](https://developers.openai.com/plugins/reference). The guide treats resource URIs as cache keys and calls for a new URI when component changes are breaking; the reference prefers _meta.ui.resourceUri and supports openai/outputTemplate as a compatibility alias. Current descriptors retain both fields and continue publishing the current HTML hash.
+
+A standard MCP ResourceTemplate now keeps older hashed assessment addresses readable as aliases to the current compatible component. Only the expected namespace and 64-character lowercase hexadecimal revision match. Returned URI, MIME type, domain and CSP remain consistent. These aliases do not preserve immutable historical HTML, and future incompatible view/bridge changes must retain a compatible implementation. Transport tests cover release A discovery followed by release B resource reads. Existing numbered aliases and renderer-only UI linking are unchanged. Actual ChatGPT refresh/initial-load reliability and native iOS behavior remain pending host checks; no directory approval or deployment is implied by local tests.
+
+### Internal architecture hardening
+
+The October 17 architecture refactor shares tool input/output schemas between MCP registration and the typed UI bridge, separates registration from Worker transport, and preserves existing annotations, authentication metadata, settings schemas, render-only resource links, private export metadata and resource compatibility aliases. This is internal restructuring, not a new protocol or submission claim. Regression tests cover recovery/replay ordering, stale calculations, deletion precedence and account isolation. Browser/WebKit checks are local evidence only; native ChatGPT iOS rendering, directory approval and deployment remain separate checks.
+
+Local verification after the refactor: 223 unit/integration tests and 66 Chromium desktop/mobile cases passed. WebKit revision 2370 crashed before opening a page on this Mac, including with a fresh isolated installation and one worker; its two smoke cases remain unverified locally. CI retains the WebKit gate. No native ChatGPT iOS test or deployment is claimed.

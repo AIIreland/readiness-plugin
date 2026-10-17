@@ -8,7 +8,7 @@ export function StepHeading({
   title: string;
   art: ReactNode;
   heading: RefObject<HTMLHeadingElement | null>;
-}) {
+}): React.JSX.Element {
   return (
     <div className="step-hero">
       <div className="step-title">

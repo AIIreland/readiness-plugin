@@ -17,7 +17,7 @@ export function TrackChoices({
   preferred?: Preferences['preferredTrack'];
   opening?: Track | undefined;
   onChoose: (track: Track) => void;
-}) {
+}): React.JSX.Element {
   return (
     <div className="track-grid">
       {[...tracks]

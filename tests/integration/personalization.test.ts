@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 import type { ExecutionContext } from '@cloudflare/workers-types';
-import { Assessments } from '@ai-ireland/application';
+import { Assessments, performDeletion } from '@ai-ireland/application';
 import { createMcpServer, D1AssessmentStore } from '@ai-ireland/adapters';
 import { createMcpHandler } from '@modelcontextprotocol/server';
 import {
@@ -38,11 +38,14 @@ function setup() {
   const service = new Assessments({
     identity: (owner) => Promise.resolve({ user_id: owner }),
     connections: () => Promise.resolve([]),
-    deleteIdentity: () => Promise.resolve(),
+    cleanup: (job) =>
+      performDeletion(
+        { store, deleteIdentity: () => Promise.resolve(), revokeAccount: () => Promise.resolve() },
+        job,
+      ),
     store,
     now: () => new Date('2026-10-17T09:00:00Z'),
     id: () => id,
-    revokeAccount: () => Promise.resolve(),
   });
   const principal = {
     userId: 'owner',

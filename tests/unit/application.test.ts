@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
-import { Assessments, authorize } from '@ai-ireland/application';
+import { Assessments, authorize, performDeletion } from '@ai-ireland/application';
 import type { AssessmentStore } from '@ai-ireland/application';
 import { assessment, id, saved, secondId } from '../fixtures';
 const principal = {
@@ -22,11 +22,10 @@ function setup() {
   const service = new Assessments({
     identity,
     connections: () => Promise.resolve([]),
-    deleteIdentity,
+    cleanup: (job) => performDeletion({ store, deleteIdentity, revokeAccount: revoke }, job),
     store,
     now: () => new Date('2026-10-16T12:00:00.000Z'),
     id: () => id,
-    revokeAccount: revoke,
   });
   return { store, revoke, service, identity, deleteIdentity };
 }

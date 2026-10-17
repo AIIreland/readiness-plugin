@@ -41,13 +41,99 @@ export default tseslint.config(
     },
   },
   {
+    files: ['apps/**/*.{ts,tsx}', 'packages/**/*.{ts,tsx}'],
+    rules: {
+      '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
+      '@typescript-eslint/explicit-module-boundary-types': 'error',
+      '@typescript-eslint/strict-boolean-expressions': [
+        'error',
+        { allowString: false, allowNumber: false, allowNullableObject: true },
+      ],
+      '@typescript-eslint/no-floating-promises': ['error', { ignoreVoid: false }],
+      '@typescript-eslint/return-await': ['error', 'always'],
+      '@typescript-eslint/no-import-type-side-effects': 'error',
+      'no-nested-ternary': 'error',
+      complexity: ['error', 15],
+      'max-depth': ['error', 4],
+    },
+  },
+  ...[
+    [
+      'packages/contracts/**/*.ts',
+      [
+        '@ai-ireland/domain',
+        '@ai-ireland/application',
+        '@ai-ireland/adapters',
+        'react',
+        'react-dom',
+        'node:*',
+      ],
+    ],
+    [
+      'packages/domain/**/*.ts',
+      ['@ai-ireland/application', '@ai-ireland/adapters', 'react', 'react-dom', 'node:*'],
+    ],
+    ['packages/application/**/*.ts', ['@ai-ireland/adapters', 'react', 'react-dom', 'node:*']],
+    [
+      'apps/ui/**/*.{ts,tsx}',
+      ['@ai-ireland/domain', '@ai-ireland/application', '@ai-ireland/adapters', 'node:*'],
+    ],
+  ].map(([files, group]) => ({
+    files: [files],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { group, message: 'Import only permitted layers through their public exports.' },
+            { group: ['@ai-ireland/*/*'], message: 'Use the public package entrypoint.' },
+          ],
+        },
+      ],
+    },
+  })),
+  {
+    files: ['tests/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "MemberExpression[property.name='only']",
+          message: 'Focused tests must not be committed.',
+        },
+        {
+          selector: 'MemberExpression[property.name=/^(skip|skipIf|runIf)$/]',
+          message: 'Skipped tests must not be committed.',
+        },
+        {
+          selector: "MemberExpression[property.name='todo']",
+          message: 'Pending tests must not be committed.',
+        },
+      ],
+    },
+  },
+  {
     files: ['tests/**/*.test.ts', 'tests/**/*.test.tsx'],
     plugins: { vitest },
-    rules: { '@typescript-eslint/unbound-method': 'off', 'vitest/unbound-method': 'error' },
+    rules: {
+      '@typescript-eslint/unbound-method': 'off',
+      'vitest/unbound-method': 'error',
+      'vitest/no-focused-tests': 'error',
+      'vitest/no-disabled-tests': 'error',
+      'vitest/warn-todo': 'error',
+    },
   },
   {
     files: ['packages/domain/**/*.ts'],
     rules: {
+      'no-restricted-properties': [
+        'error',
+        {
+          object: 'Math',
+          property: 'random',
+          message: 'Inject randomness outside the deterministic domain.',
+        },
+      ],
       'no-restricted-globals': [
         'error',
         'fetch',
@@ -56,6 +142,10 @@ export default tseslint.config(
         'document',
         'Date',
         'crypto',
+        'globalThis',
+        'performance',
+        'setTimeout',
+        'setInterval',
       ],
     },
   },

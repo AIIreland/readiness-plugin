@@ -43,7 +43,7 @@ export function publicPage(path: string, supportEmail: string, search = ''): Res
     case '/support':
       return page(
         'Support',
-        `<h1>Support</h1><p>You can review answers, rerun an assessment, or ask ChatGPT to explain a result. Saving requires connecting an account.</p><p>${supportEmail ? `Contact <a href="mailto:${escapeHtml(supportEmail)}">${escapeHtml(supportEmail)}</a>. Include a description of the problem without assessment answers, passwords, or tokens.` : 'A support contact must be configured before public launch.'}</p>`,
+        `<h1>Support</h1><p>You can review answers, rerun an assessment, or ask ChatGPT to explain a result. Saving requires connecting an account.</p><p>${supportEmail !== '' ? `Contact <a href="mailto:${escapeHtml(supportEmail)}">${escapeHtml(supportEmail)}</a>. Include a description of the problem without assessment answers, passwords, or tokens.` : 'A support contact must be configured before public launch.'}</p>`,
       );
     default:
       return null;
@@ -52,13 +52,13 @@ export function publicPage(path: string, supportEmail: string, search = ''): Res
 export function accountPage(records: AssessmentSummary[]): Response {
   return page(
     'My assessments',
-    `<h1>My assessments</h1>${records.length ? `<ul class="saved-list" role="list">${records.map((record) => `<li><a class="saved-choice" href="/account/assessment/${record.id}">${escapeHtml(record.track)} · ${escapeHtml(record.stage ?? 'Starter guidance')} · ${escapeHtml(record.createdAt.slice(0, 10))}</a></li>`).join('')}</ul>` : '<p>You have no saved assessments yet. Choose Save at the end of an assessment in ChatGPT.</p>'}<h2>Privacy &amp; my data</h2><p><a href="/privacy">GDPR and privacy questions</a> · <a href="/support">Make a privacy request</a></p><p><a href="/account/export" download="ai-ireland-data.json">Download all my data (JSON)</a></p><form method="post" action="/account/logout"><button>Sign out</button></form><details><summary>Delete all AI Ireland account data</summary><p>This deletes all saved assessments and preferences and revokes connected access. Your AI Ireland sign-in profile is also deleted. Your ChatGPT conversation and Google/GitHub accounts remain separate. A minimal security marker remains and recovery history may retain deleted data for up to 30 days. Provider cleanup is retried if needed.</p><form method="post" action="/account/delete"><label for="delete-confirm">Type delete to permanently delete your account</label><input id="delete-confirm" type="text" name="confirm" pattern="delete" required autocomplete="off" autocapitalize="none" spellcheck="false"><button>Delete my account permanently</button></form></details>`,
+    `<h1>My assessments</h1>${records.length !== 0 ? `<ul class="saved-list" role="list">${records.map((record) => `<li><a class="saved-choice" href="/account/assessment/${record.id}">${escapeHtml(record.track)} · ${escapeHtml(record.stage ?? 'Starter guidance')} · ${escapeHtml(record.createdAt.slice(0, 10))}</a></li>`).join('')}</ul>` : '<p>You have no saved assessments yet. Choose Save at the end of an assessment in ChatGPT.</p>'}<h2>Privacy &amp; my data</h2><p><a href="/privacy">GDPR and privacy questions</a> · <a href="/support">Make a privacy request</a></p><p><a href="/account/export" download="ai-ireland-data.json">Download all my data (JSON)</a></p><form method="post" action="/account/logout"><button>Sign out</button></form><details><summary>Delete all AI Ireland account data</summary><p>This deletes all saved assessments and preferences and revokes connected access. Your AI Ireland sign-in profile is also deleted. Your ChatGPT conversation and Google/GitHub accounts remain separate. A minimal security marker remains and recovery history may retain deleted data for up to 30 days. Provider cleanup is retried if needed.</p><form method="post" action="/account/delete"><label for="delete-confirm">Type delete to permanently delete your account</label><input id="delete-confirm" type="text" name="confirm" pattern="delete" required autocomplete="off" autocapitalize="none" spellcheck="false"><button>Delete my account permanently</button></form></details>`,
   );
 }
 export function recordPage(record: SavedAssessment): Response {
   return page(
     'Saved assessment',
-    `<h1>${escapeHtml(record.result.stage ?? 'Starter guidance')}</h1><p>${escapeHtml(record.result.explanation)}</p>${record.result.respondentNote ? `<p>${escapeHtml(record.result.respondentNote)}</p>` : ''}<h2>Your 30-day plan</h2><ol class="plan" role="list">${record.result.actions.map((action) => `<li><span class="plan-meta"><span class="muted">Week ${String(action.week)} · ${String(action.minutes)} minutes</span></span><h3>${escapeHtml(action.title)}</h3><p>${escapeHtml(action.task)}</p><details class="plan-example"><summary>See an example</summary><p>${escapeHtml(action.example)}</p></details><p>Done when: ${escapeHtml(action.doneWhen)}</p></li>`).join('')}</ol><p>${escapeHtml(record.result.exercise)}</p><details><summary>Full saved answers</summary><ul>${record.result.evidence.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul><dl class="assessment-details"><dt>Your task</dt><dd>${escapeHtml(record.assessment.painPoint ?? 'Not provided')}</dd><dt>Confidence before / after</dt><dd>${escapeHtml(String(record.assessment.confidenceBefore ?? '—'))} / ${escapeHtml(String(record.assessment.confidenceAfter ?? '—'))}</dd>${Object.entries(
+    `<h1>${escapeHtml(record.result.stage ?? 'Starter guidance')}</h1><p>${escapeHtml(record.result.explanation)}</p>${typeof record.result.respondentNote === 'string' && record.result.respondentNote !== '' ? `<p>${escapeHtml(record.result.respondentNote)}</p>` : ''}<h2>Your 30-day plan</h2><ol class="plan" role="list">${record.result.actions.map((action) => `<li><span class="plan-meta"><span class="muted">Week ${String(action.week)} · ${String(action.minutes)} minutes</span></span><h3>${escapeHtml(action.title)}</h3><p>${escapeHtml(action.task)}</p><details class="plan-example"><summary>See an example</summary><p>${escapeHtml(action.example)}</p></details><p>Done when: ${escapeHtml(action.doneWhen)}</p></li>`).join('')}</ol><p>${escapeHtml(record.result.exercise)}</p><details><summary>Full saved answers</summary><ul>${record.result.evidence.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul><dl class="assessment-details"><dt>Your task</dt><dd>${escapeHtml(record.assessment.painPoint ?? 'Not provided')}</dd><dt>Confidence before / after</dt><dd>${escapeHtml(String(record.assessment.confidenceBefore ?? '—'))} / ${escapeHtml(String(record.assessment.confidenceAfter ?? '—'))}</dd>${Object.entries(
       record.assessment.context ?? {},
     )
       .filter(([key]) => key !== 'confirmed')
@@ -102,7 +102,10 @@ export async function websiteLogin(
   if (path === '/account/login') {
     const mapping = `website-client:${origin}`;
     const registered = await options.clients.get(mapping);
-    let client = registered ? await oauth.lookupClient(registered) : null;
+    let client =
+      typeof registered === 'string' && registered !== ''
+        ? await oauth.lookupClient(registered)
+        : null;
     if (!client) {
       client = await oauth.createClient({
         clientName: 'AI Ireland website',
@@ -151,12 +154,16 @@ export async function websiteLogin(
     });
   }
   const flow = cookie(request, '__Host-login');
-  if (!flow) return new Response('Sign-in expired. Please start again.', { status: 400 });
+  if (!(typeof flow === 'string' && flow !== ''))
+    return new Response('Sign-in expired. Please start again.', { status: 400 });
   try {
     const { payload } = await jwtVerify(flow, key, { algorithms: ['HS256'] });
     const data = flowSchema.parse(payload);
     const url = new URL(request.url);
-    if (url.searchParams.get('state') !== data.state || !url.searchParams.get('code'))
+    if (
+      url.searchParams.get('state') !== data.state ||
+      !(typeof url.searchParams.get('code') === 'string' && url.searchParams.get('code') !== '')
+    )
       return new Response('Sign-in could not be verified.', { status: 400 });
     const token = await fetch(`${origin}/oauth/token`, {
       method: 'POST',

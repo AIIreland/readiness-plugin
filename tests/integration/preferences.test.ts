@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { createMcpHandler } from '@modelcontextprotocol/server';
 import { OpenAISettingsReadResultSchema } from '@openai/mcp-extensions/server';
 import { z } from 'zod';
-import { Assessments } from '@ai-ireland/application';
+import { Assessments, performDeletion } from '@ai-ireland/application';
 import { createMcpServer, D1AssessmentStore } from '@ai-ireland/adapters';
 import { DEFAULT_PREFERENCES } from '@ai-ireland/contracts';
 import { publicHandler } from '../../apps/worker/src/index';
@@ -26,13 +26,14 @@ function setup() {
   const service = new Assessments({
     identity: (owner) => Promise.resolve({ user_id: owner }),
     connections: () => Promise.resolve([]),
-    deleteIdentity: () => Promise.resolve(),
+    cleanup: (job) =>
+      performDeletion(
+        { store, deleteIdentity: () => Promise.resolve(), revokeAccount: () => Promise.resolve() },
+        job,
+      ),
     store,
     id: () => id,
     now: () => new Date(),
-    revokeAccount: async () => {
-      /* No external grant provider in this SQL test. */
-    },
   });
   return { service, store, sqlite };
 }

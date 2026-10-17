@@ -22,6 +22,6 @@ export const questionLabels: Record<Dimension, string> = {
   access: 'The right tools',
   improvement: 'Making progress',
 };
-export function QuestionArt({ dimension }: { dimension: Dimension }) {
+export function QuestionArt({ dimension }: { dimension: Dimension }): React.JSX.Element {
   return <img src={artwork[dimension]} width={640} height={427} alt="" draggable={false} />;
 }

@@ -3,8 +3,14 @@ import { mockDeep } from 'vitest-mock-extended';
 import type { ExecutionContext, ScheduledController } from '@cloudflare/workers-types';
 import type { ClientInfo } from '@cloudflare/workers-oauth-provider';
 import { z } from 'zod';
-import worker, { provider, services, cleanupDeletions } from '../../apps/worker/src/index';
+import worker, {
+  provider,
+  services,
+  cleanupDeletions,
+  AccountCleanup,
+} from '../../apps/worker/src/index';
 import type { Env } from '../../apps/worker/src/index';
+import type { DurableObjectState } from '@cloudflare/workers-types';
 import { websiteLogin } from '../../apps/worker/src/website';
 import { D1AssessmentStore } from '@ai-ireland/adapters';
 import { environment, id, assessment, saved } from '../fixtures';
@@ -33,6 +39,20 @@ function setup() {
   const env: Env = { ...environment(), DB: db, OAUTH_KV: kv };
   const { helpers } = provider(env);
   env.OAUTH_PROVIDER = helpers;
+  const coordinators = new Map<string, AccountCleanup>();
+  const cleanup = mockDeep<Env['ACCOUNT_CLEANUP']>();
+  cleanup.getByName.mockImplementation((owner) => {
+    let coordinator = coordinators.get(owner);
+    if (!coordinator) {
+      coordinator = new AccountCleanup(mockDeep<DurableObjectState>(), env);
+      coordinators.set(owner, coordinator);
+    }
+    const current = coordinator;
+    const stub = mockDeep<ReturnType<Env['ACCOUNT_CLEANUP']['getByName']>>();
+    stub.fetch.mockImplementation((input, init) => current.fetch(new Request(input, init)));
+    return stub;
+  });
+  env.ACCOUNT_CLEANUP = cleanup;
   const store = new D1AssessmentStore(db);
   const fetchWorker = (path: string, init?: RequestInit) =>
     worker.fetch(
@@ -172,7 +192,122 @@ describe('OAuth and durable account deletion', () => {
     );
     expect(callback.status).toBe(302);
     expect(callback.headers.get('Set-Cookie')).toContain('__Host-session=');
+    const session =
+      callback.headers
+        .getSetCookie()
+        .find((value) => value.startsWith('__Host-session='))
+        ?.split(';')[0] ?? '';
+    const browser = (path: string, init?: RequestInit) =>
+      worker.fetch(new Request(env.PUBLIC_ORIGIN + path, init), env, mockDeep<ExecutionContext>());
+    expect((await browser('/account', { headers: { Cookie: session } })).status).toBe(200);
+    const body = JSON.stringify({ assessment: assessment(), idempotencyKey: id, consent: true });
+    expect((await browser('/account/save', { method: 'POST', body })).status).toBe(401);
+    expect(
+      (
+        await browser('/account/save', {
+          method: 'POST',
+          body,
+          headers: { Cookie: session, Origin: 'https://other.example' },
+        })
+      ).status,
+    ).toBe(403);
+    const init = {
+      method: 'POST',
+      body,
+      headers: { Cookie: session, Origin: env.PUBLIC_ORIGIN, 'Content-Type': 'application/json' },
+    };
+    const save = await browser('/account/save', init);
+    expect(save.status).toBe(200);
+    expect(save.headers.get('Cache-Control')).toBe('no-store');
+    const first: unknown = await save.json();
+    expect(await (await browser('/account/save', init)).json()).toEqual(first);
+    expect(
+      (
+        await browser('/account/save', {
+          ...init,
+          body: JSON.stringify({ assessment: assessment(), idempotencyKey: id }),
+        })
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await browser('/account/save', {
+          ...init,
+          body: JSON.stringify({
+            assessment: assessment({ answers: { use: '0' } }),
+            idempotencyKey: id,
+            consent: true,
+          }),
+        })
+      ).status,
+    ).toBe(409);
+    expect(await new D1AssessmentStore(env.DB).list('owner')).toHaveLength(1);
     vi.stubGlobal('fetch', originalFetch);
+  });
+  it('serializes overlapping identity cleanup and skips stale jobs after reconnection', async () => {
+    const { env, store, issue, rpc } = setup();
+    const job = await store.deleteAccount('owner');
+    let release: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let entered: () => void = () => undefined;
+    const started = new Promise<void>((resolve) => {
+      entered = resolve;
+    });
+    let deletions = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        if (url.endsWith('/oauth/token')) return Response.json({ access_token: 'synthetic-token' });
+        deletions++;
+        entered();
+        await held;
+        return new Response(null, { status: 204 });
+      }),
+    );
+    const slow = services(env).resumeDeletion(job);
+    await started;
+    const overlapping = services(env).resumeDeletion(job);
+    await expect(services(env).connectionVersion('owner')).rejects.toThrow('unauthorized');
+    expect(deletions).toBe(1);
+    release();
+    await Promise.all([slow, overlapping]);
+    const fresh = await issue('owner', await services(env).connectionVersion('owner'));
+    await services(env).resumeDeletion(job);
+    expect(deletions).toBe(1);
+    expect((await rpc(fresh.access_token, 'list_assessments')).text).toContain('assessments');
+  });
+  it('retries failed identity cleanup and validates coordinator requests', async () => {
+    const { env, store } = setup();
+    const job = await store.deleteAccount('owner');
+    const coordinator = new AccountCleanup(mockDeep<DurableObjectState>(), env);
+    expect((await coordinator.fetch(new Request('https://cleanup.internal/'))).status).toBe(405);
+    for (const body of ['{', '{}'])
+      expect(
+        (
+          await coordinator.fetch(
+            new Request('https://cleanup.internal/', { method: 'POST', body }),
+          )
+        ).status,
+      ).toBe(400);
+    const request = () =>
+      new Request('https://cleanup.internal/', { method: 'POST', body: JSON.stringify(job) });
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 503 })));
+    expect((await coordinator.fetch(request())).status).toBe(503);
+    expect(await store.state('owner')).toEqual({ version: 1, pending: true });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        Promise.resolve(
+          url.endsWith('/oauth/token')
+            ? Response.json({ access_token: 'synthetic-token' })
+            : new Response(null, { status: 204 }),
+        ),
+      ),
+    );
+    expect((await coordinator.fetch(request())).status).toBe(204);
+    expect(await store.state('owner')).toEqual({ version: 1, pending: false });
   });
   it('invalidates every old connection immediately and completes partial cleanup without caller authentication', async () => {
     const { env, store, helpers, rpc, issue, failListing } = setup();

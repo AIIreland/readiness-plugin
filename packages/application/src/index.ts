@@ -63,8 +63,21 @@ export interface Dependencies {
   id: () => string;
   identity: (owner: string) => Promise<IdentityProfile>;
   connections: (owner: string) => Promise<AccountConnection[]>;
+  cleanup: (job: DeletionJob) => Promise<void>;
+}
+export interface DeletionDependencies {
+  store: AssessmentStore;
   deleteIdentity: (owner: string) => Promise<void>;
   revokeAccount: (owner: string, beforeVersion: number) => Promise<void>;
+}
+// Execute only inside the owner-scoped coordinator. Keep the pending marker
+// until every external operation completes; retries recheck it inside the queue.
+export async function performDeletion(deps: DeletionDependencies, job: DeletionJob): Promise<void> {
+  const state = await deps.store.state(job.owner);
+  if (!state.pending || state.version !== job.version) return;
+  await deps.revokeAccount(job.owner, job.version);
+  if (job.identity) await deps.deleteIdentity(job.owner);
+  await deps.store.completeDeletion(job);
 }
 export function authorize(principal: Principal | null, scope: string): Principal {
   if (!principal) throw new AccessError('unauthorized');
@@ -115,12 +128,17 @@ export class Assessments {
       assessment: validated,
       result: evaluate(validated),
     });
-    return this.deps.store.save(owner, idempotencyKey, record, authorized.accountVersion ?? 0);
+    return await this.deps.store.save(
+      owner,
+      idempotencyKey,
+      record,
+      authorized.accountVersion ?? 0,
+    );
   }
   async list(principal: Principal | null): Promise<AssessmentSummary[]> {
     const authorized = authorize(principal, 'assessments:read');
     await this.assertActive(authorized);
-    return this.deps.store.list(authorized.userId, authorized.accountVersion ?? 0);
+    return await this.deps.store.list(authorized.userId, authorized.accountVersion ?? 0);
   }
   async get(principal: Principal | null, id: string): Promise<SavedAssessment> {
     const authorized = authorize(principal, 'assessments:read');
@@ -184,10 +202,6 @@ export class Assessments {
     }
   }
   async resumeDeletion(job: DeletionJob): Promise<void> {
-    const state = await this.deps.store.state(job.owner);
-    if (!state.pending || state.version !== job.version) return;
-    await this.deps.revokeAccount(job.owner, job.version);
-    if (job.identity) await this.deps.deleteIdentity(job.owner);
-    await this.deps.store.completeDeletion(job);
+    await this.deps.cleanup(job);
   }
 }

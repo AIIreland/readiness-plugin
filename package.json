@@ -15,16 +15,17 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint . --max-warnings 0",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node scripts/typecheck.mjs",
     "architecture": "depcruise packages apps --config .dependency-cruiser.cjs",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "test:e2e:webkit": "playwright test --config playwright.webkit.config.ts",
-    "check:all": "pnpm build:ui && pnpm format:check && pnpm lint && pnpm typecheck && pnpm architecture && pnpm test:coverage && pnpm build && pnpm test:e2e",
+    "check:all": "pnpm build:ui && pnpm format:check && pnpm lint && pnpm typecheck && pnpm architecture && pnpm test:policy && pnpm test:coverage && pnpm build && pnpm test:e2e",
     "db:migrate:local": "wrangler d1 migrations apply ai-ireland --local",
     "package:plugin": "node scripts/package-plugin.mjs",
-    "content:sync": "node scripts/sync-content.mjs"
+    "content:sync": "node scripts/sync-content.mjs",
+    "test:policy": "node scripts/check-policy.mjs"
   },
   "dependencies": {
     "@cloudflare/workers-oauth-provider": "^1.2.3",

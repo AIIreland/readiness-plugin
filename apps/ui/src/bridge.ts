@@ -1,38 +1,42 @@
+import type { AppView, MetricEvent, Preferences, ToolCaller, View } from '@ai-ireland/contracts';
+import {
+  accountExportSchema,
+  CLIENT_META_KEY,
+  DEFAULT_PREFERENCES,
+  parseToolOutput,
+  PREFERENCES_META_KEY,
+  toolContracts,
+} from '@ai-ireland/contracts';
 import { App, applyDocumentTheme, applyHostStyleVariables } from '@modelcontextprotocol/ext-apps';
 import { z } from 'zod';
+import { browserTransport } from './bridge-browser';
+import { AccountConnectionError } from './bridge-errors';
+import { PreferenceStore } from './bridge-preferences';
+import { Recovery } from './bridge-recovery';
 import {
   applyClientEnvironment,
   applyClientPolicy,
   collectClientEnvironment,
 } from './client-context';
-import {
-  CLIENT_META_KEY,
-  PREFERENCES_META_KEY,
-  DEFAULT_PREFERENCES,
-  preferencesSchema,
-  renderedViewSchema,
-  viewSchema,
-  accountExportSchema,
-} from '@ai-ireland/contracts';
-import type { AppView, MetricEvent, Preferences, View } from '@ai-ireland/contracts';
+import { ContextSync } from './context-sync';
 
-export class AccountConnectionError extends Error {}
+export { AccountConnectionError } from './bridge-errors';
 
 export interface Bridge {
   embedded: boolean;
   preferences?: () => Preferences;
+  subscribePreferences?: (listener: (preferences: Preferences) => void) => () => void;
   canDownload?: () => boolean;
   download?: () => Promise<void>;
   clear?: () => Promise<void>;
   event?: (event: MetricEvent) => Promise<void>;
-  call: (name: string, args: Record<string, unknown>) => Promise<unknown>;
+  call: ToolCaller;
   message: (text: string) => Promise<void>;
   remember: (view: View) => Promise<void>;
   subscribe: (listener: (view: AppView) => void) => () => void;
   connect: () => Promise<void>;
+  dispose?: () => Promise<void>;
 }
-const stateSchema = z.object({ view: viewSchema }).nullable();
-const toolViewSchema = z.union([renderedViewSchema, viewSchema]);
 declare global {
   interface Window {
     openai?: {
@@ -46,35 +50,20 @@ declare global {
 }
 export function createBridge(): Bridge {
   const embedded = window.parent !== window;
-  let preferences = DEFAULT_PREFERENCES;
-  function applyPreferences(value: unknown) {
-    const parsed = preferencesSchema.safeParse(value);
-    if (parsed.success) preferences = parsed.data;
-  }
+  const preferences = new PreferenceStore();
+  const recovery = new Recovery();
   const listeners = new Set<(view: AppView) => void>();
+  let connection: Promise<void> | undefined;
+  let disposed = false;
   const app = new App(
     { name: 'AI readiness', version: '0.1.0' },
     { availableDisplayModes: ['inline'] },
     { autoResize: true },
   );
-  let pendingContext: Record<string, unknown> | undefined;
-  let syncingContext = false;
-  async function flushContext() {
-    syncingContext = true;
-    try {
-      while (pendingContext) {
-        const next = pendingContext;
-        pendingContext = undefined;
-        await app
-          .updateModelContext({
-            structuredContent: next,
-          })
-          .catch(() => undefined);
-      }
-    } finally {
-      syncingContext = false;
-    }
-  }
+  const contextSync = new ContextSync((value) =>
+    app.updateModelContext({ structuredContent: value }),
+  );
+  const browserCall = browserTransport(clientMetadata);
   function clientMetadata() {
     const environment = collectClientEnvironment(
       app.getHostContext(),
@@ -84,22 +73,26 @@ export function createBridge(): Bridge {
     applyClientEnvironment(environment);
     return { [CLIENT_META_KEY]: environment };
   }
-  app.addEventListener('toolresult', (params) => {
+  const onResult: Parameters<typeof app.addEventListener<'toolresult'>>[1] = (params) => {
+    if (disposed) return;
+    const next = recovery.receive(params.structuredContent);
+    if (next.ignoreMetadata) return;
     applyClientPolicy(params._meta?.[CLIENT_META_KEY]);
-    applyPreferences(params._meta?.[PREFERENCES_META_KEY]);
-    const result = toolViewSchema.safeParse(params.structuredContent);
-    if (result.success)
-      for (const listener of listeners)
-        listener('view' in result.data ? result.data.view : result.data);
-  });
-  app.addEventListener('hostcontextchanged', (context) => {
-    if (context.theme) applyDocumentTheme(context.theme);
+    preferences.apply(params._meta?.[PREFERENCES_META_KEY]);
+    if (next.view) for (const listener of listeners) listener(next.view);
+  };
+  app.addEventListener('toolresult', onResult);
+  const onContext: Parameters<typeof app.addEventListener<'hostcontextchanged'>>[1] = (context) => {
+    if (disposed) return;
+    if (context.theme !== undefined) applyDocumentTheme(context.theme);
     if (context.styles?.variables) applyHostStyleVariables(context.styles.variables);
     clientMetadata();
-  });
+  };
+  app.addEventListener('hostcontextchanged', onContext);
   return {
     embedded,
-    preferences: () => preferences,
+    preferences: () => preferences.current(),
+    subscribePreferences: (listener) => preferences.subscribe(listener),
     canDownload: () => embedded && !!app.getHostCapabilities()?.downloadFile,
     async download() {
       if (!embedded || !app.getHostCapabilities()?.downloadFile)
@@ -109,7 +102,7 @@ export function createBridge(): Bridge {
         arguments: {},
         _meta: clientMetadata(),
       });
-      if (result.isError) throw new Error('Account export unavailable');
+      if (result.isError === true) throw new Error('Account export unavailable');
       const data = accountExportSchema.parse(result._meta?.['ai-ireland/export']);
       const downloaded = await app.downloadFile({
         contents: [
@@ -123,15 +116,15 @@ export function createBridge(): Bridge {
           },
         ],
       });
-      if (downloaded.isError) throw new Error('Download was cancelled or unavailable');
+      if (downloaded.isError === true) throw new Error('Download was cancelled or unavailable');
     },
     async clear() {
-      preferences = DEFAULT_PREFERENCES;
+      preferences.apply(DEFAULT_PREFERENCES);
+      recovery.clear();
       if (!embedded) return;
       window.openai?.setWidgetState?.(null);
       if (app.getHostCapabilities()?.updateModelContext) {
-        pendingContext = { status: 'account_deleted' };
-        if (!syncingContext) await flushContext();
+        await contextSync.enqueue({ status: 'account_deleted' });
       }
     },
     async event(event) {
@@ -153,30 +146,19 @@ export function createBridge(): Bridge {
       });
     },
     async call(name, args) {
+      toolContracts[name].input.parse(args);
       if (embedded) {
         const result = await app.callServerTool({ name, arguments: args, _meta: clientMetadata() });
         applyClientPolicy(result._meta?.[CLIENT_META_KEY]);
-        applyPreferences(result._meta?.[PREFERENCES_META_KEY]);
-        if (result.isError) {
-          if (result._meta?.['mcp/www_authenticate'])
+        preferences.apply(result._meta?.[PREFERENCES_META_KEY]);
+        if (result.isError === true) {
+          if (z.array(z.string()).min(1).safeParse(result._meta?.['mcp/www_authenticate']).success)
             throw new AccountConnectionError('Connect your AI Ireland account to continue.');
           throw new Error('This action could not be completed. Please try again.');
         }
-        return result.structuredContent;
+        return parseToolOutput(name, result.structuredContent);
       }
-      const response = await fetch(`/public/tools/${name}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-AI-Ireland-Client': JSON.stringify(clientMetadata()[CLIENT_META_KEY]),
-        },
-        body: JSON.stringify(args),
-      });
-      if (response.status === 401 || response.status === 403)
-        throw new AccountConnectionError('Sign in to continue.');
-      if (!response.ok) throw new Error('This action could not be completed. Please try again.');
-      const value: unknown = await response.json();
-      return value;
+      return await browserCall(name, args);
     },
     async message(text) {
       if (!embedded) return;
@@ -184,10 +166,10 @@ export function createBridge(): Bridge {
     },
     async remember(view) {
       if (!embedded) return;
+      recovery.remember();
       window.openai?.setWidgetState?.({ view });
       if (app.getHostCapabilities()?.updateModelContext) {
-        pendingContext = { assessment: view.assessment, result: view.result };
-        if (!syncingContext) await flushContext();
+        await contextSync.enqueue({ assessment: view.assessment, result: view.result });
       }
     },
     subscribe(listener) {
@@ -197,14 +179,32 @@ export function createBridge(): Bridge {
       };
     },
     async connect() {
+      if (disposed) throw new Error('Bridge has been disposed.');
       if (!embedded) return;
-      await app.connect();
-      clientMetadata();
-      const context = app.getHostContext();
-      if (context?.theme) applyDocumentTheme(context.theme);
-      if (context?.styles?.variables) applyHostStyleVariables(context.styles.variables);
-      const saved = stateSchema.safeParse(window.openai?.widgetState);
-      if (saved.success && saved.data) for (const listener of listeners) listener(saved.data.view);
+      connection ??= connect();
+      await connection;
+    },
+    async dispose() {
+      if (disposed) return;
+      disposed = true;
+      listeners.clear();
+      preferences.dispose();
+      contextSync.dispose();
+      recovery.clear();
+      app.removeEventListener('toolresult', onResult);
+      app.removeEventListener('hostcontextchanged', onContext);
+      await app.close();
     },
   };
+  async function connect(): Promise<void> {
+    recovery.capture(window.openai?.widgetState);
+    await app.connect();
+    if (disposed) return;
+    clientMetadata();
+    const context = app.getHostContext();
+    if (context?.theme !== undefined) applyDocumentTheme(context.theme);
+    if (context?.styles?.variables) applyHostStyleVariables(context.styles.variables);
+    const recovered = recovery.connected();
+    if (recovered) for (const listener of listeners) listener(recovered);
+  }
 }

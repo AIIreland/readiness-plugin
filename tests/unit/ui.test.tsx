@@ -7,26 +7,42 @@ import type { AppView } from '@ai-ireland/contracts';
 import { evaluate, questionnaire } from '@ai-ireland/domain';
 import { assessment, id, saved, secondId } from '../fixtures';
 import { z } from 'zod';
-import { assessmentSchema, trackSchema, personalizationSchema } from '@ai-ireland/contracts';
+import {
+  parseToolOutput,
+  assessmentSchema,
+  trackSchema,
+  personalizationSchema,
+} from '@ai-ireland/contracts';
+function deferred() {
+  let resolve: (value: unknown) => void = () => undefined;
+  let reject: (reason: Error) => void = () => undefined;
+  const promise = new Promise<unknown>((yes, no) => {
+    resolve = yes;
+    reject = no;
+  });
+  return { promise, resolve, reject };
+}
 function setup(embedded = false) {
   let listener: ((view: AppView) => void) | undefined;
-  const call = vi.fn<Bridge['call']>().mockImplementation((name, args) => {
-    if (name === 'get_assessment')
-      return Promise.resolve(
-        questionnaire(
-          trackSchema.parse(args.track),
-          args.context === undefined ? undefined : personalizationSchema.parse(args.context),
-        ),
-      );
-    if (name === 'evaluate_assessment')
-      return Promise.resolve(evaluate(assessmentSchema.parse(args.assessment)));
-    return Promise.resolve({});
-  });
+  const call = vi
+    .fn<(name: string, args: Record<string, unknown>) => Promise<unknown>>()
+    .mockImplementation((name, args) => {
+      if (name === 'get_assessment')
+        return Promise.resolve(
+          questionnaire(
+            trackSchema.parse(args.track),
+            args.context === undefined ? undefined : personalizationSchema.parse(args.context),
+          ),
+        );
+      if (name === 'evaluate_assessment')
+        return Promise.resolve(evaluate(assessmentSchema.parse(args.assessment)));
+      return Promise.resolve(saved());
+    });
   const bridge: Bridge = {
     embedded,
     download: vi.fn().mockResolvedValue(undefined),
     clear: vi.fn().mockResolvedValue(undefined),
-    call,
+    call: async (name, args) => parseToolOutput(name, await call(name, args)),
     event: vi.fn().mockResolvedValue(undefined),
     connect: vi.fn().mockResolvedValue(undefined),
     remember: vi.fn().mockResolvedValue(undefined),
@@ -73,6 +89,83 @@ async function complete(unknown = false) {
   await click('See my action plan');
 }
 describe('readiness interface', () => {
+  it.each(['success', 'failure'] as const)(
+    'ignores an older questionnaire %s without clearing a newer screen or its pending save',
+    async (outcome) => {
+      const { call, notify, bridge } = setup(true);
+      const questionRequest = deferred();
+      const saveRequest = deferred();
+      call.mockReturnValueOnce(questionRequest.promise).mockReturnValueOnce(saveRequest.promise);
+      fireEvent.click(screen.getByRole('button', { name: 'Assess myself' }));
+      const company = assessment({ track: 'company' });
+      notify({
+        assessment: company,
+        questionnaire: questionnaire('company'),
+        result: evaluate(company),
+      });
+      fireEvent.click(screen.getByRole('button', { name: 'Save full answers and plan' }));
+      await act(async () => {
+        if (outcome === 'success') questionRequest.resolve(questionnaire('personal'));
+        else questionRequest.reject(new Error('Old request failed'));
+        await questionRequest.promise.catch(() => undefined);
+      });
+      expect(screen.getByText('Based on one person’s answers.')).toBeVisible();
+      expect(screen.getByRole('main')).toHaveAttribute('aria-busy', 'true');
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expect(bridge.remember).not.toHaveBeenCalled();
+      await act(async () => {
+        saveRequest.resolve(saved());
+        await saveRequest.promise;
+      });
+      expect(screen.getByRole('main')).toHaveAttribute('aria-busy', 'false');
+      expect(screen.getByRole('status')).toHaveTextContent('have been saved');
+    },
+  );
+  it('discards a pending evaluation when newer answers arrive from the host', async () => {
+    const { call, notify, bridge } = setup(true);
+    const original = assessment({ confidenceAfter: 3 });
+    notify({ assessment: original, questionnaire: questionnaire('personal'), result: null });
+    const request = deferred();
+    call.mockReturnValueOnce(request.promise);
+    fireEvent.click(screen.getByRole('button', { name: 'See my action plan' }));
+    const corrected = assessment({ answers: { use: '3', prompting: '1' } });
+    notify({ assessment: corrected, questionnaire: questionnaire('personal'), result: null });
+    await act(async () => {
+      request.resolve(evaluate(original));
+      await request.promise;
+    });
+    expect(screen.getByText('Question 3 of 6')).toBeVisible();
+    expect(bridge.remember).not.toHaveBeenCalled();
+    await click('I check important claims against reliable sources');
+    expect(vi.mocked(bridge.remember).mock.calls.at(-1)?.[0].assessment.answers).toEqual({
+      use: '3',
+      prompting: '1',
+      checking: '2',
+    });
+  });
+  it('locks task editing during evaluation and enables it again after failure', async () => {
+    const { call, notify } = setup();
+    const original = assessment({ confidenceAfter: 3, painPoint: 'Original task' });
+    notify({ assessment: original, questionnaire: questionnaire('personal'), result: null });
+    const request = deferred();
+    call.mockReturnValueOnce(request.promise);
+    fireEvent.click(screen.getByRole('button', { name: 'See my action plan' }));
+    expect(screen.getByLabelText('Your task (optional)')).toBeDisabled();
+    await act(async () => {
+      request.reject(new Error('Unavailable'));
+      await request.promise.catch(() => undefined);
+    });
+    expect(screen.getByLabelText('Your task (optional)')).toBeEnabled();
+    fireEvent.change(screen.getByLabelText('Your task (optional)'), {
+      target: { value: 'Updated task' },
+    });
+    await click('See my action plan');
+    await click('Save full answers and plan');
+    expect(call.mock.calls.at(-1)?.[0]).toBe('save_assessment');
+    expect(assessmentSchema.parse(call.mock.calls.at(-1)?.[1].assessment).painPoint).toBe(
+      'Updated task',
+    );
+  });
   it('resumes after explicit answers when corrected context arrives, without filling missing answers', () => {
     const { notify, call } = setup(true);
     const context = personalizationSchema.parse({ confirmed: true, workflow: 'coding' });
@@ -266,7 +359,8 @@ describe('readiness interface', () => {
     expect(screen.getByText('Company assessment')).toBeInTheDocument();
     await click('Change assessment');
     await click(/^Assess myself/);
-    await click('Skip confidence question');
+    expect(screen.getByText('Question 2 of 6')).toBeInTheDocument();
+    await click('Back');
     expect(screen.getByRole('button', { name: 'I have tried a few things' })).toHaveAttribute(
       'aria-pressed',
       'true',
@@ -280,9 +374,6 @@ describe('readiness interface', () => {
     await click(/^Assess my company/);
     await click('Change assessment');
     await click(/^Assess myself/);
-    await click('Skip confidence question');
-    for (let index = 0; index < 6; index++) await click('Skip this question');
-    await click('Skip confidence question');
     expect(screen.getByLabelText('Your task (optional)')).toHaveValue('Plan a fictional workshop');
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(call).not.toHaveBeenCalledWith('save_assessment', expect.anything());
@@ -556,6 +647,34 @@ describe('privacy and account controls', () => {
     privacyUrl: 'https://ai.example.com/privacy',
     supportUrl: 'https://ai.example.com/support',
   };
+  it('clears a newer draft and its pending request when an earlier deletion succeeds', async () => {
+    const { call, notify, bridge } = setup(true);
+    notify(privacy);
+    fireEvent.click(screen.getByText('Delete my account permanently', { selector: 'summary' }));
+    const input = screen.getByLabelText('Type delete to confirm');
+    fireEvent.change(input, { target: { value: 'delete' } });
+    const deletion = deferred();
+    const questions = deferred();
+    call.mockReturnValueOnce(deletion.promise).mockReturnValueOnce(questions.promise);
+    fireEvent.submit(input.closest('form') ?? input);
+    notify({ screen: 'welcome' });
+    fireEvent.click(screen.getByRole('button', { name: 'Assess myself' }));
+    await act(async () => {
+      deletion.resolve({ status: 'complete' });
+      await deletion.promise;
+    });
+    expect(bridge.clear).toHaveBeenCalledOnce();
+    await act(async () => {
+      questions.resolve(questionnaire('personal'));
+      await questions.promise;
+    });
+    expect(screen.getByRole('heading', { name: 'AI Ireland account data deleted' })).toBeVisible();
+    expect(screen.getByRole('main')).toHaveAttribute('aria-busy', 'false');
+    expect(bridge.remember).not.toHaveBeenCalled();
+    await click('Start an assessment');
+    await click('Assess myself');
+    expect(call.mock.calls.filter(([name]) => name === 'get_assessment')).toHaveLength(2);
+  });
   it('opens the GDPR screen without saving, downloads privately and preserves a draft on return', async () => {
     const { call, bridge } = setup(true);
     await click('Assess myself');
@@ -807,4 +926,43 @@ it('keeps question utilities in one toolbar with labelled icons and inline help'
   await click('Back');
   expect(screen.getByText('Question 2 of 6')).toBeVisible();
   expect(call).not.toHaveBeenCalled();
+});
+
+it.each([
+  [180, '2_to_5m'],
+  [420, '5_to_10m'],
+  [700, 'over_10m'],
+] as const)(
+  'records only the coarse completion duration for %s seconds',
+  async (seconds, duration) => {
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(1000);
+    const { bridge } = setup();
+    await click('Assess myself');
+    clock.mockReturnValue(1000 + seconds * 1000);
+    await complete();
+    expect(bridge.event).toHaveBeenCalledWith(
+      expect.objectContaining({ event: 'completed', duration }),
+    );
+  },
+);
+
+it('coalesces duplicate save clicks before React commits the pending state', async () => {
+  const { call, notify } = setup(true);
+  notify({
+    assessment: assessment(),
+    questionnaire: questionnaire('personal'),
+    result: evaluate(assessment()),
+  });
+  const pending = deferred();
+  call.mockReturnValueOnce(pending.promise);
+  const button = screen.getByRole('button', { name: 'Save full answers and plan' });
+  act(() => {
+    fireEvent.click(button);
+    fireEvent.click(button);
+  });
+  expect(call.mock.calls.filter(([name]) => name === 'save_assessment')).toHaveLength(1);
+  await act(async () => {
+    pending.resolve(saved());
+    await pending.promise;
+  });
 });

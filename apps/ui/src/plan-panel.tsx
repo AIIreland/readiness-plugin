@@ -11,9 +11,11 @@ const interpretations = {
     'Your answers show established practices. Keep checking outcomes and refining what works.',
 };
 
-export function StageMeaning({ stage }: { stage: Result['stage'] }) {
+export function StageMeaning({ stage }: { stage: Result['stage'] }): React.JSX.Element {
   return (
-    <p>{stage ? interpretations[stage] : 'Choose a small task to find your starting point.'}</p>
+    <p>
+      {stage !== null ? interpretations[stage] : 'Choose a small task to find your starting point.'}
+    </p>
   );
 }
 
@@ -31,7 +33,7 @@ export function PlanPanel({
   busy: boolean;
   onToggle: () => void;
   children: ReactNode;
-}) {
+}): React.JSX.Element {
   const id = useId();
   return (
     <>

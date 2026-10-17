@@ -146,7 +146,7 @@ function form(state: State, origin: string) {
     questionnaire(state.assessment.track, state.assessment.context).questions[state.step - 2];
   if (!question) throw new Error('Invalid assessment step');
   return {
-    message: `${String(state.step - 1)} of 6 — ${question.title}\n${question.help}${question.example ? `\nExample: ${question.example}` : ''}`,
+    message: `${String(state.step - 1)} of 6 — ${question.title}\n${question.help}${typeof question.example === 'string' && question.example !== '' ? `\nExample: ${question.example}` : ''}`,
     requestedSchema: {
       type: 'object',
       required: ['choice'],
@@ -186,14 +186,17 @@ function advance(state: State, value: unknown, useContext: unknown): State {
   }
   return { ...state, assessment, step: state.step + 1 };
 }
-export async function nativeAssessment(options: {
+interface NativeOptions {
   presentation: 'illustrated' | 'native';
   context: ServerContext;
   codec: RequestStateCodec | undefined;
   origin: string;
   preferences: () => Promise<Preferences>;
   personalization: Personalization | undefined;
-}): Promise<CallToolResult | InputRequiredResult> {
+}
+export async function nativeAssessment(
+  options: NativeOptions,
+): Promise<CallToolResult | InputRequiredResult> {
   const { context, codec, origin } = options;
   if (
     options.presentation === 'illustrated' &&
@@ -209,27 +212,8 @@ export async function nativeAssessment(options: {
       screen: 'welcome',
       ...(options.personalization ? { context: options.personalization } : {}),
     });
-  const raw: unknown = context.mcpReq.requestState();
-  let state: State =
-    raw === undefined
-      ? {
-          flow: 'ai-ireland-native-v1',
-          step: 0,
-          ...(options.personalization ? { context: options.personalization } : {}),
-          preferences: preferencesSchema.parse(
-            await options.preferences().catch(() => DEFAULT_PREFERENCES),
-          ),
-        }
-      : stateSchema.parse(raw);
-  if (context.mcpReq.inputResponses !== undefined && raw === undefined)
-    throw new Error('A verified form request is required');
+  let state = await initialFormState(options);
   const key = `readiness_${String(state.step)}`;
-  if (
-    context.mcpReq.inputResponses !== undefined &&
-    (Object.keys(context.mcpReq.inputResponses).length !== 1 ||
-      !Object.hasOwn(context.mcpReq.inputResponses, key))
-  )
-    throw new Error('Form response does not match the current question');
   const params = form(state, origin);
   const response = requestFormInput(context, {
     mode: 'form',
@@ -252,4 +236,31 @@ export async function nativeAssessment(options: {
   });
   if (!('resultType' in next)) throw new Error('Unexpected next-question response');
   return next;
+}
+
+async function initialFormState(options: NativeOptions): Promise<State> {
+  const { context } = options;
+  const raw: unknown = context.mcpReq.requestState();
+  const state: State =
+    raw === undefined
+      ? {
+          flow: 'ai-ireland-native-v1',
+          step: 0,
+          ...(options.personalization ? { context: options.personalization } : {}),
+          preferences: preferencesSchema.parse(
+            await options.preferences().catch(() => DEFAULT_PREFERENCES),
+          ),
+        }
+      : stateSchema.parse(raw);
+  if (context.mcpReq.inputResponses !== undefined && raw === undefined)
+    throw new Error('A verified form request is required');
+  const key = `readiness_${String(state.step)}`;
+  if (
+    context.mcpReq.inputResponses !== undefined &&
+    (Object.keys(context.mcpReq.inputResponses).length !== 1 ||
+      !Object.hasOwn(context.mcpReq.inputResponses, key))
+  )
+    throw new Error('Form response does not match the current question');
+
+  return state;
 }

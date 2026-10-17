@@ -22,7 +22,7 @@ export function TaskStep({
   heading: RefObject<HTMLHeadingElement | null>;
   onChange: (value: string) => void;
   onFinish: () => void;
-}) {
+}): React.JSX.Element {
   return (
     <>
       <StepHeading
@@ -39,6 +39,7 @@ export function TaskStep({
           <label htmlFor="pain">Your task (optional)</label>
           <textarea
             id="pain"
+            disabled={busy}
             value={value}
             maxLength={600}
             aria-describedby="task-privacy"

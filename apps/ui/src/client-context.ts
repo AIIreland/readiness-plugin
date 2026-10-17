@@ -46,7 +46,8 @@ export function collectClientEnvironment(
 
 export function applyClientEnvironment(environment: ClientEnvironment): void {
   const root = document.documentElement;
-  root.lang = environment.locale?.toLowerCase().startsWith('en') ? environment.locale : 'en';
+  root.lang =
+    environment.locale?.toLowerCase().startsWith('en') === true ? environment.locale : 'en';
   for (const side of ['top', 'right', 'bottom', 'left'] as const) {
     root.style.setProperty(
       `--host-safe-area-${side}`,
@@ -61,5 +62,6 @@ export function applyClientPolicy(value: unknown): void {
   const root = document.documentElement;
   root.dataset.clientLayout = parsed.data.layout;
   root.dataset.clientInput = parsed.data.input;
-  root.lang = parsed.data.locale?.toLowerCase().startsWith('en') ? parsed.data.locale : 'en';
+  root.lang =
+    parsed.data.locale?.toLowerCase().startsWith('en') === true ? parsed.data.locale : 'en';
 }

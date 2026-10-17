@@ -53,7 +53,7 @@ export class D1AssessmentStore implements AssessmentStore {
         patch.includeConfidence === undefined ? null : Number(patch.includeConfidence),
       )
       .run();
-    return this.preferences(owner, version);
+    return await this.preferences(owner, version);
   }
   async save(
     owner: string,

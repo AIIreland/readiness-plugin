@@ -15,7 +15,7 @@ export function QuestionStep({
   busy: boolean;
   heading: RefObject<HTMLHeadingElement | null>;
   onAnswer: (value: Choice) => void;
-}) {
+}): React.JSX.Element {
   const choices = question.options.filter(
     (option) => option.value !== 'unknown' && option.value !== 'skip',
   );

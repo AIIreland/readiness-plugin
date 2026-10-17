@@ -1,5 +1,8 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { createElement } from 'react';
+import { AssessmentApp } from '../../apps/ui/src/assessment';
 import { mockDeep } from 'vitest-mock-extended';
 import { createBridge } from '../../apps/ui/src/bridge';
 import { evaluate, questionnaire } from '@ai-ireland/domain';
@@ -8,7 +11,7 @@ import {
   clientEnvironmentSchema,
   personalizationSchema,
 } from '@ai-ireland/contracts';
-import { assessment } from '../fixtures';
+import { assessment, id } from '../fixtures';
 import { z } from 'zod';
 const sdk = vi.hoisted(() => ({
   listeners: new Map<string, (data: unknown) => void>(),
@@ -17,6 +20,7 @@ const sdk = vi.hoisted(() => ({
   sendMessage: vi.fn(),
   updateModelContext: vi.fn(),
   connect: vi.fn(),
+  close: vi.fn(),
   getHostContext: vi.fn(),
   getHostVersion: vi.fn(),
   getHostCapabilities: vi.fn(),
@@ -35,6 +39,10 @@ vi.mock('@modelcontextprotocol/ext-apps', () => ({
     sendMessage = sdk.sendMessage;
     updateModelContext = sdk.updateModelContext;
     connect = sdk.connect;
+    close = sdk.close;
+    removeEventListener(name: string) {
+      sdk.listeners.delete(name);
+    }
     getHostContext = sdk.getHostContext;
     getHostVersion = sdk.getHostVersion;
     getHostCapabilities = sdk.getHostCapabilities;
@@ -61,6 +69,55 @@ beforeEach(() => {
   delete window.openai;
 });
 describe('MCP Apps bridge', () => {
+  it.each(['before', 'after'] as const)(
+    'preserves recovered answers when the initial tool result arrives %s connect resolves',
+    async (timing) => {
+      vi.spyOn(window, 'parent', 'get').mockReturnValue(mockDeep<Window>());
+      const bridge = createBridge();
+      const listener = vi.fn();
+      bridge.subscribe(listener);
+      const recovered = {
+        ...view(),
+        assessment: assessment({ answers: { use: '2', prompting: '3', checking: '2' } }),
+        result: null,
+      };
+      const original = {
+        ...view(),
+        assessment: assessment({ answers: { use: '2' } }),
+        result: null,
+      };
+      window.openai = { widgetState: { view: recovered } };
+      const replay = () =>
+        sdk.listeners.get('toolresult')?.({ structuredContent: { view: original } });
+      if (timing === 'before') sdk.connect.mockImplementationOnce(replay);
+      await bridge.connect();
+      if (timing === 'after') replay();
+      expect(listener).toHaveBeenLastCalledWith(recovered);
+      expect(listener).toHaveBeenCalledTimes(1);
+      // Subsequent explicit host updates remain authoritative, including resets.
+      sdk.listeners.get('toolresult')?.({ structuredContent: { view: original } });
+      expect(listener).toHaveBeenLastCalledWith(original);
+    },
+  );
+  it('keeps edits made before the delayed welcome replay and does not override account screens', async () => {
+    vi.spyOn(window, 'parent', 'get').mockReturnValue(mockDeep<Window>());
+    const bridge = createBridge();
+    const listener = vi.fn();
+    bridge.subscribe(listener);
+    window.openai = { widgetState: { view: view() } };
+    await bridge.connect();
+    const edited = { ...view(), assessment: assessment({ answers: { use: '3' } }), result: null };
+    await bridge.remember(edited);
+    sdk.listeners.get('toolresult')?.({ structuredContent: { view: { screen: 'welcome' } } });
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(listener).toHaveBeenLastCalledWith(view());
+    const second = createBridge();
+    second.subscribe(listener);
+    await second.connect();
+    const history = { screen: 'history', assessments: [] };
+    sdk.listeners.get('toolresult')?.({ structuredContent: { view: history } });
+    expect(listener).toHaveBeenLastCalledWith(history);
+  });
   it('validates and forwards contextual tool views, including escaped markup as task data', async () => {
     vi.spyOn(window, 'parent', 'get').mockReturnValue(mockDeep<Window>());
     const context = personalizationSchema.parse({
@@ -90,9 +147,11 @@ describe('MCP Apps bridge', () => {
     const bridge = createBridge();
     expect(bridge.embedded).toBe(false);
     await bridge.connect();
-    const fetcher = vi.fn().mockResolvedValue(Response.json({ ok: true }));
+    const fetcher = vi.fn().mockResolvedValue(Response.json(questionnaire('personal')));
     vi.stubGlobal('fetch', fetcher);
-    expect(await bridge.call('get_assessment', { track: 'personal' })).toEqual({ ok: true });
+    expect(await bridge.call('get_assessment', { track: 'personal' })).toEqual(
+      questionnaire('personal'),
+    );
     await bridge.event?.({ event: 'started', track: 'personal' });
     const sent = z
       .tuple([z.string(), z.object({ headers: z.object({ 'X-AI-Ireland-Client': z.string() }) })])
@@ -105,10 +164,20 @@ describe('MCP Apps bridge', () => {
     expect(sdk.updateModelContext).not.toHaveBeenCalled();
     for (const status of [401, 403]) {
       fetcher.mockResolvedValue(new Response('denied', { status }));
-      await expect(bridge.call('save_assessment', {})).rejects.toThrow('Sign in');
+      await expect(
+        bridge.call('save_assessment', {
+          assessment: assessment(),
+          consent: true,
+          idempotencyKey: id,
+        }),
+      ).rejects.toThrow('Sign in');
+      expect(fetcher).toHaveBeenLastCalledWith(
+        '/account/save',
+        expect.objectContaining({ method: 'POST' }),
+      );
     }
     fetcher.mockResolvedValue(new Response('bad', { status: 500 }));
-    await expect(bridge.call('get_assessment', {})).rejects.toThrow('try again');
+    await expect(bridge.call('get_assessment', { track: 'personal' })).rejects.toThrow('try again');
   });
   it('initializes the standard host bridge, applies theme, validates notifications, and cleans up subscribers', async () => {
     vi.spyOn(window, 'parent', 'get').mockReturnValue(mockDeep<Window>());
@@ -132,7 +201,7 @@ describe('MCP Apps bridge', () => {
     sdk.listeners.get('toolresult')?.({ structuredContent: { invalid: true } });
     expect(listener).toHaveBeenCalledTimes(1);
     sdk.listeners.get('toolresult')?.({ structuredContent: view() });
-    expect(listener).toHaveBeenCalledTimes(2);
+    expect(listener).toHaveBeenCalledTimes(1);
     sdk.listeners.get('toolresult')?.({
       structuredContent: { view: { screen: 'history', assessments: [] } },
     });
@@ -142,9 +211,11 @@ describe('MCP Apps bridge', () => {
     expect(sdk.theme).toHaveBeenCalledWith('light');
     unsubscribe();
     sdk.listeners.get('toolresult')?.({ structuredContent: view() });
-    expect(listener).toHaveBeenCalledTimes(3);
-    sdk.callServerTool.mockResolvedValue({ structuredContent: { ok: true } });
-    expect(await bridge.call('evaluate_assessment', {})).toEqual({ ok: true });
+    expect(listener).toHaveBeenCalledTimes(2);
+    sdk.callServerTool.mockResolvedValue({ structuredContent: evaluate(assessment()) });
+    expect(await bridge.call('evaluate_assessment', { assessment: assessment() })).toEqual(
+      evaluate(assessment()),
+    );
     const forwarded = z
       .tuple([z.object({ _meta: z.object({ 'ai-ireland/client': clientEnvironmentSchema }) })])
       .parse(sdk.callServerTool.mock.calls.at(-1));
@@ -153,7 +224,13 @@ describe('MCP Apps bridge', () => {
       colorScheme: 'dark',
     });
     sdk.callServerTool.mockResolvedValue({ isError: true });
-    await expect(bridge.call('save_assessment', {})).rejects.toThrow('try again');
+    await expect(
+      bridge.call('save_assessment', {
+        assessment: assessment(),
+        consent: true,
+        idempotencyKey: id,
+      }),
+    ).rejects.toThrow('try again');
     await bridge.event?.({ event: 'started', track: 'personal' });
     sdk.listeners.get('hostcontextchanged')?.({ displayMode: 'fullscreen' });
     expect(sdk.requestDisplayMode).not.toHaveBeenCalled();
@@ -230,11 +307,11 @@ describe('MCP Apps bridge', () => {
     await bridge.connect();
     await bridge.remember(view());
     window.openai = { widgetState: null };
-    await bridge.connect();
+    await createBridge().connect();
     window.openai = { widgetState: { bad: true } };
-    await bridge.connect();
+    await createBridge().connect();
     sdk.getHostContext.mockReturnValue({ styles: {} });
-    await bridge.connect();
+    await createBridge().connect();
     expect(sdk.connect).toHaveBeenCalledTimes(4);
   });
   it('skips unsupported context updates and tolerates a host rejecting an advertised update', async () => {
@@ -332,7 +409,7 @@ it('validates private preferences and distinguishes auth challenges from ordinar
   });
   expect(bridge.preferences?.().preferredTrack).toBe('company');
   sdk.callServerTool.mockResolvedValue({
-    structuredContent: {},
+    structuredContent: questionnaire('personal'),
     _meta: { 'ai-ireland/preferences': { preferredTrack: 'personal', includeConfidence: true } },
   });
   await bridge.call('get_assessment', { track: 'personal' });
@@ -341,12 +418,195 @@ it('validates private preferences and distinguishes auth challenges from ordinar
     isError: true,
     _meta: { 'mcp/www_authenticate': ['Bearer scope="assessments:write"'] },
   });
-  await expect(bridge.call('save_assessment', {})).rejects.toBeInstanceOf(
-    (await import('../../apps/ui/src/bridge')).AccountConnectionError,
-  );
+  await expect(
+    bridge.call('save_assessment', { assessment: assessment(), consent: true, idempotencyKey: id }),
+  ).rejects.toBeInstanceOf((await import('../../apps/ui/src/bridge')).AccountConnectionError);
   expect(bridge.canDownload?.()).toBe(false);
   sdk.getHostCapabilities.mockReturnValue({ downloadFile: {} });
   expect(bridge.canDownload?.()).toBe(true);
   await bridge.clear?.();
   expect(bridge.preferences?.()).toEqual({ preferredTrack: 'ask', includeConfidence: true });
 });
+
+it('keeps a pending evaluation active when the initial host replay arrives', async () => {
+  vi.spyOn(window, 'parent', 'get').mockReturnValue(mockDeep<Window>());
+  const original = assessment({ confidenceAfter: 3 });
+  window.openai = {
+    widgetState: {
+      view: { assessment: original, questionnaire: questionnaire('personal'), result: null },
+    },
+  };
+  const bridge = createBridge();
+  let release: (value: unknown) => void = () => undefined;
+  const pending = new Promise<unknown>((resolve) => {
+    release = resolve;
+  });
+  sdk.callServerTool.mockReturnValueOnce(pending);
+  render(createElement(AssessmentApp, { bridge }));
+  const button = await screen.findByRole('button', { name: 'See my action plan' });
+  fireEvent.click(button);
+  expect(button).toBeDisabled();
+  const preferenceListener = vi.fn();
+  const unsubscribePreferences = bridge.subscribePreferences?.(preferenceListener);
+  const preferences = { preferredTrack: 'company', includeConfidence: false };
+  act(() => {
+    sdk.listeners.get('toolresult')?.({
+      structuredContent: { view: { screen: 'welcome' } },
+      _meta: { 'ai-ireland/preferences': preferences },
+    });
+  });
+  expect(preferenceListener).toHaveBeenLastCalledWith(preferences);
+  unsubscribePreferences?.();
+  // Replaying the already restored draft must not invalidate the calculation.
+  expect(button).toBeDisabled();
+  await act(async () => {
+    release({ structuredContent: evaluate(original) });
+    await pending;
+  });
+  expect(screen.getByRole('heading', { name: 'Building' })).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'See my action plan' })).not.toBeInTheDocument();
+});
+it('keeps completed deletion authoritative when the initial host replay arrives', async () => {
+  vi.spyOn(window, 'parent', 'get').mockReturnValue(mockDeep<Window>());
+  const original = view();
+  const setWidgetState = vi.fn();
+  window.openai = { widgetState: { view: original }, setWidgetState };
+  const privacy = {
+    screen: 'privacy',
+    accountUrl: 'https://example.com/account',
+    privacyUrl: 'https://example.com/privacy',
+    supportUrl: 'https://example.com/support',
+  };
+  sdk.callServerTool
+    .mockResolvedValueOnce({ structuredContent: { view: privacy, answers: [], sources: [] } })
+    .mockResolvedValueOnce({ structuredContent: { status: 'complete' } });
+  const bridge = createBridge();
+  render(createElement(AssessmentApp, { bridge }));
+  await screen.findByRole('heading', { name: 'Building' });
+  fireEvent.click(screen.getByRole('button', { name: 'Privacy & my data' }));
+  await screen.findByRole('heading', { name: 'Privacy & my data' });
+  fireEvent.click(screen.getByText('Delete my account permanently', { selector: 'summary' }));
+  const input = screen.getByLabelText('Type delete to confirm');
+  fireEvent.change(input, { target: { value: 'delete' } });
+  fireEvent.submit(input.closest('form') ?? input);
+  await screen.findByRole('heading', { name: 'AI Ireland account data deleted' });
+  expect(setWidgetState).toHaveBeenLastCalledWith(null);
+  act(() => {
+    sdk.listeners.get('toolresult')?.({
+      structuredContent: { view: original },
+      _meta: { 'ai-ireland/preferences': { preferredTrack: 'company', includeConfidence: false } },
+    });
+  });
+  expect(bridge.preferences?.()).toEqual({ preferredTrack: 'ask', includeConfidence: true });
+  expect(setWidgetState).toHaveBeenLastCalledWith(null);
+  expect(screen.queryByRole('heading', { name: 'Building' })).not.toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'AI Ireland account data deleted' })).toBeVisible();
+});
+
+it('suppresses initial account replay after erasure but accepts the next explicit host view', async () => {
+  vi.spyOn(window, 'parent', 'get').mockReturnValue(mockDeep<Window>());
+  const bridge = createBridge();
+  const listener = vi.fn();
+  bridge.subscribe(listener);
+  let release: () => void = () => undefined;
+  sdk.connect.mockImplementationOnce(
+    () =>
+      new Promise<void>((resolve) => {
+        release = resolve;
+      }),
+  );
+  window.openai = { widgetState: { view: view() }, setWidgetState: vi.fn() };
+  const connection = bridge.connect();
+  await bridge.clear?.();
+  release();
+  await connection;
+  expect(listener).not.toHaveBeenCalled();
+  sdk.listeners.get('toolresult')?.({ structuredContent: { invalid: true } });
+  sdk.listeners.get('toolresult')?.({
+    structuredContent: { view: { screen: 'history', assessments: [] } },
+  });
+  expect(listener).not.toHaveBeenCalled();
+  const next = { screen: 'welcome' };
+  sdk.listeners.get('toolresult')?.({ structuredContent: { view: next } });
+  expect(listener).toHaveBeenCalledExactlyOnceWith(next);
+});
+
+it('keeps new local progress when no widget recovery existed before the delayed replay', async () => {
+  vi.spyOn(window, 'parent', 'get').mockReturnValue(mockDeep<Window>());
+  const bridge = createBridge();
+  const listener = vi.fn();
+  const preferences = vi.fn();
+  const unsubscribePreferences = bridge.subscribePreferences?.(preferences);
+  bridge.subscribe(listener);
+  await bridge.connect();
+  await bridge.remember(view());
+  sdk.listeners.get('toolresult')?.({
+    structuredContent: { view: { screen: 'welcome' } },
+    _meta: { 'ai-ireland/preferences': { preferredTrack: 'personal', includeConfidence: false } },
+  });
+  expect(listener).not.toHaveBeenCalled();
+  expect(preferences).toHaveBeenCalledTimes(1);
+  unsubscribePreferences?.();
+  sdk.callServerTool.mockResolvedValue({
+    structuredContent: questionnaire('personal'),
+    _meta: { 'ai-ireland/preferences': { preferredTrack: 'company', includeConfidence: true } },
+  });
+  await bridge.call('get_assessment', { track: 'company' });
+  expect(preferences).toHaveBeenCalledTimes(1);
+  expect(bridge.preferences?.().preferredTrack).toBe('company');
+});
+
+it('shares a single connection and disposes subscriptions during a pending handshake', async () => {
+  vi.spyOn(window, 'parent', 'get').mockReturnValue(mockDeep<Window>());
+  let resolve: () => void = () => undefined;
+  sdk.connect.mockImplementationOnce(
+    () =>
+      new Promise<void>((done) => {
+        resolve = done;
+      }),
+  );
+  const bridge = createBridge();
+  const listener = vi.fn();
+  bridge.subscribe(listener);
+  const first = bridge.connect();
+  const second = bridge.connect();
+  expect(sdk.connect).toHaveBeenCalledTimes(1);
+  const resultListener = sdk.listeners.get('toolresult');
+  const contextListener = sdk.listeners.get('hostcontextchanged');
+  await bridge.dispose?.();
+  await bridge.dispose?.();
+  resultListener?.({ structuredContent: { view: view() } });
+  contextListener?.({ theme: 'dark' });
+  resolve();
+  await Promise.all([first, second]);
+  expect(listener).not.toHaveBeenCalled();
+  expect(sdk.close).toHaveBeenCalledTimes(1);
+  expect(sdk.listeners.size).toBe(0);
+  await expect(bridge.connect()).rejects.toThrow('disposed');
+});
+it('does not replay recovery when connect is called again after local progress', async () => {
+  vi.spyOn(window, 'parent', 'get').mockReturnValue(mockDeep<Window>());
+  const bridge = createBridge();
+  const listener = vi.fn();
+  bridge.subscribe(listener);
+  await bridge.connect();
+  await bridge.remember(view());
+  await bridge.connect();
+  expect(sdk.connect).toHaveBeenCalledTimes(1);
+  expect(listener).not.toHaveBeenCalled();
+  await bridge.dispose?.();
+});
+
+it.each([false, true])(
+  'rejects malformed tool output on the embedded=%s transport',
+  async (embedded) => {
+    vi.spyOn(window, 'parent', 'get').mockReturnValue(embedded ? mockDeep<Window>() : window);
+    sdk.callServerTool.mockResolvedValue({ structuredContent: { questions: [] } });
+    const fetcher = vi.fn().mockResolvedValue(Response.json({ questions: [] }));
+    vi.stubGlobal('fetch', fetcher);
+    const bridge = createBridge();
+    await expect(bridge.call('get_assessment', { track: 'personal' })).rejects.toThrow();
+    if (embedded) expect(fetcher).not.toHaveBeenCalled();
+    else expect(fetcher).toHaveBeenCalledTimes(1);
+  },
+);

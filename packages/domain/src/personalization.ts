@@ -48,11 +48,11 @@ export function contextSummary(context: Personalization): string {
   return [
     context.role,
     context.industry,
-    context.companySize && `Team size: ${context.companySize}`,
+    context.companySize !== undefined && `Team size: ${context.companySize}`,
     context.tools?.join(', '),
-    context.goal && `Goal: ${context.goal}`,
-    context.workflow && `Focus: ${workflows[context.workflow].task}`,
-    context.explanationStyle && `Explanation: ${context.explanationStyle}`,
+    typeof context.goal === 'string' && context.goal !== '' && `Goal: ${context.goal}`,
+    context.workflow !== undefined && `Focus: ${workflows[context.workflow].task}`,
+    context.explanationStyle !== undefined && `Explanation: ${context.explanationStyle}`,
   ]
     .filter(Boolean)
     .join(' · ');
@@ -73,12 +73,17 @@ function details(context: Personalization) {
   const work = workflows[context.workflow ?? 'general'];
   const tool = context.tools?.join(' or ') ?? 'an approved AI tool';
   const setting = [
-    context.role && `your ${context.role} role`,
-    context.industry && `the ${context.industry} sector`,
+    typeof context.role === 'string' && context.role !== '' && `your ${context.role} role`,
+    typeof context.industry === 'string' &&
+      context.industry !== '' &&
+      `the ${context.industry} sector`,
   ]
     .filter(Boolean)
     .join(' in ');
-  const task = context.goal ? `your goal “${context.goal}”` : work.task;
+  const task =
+    typeof context.goal === 'string' && context.goal !== ''
+      ? `your goal “${context.goal}”`
+      : work.task;
   return { work, tool, setting, task };
 }
 export function personalizeQuestionnaire(
@@ -127,8 +132,8 @@ export function personalizeQuestionnaire(
       title: titles[base.track][question.id],
       help: [
         question.help,
-        setting && `Think about ${setting}.`,
-        context.companySize && `Team size you confirmed: ${context.companySize}.`,
+        setting !== '' && `Think about ${setting}.`,
+        context.companySize !== undefined && `Team size you confirmed: ${context.companySize}.`,
         language(context),
       ]
         .filter(Boolean)

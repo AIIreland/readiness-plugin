@@ -97,6 +97,9 @@ test('default tool flow opens illustrated choices and resumes explicit answers w
   await page.getByRole('button', { name: 'Resume assessment' }).click();
   await expect(frame.getByRole('heading', { name: 'How do you ask AI for help?' })).toBeVisible();
   await expect(frame.getByText('Question 2 of 6')).toBeVisible();
+  await frame.getByRole('button', { name: 'Change assessment' }).click();
+  await frame.getByRole('button', { name: /^Assess myself/ }).click();
+  await expect(frame.getByText('Question 2 of 6')).toBeVisible();
   const utilities = frame.getByRole('navigation', { name: 'Assessment navigation' });
   await expect(utilities.getByRole('button')).toHaveCount(5);
   await expect(frame.locator('.app-footer')).toHaveCount(0);
