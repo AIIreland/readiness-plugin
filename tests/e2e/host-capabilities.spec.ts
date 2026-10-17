@@ -58,7 +58,7 @@ test('the full wizard stays responsive while host context acknowledgements are h
         if(m.method==='ui/initialize')result={protocolVersion:m.params.protocolVersion,hostInfo:{name:'Slow context host',version:'1'},hostCapabilities:{serverTools:{},updateModelContext:{}},hostContext:{theme:'light',displayMode:'inline',availableDisplayModes:['inline','fullscreen']}};
         else if(m.method==='ui/notifications/initialized'){event.source.postMessage({jsonrpc:'2.0',method:'ui/notifications/tool-result',params:{content:[],structuredContent:${JSON.stringify(view)}}},'*');return;}
         else if(m.method==='ui/update-model-context'){document.body.dataset.contextRequests=String(++requests);document.body.dataset.context=JSON.stringify(m.params.structuredContent);if(!released){pending=event;return;}}
-        else if(m.method==='tools/call' && m.params.name!=='record_event'){document.body.dataset.dataCalls=String(++dataCalls);const response=await fetch('/public/tools/'+m.params.name,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(m.params.arguments)});result={structuredContent:await response.json()};}
+        else if(m.method==='tools/call' && m.params.name!=='record_event'){document.body.dataset.dataCalls=String(++dataCalls);const response=await fetch(m.params.name==='save_assessment'?'/account/save':'/public/tools/'+m.params.name,{method:'POST',headers:{'Content-Type':'application/json',...(m.params.name==='save_assessment'?{'X-AI-Ireland-Guest-Key':m.params._meta['ai-ireland/guest-key']}:{})},body:JSON.stringify(m.params.arguments)});result={structuredContent:await response.json()};}
         if(m.id!==undefined)event.source.postMessage({jsonrpc:'2.0',id:m.id,result},'*');
       });
     </script></body></html>`,
@@ -80,7 +80,7 @@ test('the full wizard stays responsive while host context acknowledgements are h
   await expect(frame.getByRole('main')).toHaveAttribute('aria-busy', 'false');
   await expect(frame.getByRole('alert')).toHaveCount(0);
   await expect(page.locator('body')).toHaveAttribute('data-context-requests', '1');
-  await expect(page.locator('body')).toHaveAttribute('data-data-calls', '1');
+  await expect(page.locator('body')).toHaveAttribute('data-data-calls', '2');
   await page.getByRole('button', { name: 'Acknowledge context' }).click();
   await expect(page.locator('body')).toHaveAttribute('data-context-requests', '2');
   const context = resultContextSchema.parse(

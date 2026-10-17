@@ -112,9 +112,9 @@ test('illustrated preferences skip both confidence steps while keeping both trac
   await expect(frame.getByRole('heading', { name: 'Building', exact: true })).toBeVisible();
   await frame.getByRole('button', { name: 'Save full answers and plan' }).click();
   await expect(frame.getByRole('alert')).toContainText('Connect your AI Ireland account');
-  await expect(page.locator('body')).toHaveAttribute('data-saves', '1');
+  await expect(page.locator('body')).toHaveAttribute('data-saves', '2');
   await frame.getByRole('button', { name: 'Connect account in ChatGPT' }).click();
   await expect(page.locator('body')).toHaveAttribute('data-messages', '1');
-  await expect(page.locator('body')).toHaveAttribute('data-saves', '1');
+  await expect(page.locator('body')).toHaveAttribute('data-saves', '2');
   await expect(frame.getByRole('heading', { name: 'Building', exact: true })).toBeVisible();
 });

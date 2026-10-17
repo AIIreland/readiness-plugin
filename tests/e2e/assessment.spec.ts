@@ -108,7 +108,7 @@ test('a guest completes both assessments, reviews answers and keeps the first re
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.screenshot({ path: testInfo.outputPath('personal-result.png'), fullPage: true });
   await page.getByRole('button', { name: 'Save full answers and plan' }).click();
-  await expect(page.getByRole('alert')).toContainText('Sign in to save');
+  await expect(page.getByRole('status')).toContainText('have been saved');
   await expect(page.getByRole('heading', { name: 'Building', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Choose another assessment' }).click();
   await page.getByRole('button', { name: /^Assess my company/, exact: true }).click();

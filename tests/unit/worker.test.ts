@@ -560,3 +560,69 @@ it('treats absent deployment secrets and verification challenges as unconfigured
   Reflect.deleteProperty(env, 'AUTH0_DOMAIN');
   expect((await publicHandler(request('/authorize'), env)).status).toBe(503);
 });
+
+it('requires a private guest key and origin, and supports saving, export and deletion without OAuth', async () => {
+  const { env, stmt } = setup();
+  const headers = {
+    Origin: env.PUBLIC_ORIGIN,
+    'Content-Type': 'application/json',
+    'X-AI-Ireland-Guest-Key': 'a'.repeat(64),
+  };
+  const send = (path: string, body: unknown = {}) =>
+    publicHandler(request(path, { method: 'POST', headers, body: JSON.stringify(body) }), env);
+  stmt.first.mockResolvedValue({ payload: JSON.stringify(saved()) });
+  const result = await send('/account/save', {
+    assessment: saved().assessment,
+    idempotencyKey: id,
+    consent: true,
+  });
+  expect(result.status).toBe(200);
+  expect(result.headers.get('Cache-Control')).toBe('no-store');
+  expect(await result.json()).toEqual(saved());
+  stmt.all.mockResolvedValue({
+    success: true,
+    results: [{ payload: JSON.stringify(saved()) }],
+    meta: mockDeep<D1Meta & Record<string, unknown>>(),
+  });
+  expect(await (await send('/guest/export')).json()).toEqual({ assessments: [saved()] });
+  expect(await (await send('/guest/delete', { confirmation: 'delete' })).json()).toEqual({
+    deleted: true,
+  });
+  expect((await send('/guest/missing')).status).toBe(404);
+  expect((await publicHandler(request('/guest/export', { headers }), env)).status).toBe(405);
+  expect(
+    (
+      await publicHandler(
+        request('/guest/export', {
+          method: 'POST',
+          headers: { ...headers, Origin: 'https://other.example' },
+        }),
+        env,
+      )
+    ).status,
+  ).toBe(403);
+  expect((await publicHandler(request('/account/save', { method: 'POST' }), env)).status).toBe(401);
+  await expect(send('/guest/delete', { confirmation: 'no' })).rejects.toThrow();
+  stmt.first.mockResolvedValue(null);
+  expect(
+    (
+      await send('/account/save', {
+        assessment: saved().assessment,
+        idempotencyKey: id,
+        consent: true,
+      })
+    ).status,
+  ).toBe(403);
+  stmt.first.mockResolvedValue({
+    payload: JSON.stringify(saved({ assessment: { ...saved().assessment, confidenceBefore: 1 } })),
+  });
+  expect(
+    (
+      await send('/account/save', {
+        assessment: saved().assessment,
+        idempotencyKey: id,
+        consent: true,
+      })
+    ).status,
+  ).toBe(409);
+});

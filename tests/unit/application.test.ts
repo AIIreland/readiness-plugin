@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 import { Assessments, authorize, performDeletion } from '@ai-ireland/application';
-import type { AssessmentStore } from '@ai-ireland/application';
+import type { AssessmentStore, GuestAssessments } from '@ai-ireland/application';
 import { assessment, id, saved, secondId } from '../fixtures';
 const principal = {
   userId: 'owner',
@@ -30,6 +30,26 @@ function setup() {
   return { store, revoke, service, identity, deleteIdentity };
 }
 describe('saved assessments', () => {
+  it('saves completion as a guest or links to the authorised account without downgrading permissions', async () => {
+    const { store, service } = setup();
+    const guests = mockDeep<GuestAssessments>();
+    const input = { assessment: assessment(), idempotencyKey: id, consent: true as const };
+    const key = 'a'.repeat(64);
+    guests.save.mockResolvedValue(saved());
+    store.save.mockResolvedValue(saved());
+    expect(await service.complete(null, input, guests, key)).toEqual(saved());
+    expect(guests.save).toHaveBeenCalledWith(key, input);
+    await expect(service.complete(null, input, undefined, key)).rejects.toThrow('unauthorized');
+    await expect(service.complete(null, input, guests, 'bad')).rejects.toThrow('unauthorized');
+    await expect(
+      service.complete({ userId: 'owner', scopes: [] }, input, guests, key),
+    ).rejects.toThrow('forbidden');
+    expect(await service.complete(principal, input, guests, key)).toEqual(saved());
+    expect(guests.remove).toHaveBeenCalledWith(key, id);
+    expect(await service.complete(principal, input, undefined, undefined)).toEqual(saved());
+    expect(await service.complete(principal, input, guests, undefined)).toEqual(saved());
+  });
+
   it('requires identity and scope at the application boundary', () => {
     expect(() => authorize(null, 'assessments:read')).toThrow('unauthorized');
     expect(() => authorize({ userId: 'a', scopes: [] }, 'assessments:read')).toThrow('forbidden');

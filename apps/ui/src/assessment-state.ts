@@ -42,6 +42,7 @@ export type AssessmentEvent =
   | { type: 'contextChanged'; value: Personalization | undefined }
   | { type: 'accountShown'; view: AccountView | PrivacyView | null }
   | { type: 'welcome' }
+  | { type: 'guestDeleted' }
   | { type: 'deleted'; status: 'complete' | 'pending' }
   | { type: 'saveKeyAdded'; snapshot: string; key: string }
   | { type: 'restarted'; view: View };
@@ -168,9 +169,11 @@ export function assessmentReducer(state: AssessmentState, event: AssessmentEvent
     case 'contextChanged':
       return { ...state, context: event.value };
     case 'accountShown':
-      return { ...state, screen: event.view ?? draftScreen(state) };
+      return { ...state, screen: accountScreen(event.view, state) };
     case 'welcome':
       return { ...state, screen: { screen: 'welcome' }, activeTrack: undefined };
+    case 'guestDeleted':
+      return { ...initialState(state.preferences), screen: state.screen };
     case 'deleted':
       return {
         ...initialState(),
@@ -206,4 +209,8 @@ function draftScreen(state: AssessmentState): Screen {
   return state.activeTrack === undefined
     ? { screen: 'welcome' }
     : { screen: 'assessment', track: state.activeTrack };
+}
+
+function accountScreen(view: AccountView | PrivacyView | null, state: AssessmentState): Screen {
+  return view ?? draftScreen(state);
 }

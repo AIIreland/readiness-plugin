@@ -39,6 +39,14 @@ const definitions = {
     output: resultSchema,
   },
   render_assessment: { input: renderedViewSchema, output: renderedViewSchema },
+  export_guest_assessments: {
+    input: z.strictObject({}),
+    output: z.strictObject({ filename: z.literal('ai-ireland-guest-data.json') }),
+  },
+  delete_guest_assessments: {
+    input: z.strictObject({ confirmation: z.literal('delete') }),
+    output: deletionSchema,
+  },
   save_assessment: { input: saveInputSchema, output: savedSchema },
   list_assessments: { input: z.strictObject({}), output: listSchema },
   get_saved_assessment: { input: recordIdSchema, output: savedSchema },
@@ -61,6 +69,8 @@ const outputSchemas: { [K in ToolName]: z.ZodType<ToolOutputs[K]> } = {
   evaluate_assessment: definitions.evaluate_assessment.output,
   render_assessment: definitions.render_assessment.output,
   save_assessment: definitions.save_assessment.output,
+  export_guest_assessments: definitions.export_guest_assessments.output,
+  delete_guest_assessments: definitions.delete_guest_assessments.output,
   list_assessments: definitions.list_assessments.output,
   get_saved_assessment: definitions.get_saved_assessment.output,
   delete_assessment: definitions.delete_assessment.output,

@@ -20,7 +20,7 @@ export const PRIVACY_ANSWERS = [
   {
     question: 'What information does AI Ireland keep?',
     answer:
-      'Guest assessments are transient in AI Ireland. Connecting an account alone does not save answers. Choosing Save stores your answers, optional task and confirmed professional context, confidence responses, results and action plan. Changed assessment preferences are stored separately. Auth0 holds your sign-in profile; Cloudflare holds connected access records. ChatGPT manages its own conversations and memories.',
+      'Completing the illustrated assessment automatically stores your answers, optional task and confirmed professional context, confidence responses, results and action plan. Guest results are stored without an account until you delete them, protected by a private recovery key. Keep that key to export or delete results across chats or devices; losing it prevents us from verifying ownership. Sign in and choose Save to link the current result to your account. Signing in alone does not save unfinished answers. Changed assessment preferences are stored separately. Auth0 holds your sign-in profile; Cloudflare holds connected access records. ChatGPT manages its own conversations and memories.',
   },
   {
     question: 'What rights do I have under GDPR?',

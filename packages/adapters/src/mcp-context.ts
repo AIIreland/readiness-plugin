@@ -1,8 +1,9 @@
-import type { Assessments, Principal } from '@ai-ireland/application';
+import type { Assessments, GuestAssessments, Principal } from '@ai-ireland/application';
 import type { ClientReport, MetricEvent } from '@ai-ireland/contracts';
 import type { CallToolResult, RegisteredTool } from '@modelcontextprotocol/server';
 import type { createRequestStateCodec, McpServer } from '@modelcontextprotocol/server';
 export interface McpOptions {
+  guests?: GuestAssessments;
   nativeStateSecret?: string;
   recordClient?: (report: ClientReport) => void;
   recordEvent?: (event: MetricEvent) => void;

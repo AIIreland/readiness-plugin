@@ -1,3 +1,4 @@
+import { guestRoute } from './guest-routes';
 import { authRoutes } from '@ai-ireland/adapters';
 import {
   PRIVACY_ANSWERS,
@@ -36,11 +37,8 @@ export async function publicHandler(request: Request, env: Env): Promise<Respons
       oauth: env.OAUTH_PROVIDER,
       clients: env.OAUTH_KV,
     });
-  if (url.pathname === '/account/save')
-    return new Response('Sign in to save this assessment.', {
-      status: 401,
-      headers: { 'Cache-Control': 'no-store' },
-    });
+  if (url.pathname === '/account/save' || url.pathname.startsWith('/guest/'))
+    return await guestRoute(request, env);
   if (url.pathname.startsWith('/account'))
     return page(
       'Connect account',

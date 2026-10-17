@@ -89,6 +89,62 @@ async function complete(unknown = false) {
   await click('See my action plan');
 }
 describe('readiness interface', () => {
+  it('automatically saves completion once, retains the result on failure and reuses the key on retry', async () => {
+    const { call, notify } = setup();
+    const input = assessment({ confidenceAfter: 4 });
+    notify({ assessment: input, questionnaire: questionnaire('personal'), result: null });
+    call.mockResolvedValueOnce(evaluate(input)).mockRejectedValueOnce(new Error('offline'));
+    const finish = screen.getByRole('button', { name: 'See my action plan' });
+    act(() => {
+      fireEvent.click(finish);
+      fireEvent.click(finish);
+    });
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent('automatic saving did not finish');
+    });
+    expect(screen.getByRole('heading', { name: 'Building' })).toBeVisible();
+    expect(call.mock.calls.filter(([name]) => name === 'evaluate_assessment')).toHaveLength(1);
+    const first = call.mock.calls.find(([name]) => name === 'save_assessment');
+    await click('Save full answers and plan');
+    expect(call.mock.calls.filter(([name]) => name === 'save_assessment').at(-1)).toEqual(first);
+    expect(screen.getByRole('status')).toHaveTextContent('have been saved');
+  });
+  it('ignores a failed automatic save after a newer host view and erases local guest drafts on deletion', async () => {
+    const { call, notify, bridge } = setup(true);
+    const input = assessment({ confidenceAfter: 4 });
+    const pending = deferred();
+    notify({ assessment: input, questionnaire: questionnaire('personal'), result: null });
+    call.mockResolvedValueOnce(evaluate(input)).mockReturnValueOnce(pending.promise);
+    fireEvent.click(screen.getByRole('button', { name: 'See my action plan' }));
+    await waitFor(() => {
+      expect(call.mock.calls.some(([name]) => name === 'save_assessment')).toBe(true);
+    });
+    bridge.guestData = () => Promise.resolve({ assessments: [] });
+    bridge.guestKey = () => 'a'.repeat(64);
+    bridge.restoreGuestKey = () => undefined;
+    bridge.deleteGuestData = () => Promise.resolve();
+    notify({
+      screen: 'privacy',
+      accountUrl: 'https://ai.example.com/account',
+      privacyUrl: 'https://ai.example.com/privacy',
+      supportUrl: 'https://ai.example.com/support',
+    });
+    fireEvent.click(screen.getByText('Guest results & recovery'));
+    fireEvent.change(screen.getByLabelText('Type delete to delete guest results'), {
+      target: { value: 'delete' },
+    });
+    act(() => {
+      fireEvent.click(screen.getByText('Delete guest results permanently'));
+    });
+    await act(async () => {
+      pending.reject(new Error('old failure'));
+      await pending.promise.catch(() => undefined);
+    });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    await click('Back to assessment');
+    expect(screen.getByRole('heading', { name: 'Where would you like to start?' })).toBeVisible();
+  });
+
   it.each(['success', 'failure'] as const)(
     'ignores an older questionnaire %s without clearing a newer screen or its pending save',
     async (outcome) => {
@@ -579,8 +635,8 @@ describe('readiness interface', () => {
     await click(/^Assess myself/);
     await click('Save full answers and plan');
     const saves = call.mock.calls.filter(([name]) => name === 'save_assessment');
-    expect(saves[2]?.[1].idempotencyKey).toBe(saves[0]?.[1].idempotencyKey);
-    expect(saves[2]?.[1].idempotencyKey).not.toBe(saves[1]?.[1].idempotencyKey);
+    expect(saves[4]?.[1].idempotencyKey).toBe(saves[0]?.[1].idempotencyKey);
+    expect(saves[4]?.[1].idempotencyKey).not.toBe(saves[2]?.[1].idempotencyKey);
   });
   it('retains a host-rendered result across tracks and assigns edited host answers a new save key', async () => {
     const { call, notify, bridge } = setup(true);
@@ -622,7 +678,7 @@ describe('readiness interface', () => {
     const evaluations = call.mock.calls.filter(([name]) => name === 'evaluate_assessment');
     expect(evaluations[1]?.[1].assessment).not.toHaveProperty('painPoint');
     expect(
-      call.mock.calls.find(([name]) => name === 'save_assessment')?.[1].assessment,
+      call.mock.calls.filter(([name]) => name === 'save_assessment').at(-1)?.[1].assessment,
     ).not.toHaveProperty('painPoint');
   });
   it('retains an unfinished task when going back and forward', async () => {
@@ -798,6 +854,7 @@ describe('component review regressions', () => {
     expect(call.mock.calls.map(([name]) => name)).toEqual([
       'get_assessment',
       'evaluate_assessment',
+      'save_assessment',
     ]);
     notify({ assessment: assessment(), questionnaire: questionnaire('personal'), result: null });
     expect(screen.getByRole('button', { name: 'See my action plan' })).toBeVisible();

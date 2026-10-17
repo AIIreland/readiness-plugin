@@ -4,6 +4,7 @@ import type { AssessmentController } from './assessment-controller';
 import { ConfidenceStep } from './confidence-step';
 import { Feedback, PendingLabel } from './feedback';
 import { PlanPanel, StageMeaning } from './plan-panel';
+import { GuestData } from './guest-data';
 import { PrivacyScreen } from './privacy';
 import { QuestionArt } from './question-art';
 import { QuestionStep } from './question-step';
@@ -31,6 +32,7 @@ function PrivacyContent({
   if (accountView?.screen !== 'privacy') return null;
   return (
     <PrivacyScreen
+      guestControls={<GuestData bridge={bridge} onDeleted={controller.guestDeleted} />}
       view={accountView}
       heading={heading}
       busy={busy}
@@ -202,7 +204,8 @@ function ResultContent({
       <Feedback action="save" state={feedback} />
       <SaveConnection controller={controller} />
       <p className="muted">
-        Saving is optional and needs a connected account.
+        Results are saved on completion. Sign in and choose Save to link this result to your
+        account.
         {view.assessment.context && ' Your confirmed professional context is included.'}
       </p>
       <details>
@@ -298,18 +301,21 @@ function SaveConnection({ controller }: { controller: AssessmentController }): R
   const { bridge, needsConnection, feedback, busy, busyAction, connectAccount } = controller;
   return (
     <>
-      {bridge.embedded && (needsConnection || feedback?.action === 'connect') && (
-        <div className="connection-recovery">
-          <button className="secondary" disabled={busy} onClick={connectAccount}>
-            <PendingLabel
-              busy={busyAction === 'connect'}
-              label="Connect account in ChatGPT"
-              pending="Connecting…"
-            />
-          </button>
-          <Feedback action="connect" state={feedback} />
-        </div>
-      )}
+      {bridge.embedded &&
+        (needsConnection ||
+          feedback?.action === 'connect' ||
+          bridge.accountSaved?.() === false) && (
+          <div className="connection-recovery">
+            <button className="secondary" disabled={busy} onClick={connectAccount}>
+              <PendingLabel
+                busy={busyAction === 'connect'}
+                label="Connect account in ChatGPT"
+                pending="Connecting…"
+              />
+            </button>
+            <Feedback action="connect" state={feedback} />
+          </div>
+        )}
       {!bridge.embedded && needsConnection && (
         <p>
           <a href="/account/login" target="_blank" rel="noopener noreferrer">

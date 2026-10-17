@@ -7,6 +7,7 @@ import { PRIVACY_ANSWERS, PRIVACY_SOURCES } from '@ai-ireland/contracts';
 import type { PrivacyView } from '@ai-ireland/contracts';
 
 export function PrivacyScreen({
+  guestControls,
   view,
   heading,
   busy,
@@ -18,6 +19,7 @@ export function PrivacyScreen({
   pending,
   feedback,
 }: {
+  guestControls?: React.ReactNode;
   view: PrivacyView;
   canDownload: boolean;
   pending: ActionName | null;
@@ -36,7 +38,11 @@ export function PrivacyScreen({
       <h1 ref={heading} tabIndex={-1}>
         Privacy &amp; my data
       </h1>
-      <p>Use the full assessment as a guest. Your answers are saved only when you choose Save.</p>
+      <p>
+        Completed assessments are saved automatically, including guest results, until you delete
+        them.
+      </p>
+      {guestControls}
       <section className="practice-card">
         <h2>Download your data</h2>
         <p>

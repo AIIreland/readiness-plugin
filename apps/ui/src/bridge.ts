@@ -1,6 +1,16 @@
-import type { AppView, MetricEvent, Preferences, ToolCaller, View } from '@ai-ireland/contracts';
+import { GuestSession } from './guest-session';
+import type {
+  AppView,
+  MetricEvent,
+  Preferences,
+  ToolCaller,
+  View,
+  SavedAssessment,
+} from '@ai-ireland/contracts';
 import {
   accountExportSchema,
+  guestDataSchema,
+  GUEST_META_KEY,
   CLIENT_META_KEY,
   DEFAULT_PREFERENCES,
   parseToolOutput,
@@ -24,6 +34,11 @@ export { AccountConnectionError } from './bridge-errors';
 
 export interface Bridge {
   embedded: boolean;
+  accountSaved?: () => boolean;
+  guestKey?: () => string;
+  restoreGuestKey?: (key: string) => void;
+  guestData?: () => Promise<{ assessments: SavedAssessment[] }>;
+  deleteGuestData?: () => Promise<void>;
   preferences?: () => Preferences;
   subscribePreferences?: (listener: (preferences: Preferences) => void) => () => void;
   canDownload?: () => boolean;
@@ -41,7 +56,7 @@ declare global {
   interface Window {
     openai?: {
       widgetState?: unknown;
-      setWidgetState?: (state: { view: View } | null) => void;
+      setWidgetState?: (state: { view?: View; guestKey?: string } | null) => void;
       userAgent?: unknown;
       locale?: unknown;
       safeArea?: unknown;
@@ -51,10 +66,12 @@ declare global {
 export function createBridge(): Bridge {
   const embedded = window.parent !== window;
   const preferences = new PreferenceStore();
+  const guest = new GuestSession(embedded);
   const recovery = new Recovery();
   const listeners = new Set<(view: AppView) => void>();
   let connection: Promise<void> | undefined;
   let disposed = false;
+  let linked = false;
   const app = new App(
     { name: 'AI readiness', version: '0.1.0' },
     { availableDisplayModes: ['inline'] },
@@ -63,7 +80,13 @@ export function createBridge(): Bridge {
   const contextSync = new ContextSync((value) =>
     app.updateModelContext({ structuredContent: value }),
   );
-  const browserCall = browserTransport(clientMetadata);
+  const browserCall = browserTransport(
+    clientMetadata,
+    () => guest.key(),
+    (value) => {
+      linked = value;
+    },
+  );
   function clientMetadata() {
     const environment = collectClientEnvironment(
       app.getHostContext(),
@@ -91,6 +114,38 @@ export function createBridge(): Bridge {
   app.addEventListener('hostcontextchanged', onContext);
   return {
     embedded,
+    accountSaved: () => linked,
+    guestKey: () => guest.key(),
+    restoreGuestKey: (key) => {
+      guest.restore(key);
+    },
+    async guestData() {
+      if (!embedded) return guestDataSchema.parse(await guestBrowser('export', {}));
+      const result = await app.callServerTool({
+        name: 'export_guest_assessments',
+        arguments: {},
+        _meta: { [GUEST_META_KEY]: guest.key() },
+      });
+      if (result.isError === true) throw new Error('Guest export unavailable');
+      return guestDataSchema.parse(result._meta?.['ai-ireland/guest-data']);
+    },
+    async deleteGuestData() {
+      if (embedded) {
+        const result = await app.callServerTool({
+          name: 'delete_guest_assessments',
+          arguments: { confirmation: 'delete' },
+          _meta: { [GUEST_META_KEY]: guest.key() },
+        });
+        if (result.isError === true) throw new Error('Guest deletion unavailable');
+        toolContracts.delete_guest_assessments.output.parse(result.structuredContent);
+      } else
+        toolContracts.delete_guest_assessments.output.parse(
+          await guestBrowser('delete', { confirmation: 'delete' }),
+        );
+      guest.rotate();
+      guest.forgetView();
+      recovery.clear();
+    },
     preferences: () => preferences.current(),
     subscribePreferences: (listener) => preferences.subscribe(listener),
     canDownload: () => embedded && !!app.getHostCapabilities()?.downloadFile,
@@ -120,9 +175,10 @@ export function createBridge(): Bridge {
     },
     async clear() {
       preferences.apply(DEFAULT_PREFERENCES);
+      linked = false;
       recovery.clear();
       if (!embedded) return;
-      window.openai?.setWidgetState?.(null);
+      guest.forgetView();
       if (app.getHostCapabilities()?.updateModelContext) {
         await contextSync.enqueue({ status: 'account_deleted' });
       }
@@ -148,7 +204,14 @@ export function createBridge(): Bridge {
     async call(name, args) {
       toolContracts[name].input.parse(args);
       if (embedded) {
-        const result = await app.callServerTool({ name, arguments: args, _meta: clientMetadata() });
+        const result = await app.callServerTool({
+          name,
+          arguments: args,
+          _meta: {
+            ...clientMetadata(),
+            ...(name === 'save_assessment' ? { [GUEST_META_KEY]: guest.key() } : {}),
+          },
+        });
         applyClientPolicy(result._meta?.[CLIENT_META_KEY]);
         preferences.apply(result._meta?.[PREFERENCES_META_KEY]);
         if (result.isError === true) {
@@ -156,6 +219,8 @@ export function createBridge(): Bridge {
             throw new AccountConnectionError('Connect your AI Ireland account to continue.');
           throw new Error('This action could not be completed. Please try again.');
         }
+        if (name === 'save_assessment')
+          linked = result._meta?.['ai-ireland/account-saved'] === true;
         return parseToolOutput(name, result.structuredContent);
       }
       return await browserCall(name, args);
@@ -167,7 +232,7 @@ export function createBridge(): Bridge {
     async remember(view) {
       if (!embedded) return;
       recovery.remember();
-      window.openai?.setWidgetState?.({ view });
+      guest.remember(view);
       if (app.getHostCapabilities()?.updateModelContext) {
         await contextSync.enqueue({ assessment: view.assessment, result: view.result });
       }
@@ -196,6 +261,15 @@ export function createBridge(): Bridge {
       await app.close();
     },
   };
+  async function guestBrowser(action: string, body: Record<string, unknown>): Promise<unknown> {
+    const response = await fetch(`/guest/${action}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-AI-Ireland-Guest-Key': guest.key() },
+      body: JSON.stringify(body),
+    });
+    if (!response.ok) throw new Error('Guest data unavailable');
+    return await response.json();
+  }
   async function connect(): Promise<void> {
     recovery.capture(window.openai?.widgetState);
     await app.connect();

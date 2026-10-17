@@ -51,8 +51,8 @@ export function TaskStep({
         </div>
       )}
       <p id="task-privacy" className="muted privacy-note">
-        Use public or fictional examples. Leave out personal details, passwords and confidential
-        information.
+        Use public examples, without personal or confidential details. Finishing saves your full
+        answers and plan, even as a guest. Delete them in Privacy &amp; my data.
       </p>
       <button className="finish-button" disabled={busy} onClick={onFinish}>
         <PendingLabel busy={pending} label="See my action plan" pending="Preparing your plan…" />

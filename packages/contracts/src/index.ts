@@ -23,3 +23,5 @@ export * from './records';
 export * from './views';
 
 export * from './tools';
+
+export * from './guests';

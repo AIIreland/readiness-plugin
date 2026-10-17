@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { mockDeep } from 'vitest-mock-extended';
 import { createMcpServer } from '@ai-ireland/adapters';
 import { AccessError } from '@ai-ireland/application';
-import type { Assessments, Principal } from '@ai-ireland/application';
+import type { Assessments, GuestAssessments, Principal } from '@ai-ireland/application';
 import { evaluate, questionnaire } from '@ai-ireland/domain';
 import { assessment, id, saved } from '../fixtures';
 
@@ -73,7 +73,7 @@ describe('MCP public contract', () => {
         }),
       )
       .parse(result.result?.tools);
-    expect(tools).toHaveLength(14);
+    expect(tools).toHaveLength(16);
     expect(tools.find((tool) => tool.name === 'assess_readiness')?.securitySchemes).toEqual([
       { type: 'noauth' },
       { type: 'oauth2', scopes: ['assessments:read'] },
@@ -232,7 +232,7 @@ describe('MCP public contract', () => {
       userId: 'owner',
       scopes: ['assessments:read', 'assessments:write', 'account:delete'],
     });
-    assessments.save.mockResolvedValue(saved());
+    assessments.complete.mockResolvedValue(saved());
     assessments.list.mockResolvedValue([]);
     assessments.get.mockResolvedValue(saved());
     expect(
@@ -546,4 +546,51 @@ it('attaches scoped preferences privately to illustrated entry points without pe
   const noScope = setup({ userId: 'owner', scopes: ['assessments:write'] });
   await noScope.call('get_assessment', { track: 'company' });
   expect(noScope.assessments.preferences).not.toHaveBeenCalled();
+});
+
+it('keeps guest exports private and requires a valid recovery key for guest deletion', async () => {
+  const guests = mockDeep<GuestAssessments>();
+  guests.read.mockResolvedValue([saved()]);
+  guests.delete.mockResolvedValue(undefined);
+  const handler = createMcpHandler(() =>
+    createMcpServer({
+      html: '<main/>',
+      origin: 'https://ai.example.com',
+      uiOrigin: 'https://widget.ai.example.com',
+      principal: null,
+      assessments: mockDeep<Assessments>(),
+      guests,
+    }),
+  );
+  const meta = { 'ai-ireland/guest-key': 'a'.repeat(64) };
+  const exported = await rpc(handler, 'tools/call', {
+    name: 'export_guest_assessments',
+    arguments: {},
+    _meta: meta,
+  });
+  expect(exported.result?.structuredContent).toEqual({ filename: 'ai-ireland-guest-data.json' });
+  expect(exported.result?._meta).toMatchObject({
+    'ai-ireland/guest-data': { assessments: [saved()] },
+  });
+  expect(JSON.stringify(exported.result?.content)).not.toContain('answers');
+  await rpc(handler, 'tools/call', {
+    name: 'delete_guest_assessments',
+    arguments: { confirmation: 'delete' },
+    _meta: meta,
+  });
+  expect(guests.delete).toHaveBeenCalledWith('a'.repeat(64));
+  const invalid = await rpc(handler, 'tools/call', {
+    name: 'delete_guest_assessments',
+    arguments: { confirmation: 'delete' },
+  });
+  expect(invalid.result?.isError).toBe(true);
+  const missing = setup();
+  for (const name of ['export_guest_assessments', 'delete_guest_assessments']) {
+    const result = await rpc(missing.handler, 'tools/call', {
+      name,
+      arguments: name.startsWith('delete') ? { confirmation: 'delete' } : {},
+      _meta: meta,
+    });
+    expect(result.result?.isError).toBe(true);
+  }
 });

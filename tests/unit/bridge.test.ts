@@ -242,7 +242,9 @@ describe('MCP Apps bridge', () => {
     });
     sdk.getHostCapabilities.mockReturnValue({ updateModelContext: {} });
     await bridge.remember(view());
-    expect(window.openai.setWidgetState).toHaveBeenCalledWith({ view: view() });
+    expect(window.openai.setWidgetState).toHaveBeenCalledWith(
+      expect.objectContaining({ view: view() }),
+    );
     expect(sdk.updateModelContext).toHaveBeenCalled();
   });
   it('serializes slow context updates, coalesces pending views and keeps widget recovery current', async () => {
@@ -610,3 +612,48 @@ it.each([false, true])(
     else expect(fetcher).toHaveBeenCalledTimes(1);
   },
 );
+
+it('manages guest data privately through browser endpoints and preserves failed deletion keys', async () => {
+  vi.spyOn(window, 'parent', 'get').mockReturnValue(window);
+  localStorage.clear();
+  const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({ assessments: [] })));
+  vi.stubGlobal('fetch', fetcher);
+  const bridge = createBridge();
+  bridge.restoreGuestKey?.('a'.repeat(64));
+  expect(await bridge.guestData?.()).toEqual({ assessments: [] });
+  expect(fetcher).toHaveBeenLastCalledWith(
+    '/guest/export',
+    expect.objectContaining({
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-AI-Ireland-Guest-Key': 'a'.repeat(64) },
+    }),
+  );
+  fetcher.mockResolvedValueOnce(new Response('failure', { status: 503 }));
+  await expect(bridge.deleteGuestData?.()).rejects.toThrow('unavailable');
+  expect(bridge.guestKey?.()).toBe('a'.repeat(64));
+  fetcher.mockResolvedValueOnce(new Response(JSON.stringify({ deleted: true })));
+  await bridge.deleteGuestData?.();
+  expect(bridge.guestKey?.()).not.toBe('a'.repeat(64));
+  localStorage.clear();
+});
+it('keeps guest exports in private tool metadata and validates deletion receipts', async () => {
+  vi.spyOn(window, 'parent', 'get').mockReturnValue(mockDeep<Window>());
+  const bridge = createBridge();
+  bridge.restoreGuestKey?.('b'.repeat(64));
+  sdk.callServerTool.mockResolvedValueOnce({
+    _meta: { 'ai-ireland/guest-data': { assessments: [] } },
+  });
+  expect(await bridge.guestData?.()).toEqual({ assessments: [] });
+  expect(sdk.callServerTool).toHaveBeenLastCalledWith({
+    name: 'export_guest_assessments',
+    arguments: {},
+    _meta: { 'ai-ireland/guest-key': 'b'.repeat(64) },
+  });
+  sdk.callServerTool.mockResolvedValueOnce({ isError: true });
+  await expect(bridge.guestData?.()).rejects.toThrow('unavailable');
+  sdk.callServerTool.mockResolvedValueOnce({ isError: true });
+  await expect(bridge.deleteGuestData?.()).rejects.toThrow('unavailable');
+  sdk.callServerTool.mockResolvedValueOnce({ structuredContent: { deleted: true } });
+  await bridge.deleteGuestData?.();
+  expect(bridge.guestKey?.()).not.toBe('b'.repeat(64));
+});

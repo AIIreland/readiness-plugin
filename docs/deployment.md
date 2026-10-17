@@ -51,3 +51,7 @@ Without these permissions, full export fails visibly rather than silently omitti
 Browser saving now uses same-origin POST /account/save with the website session, explicit consent and the existing write scope. Verify login then a separate Save, idempotent retry, missing consent, invalid session and cross-origin rejection on staging before treating the browser flow as live-verified.
 
 The account-cleanup coordinator must be deployed with its binding and class migration. Drain any deletion cleanup already running on the previous Worker before rollout; previous versions do not participate in the new coordinator. Avoid rolling back to the uncoordinated deletion implementation. Failed jobs remain pending in D1 and retry through the coordinator on the next scheduled run. Use only isolated fixture identities for live erasure tests.
+
+### Guest completion saving
+
+Apply migration 0005 before deploying the automatic guest-save revision. It creates separate guest session-hash and assessment tables; existing account rows are unchanged. Unclaimed results have no expiry and remain until deleted, as requested by the product owner. Preserve guest deletion tombstones when restoring D1 backups, just as account revocation markers must be preserved. Verify synthetic guest save/retry, private export, wrong-key isolation and deletion without logging recovery keys or real answers. Refresh the ChatGPT connection to discover the two new app-only guest tools. Native ChatGPT recovery and mutation approvals remain live host checks.

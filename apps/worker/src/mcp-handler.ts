@@ -3,7 +3,7 @@ import type { Principal } from '@ai-ireland/application';
 import { createMcpHandler } from '@modelcontextprotocol/server';
 import type { Env } from './environment';
 import { recordClientMetric, recordMetric } from './metrics';
-import { services } from './services';
+import { services, guestServices } from './services';
 import { widgetHtml } from './ui.generated';
 export function mcp(request: Request, env: Env, principal: Principal | null): Promise<Response> {
   const handler = createMcpHandler(() =>
@@ -14,6 +14,7 @@ export function mcp(request: Request, env: Env, principal: Principal | null): Pr
       uiOrigin: env.UI_ORIGIN,
       principal,
       assessments: services(env),
+      guests: guestServices(env),
       recordClient: (report) => {
         recordClientMetric(env, report);
       },

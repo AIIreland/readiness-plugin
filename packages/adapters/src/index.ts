@@ -4,3 +4,5 @@ export { consentPage, authRoutes } from './auth';
 export type { AuthEnv } from './auth';
 export { describeClient, clientReport } from './client-context';
 export { AccountIdentity, accountConnections } from './identity';
+
+export { D1GuestStore } from './guest-store';

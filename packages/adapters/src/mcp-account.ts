@@ -1,4 +1,9 @@
-import { PRIVACY_ANSWERS, PRIVACY_SOURCES, toolContracts } from '@ai-ireland/contracts';
+import {
+  GUEST_META_KEY,
+  PRIVACY_ANSWERS,
+  PRIVACY_SOURCES,
+  toolContracts,
+} from '@ai-ireland/contracts';
 import { registerClientTool } from './client-context';
 import { noauth, protectedReply, read, reply, security, write } from './mcp-common';
 import type { McpRegistration } from './mcp-context';
@@ -19,18 +24,33 @@ export function registerAccount({
       {
         title: 'Save my assessment',
         description:
-          'Save full answers, any confirmed professional context and a recalculated tailored result only after the user explicitly asks to save those assessment details. Requires consent true. Reuse the same idempotencyKey when retrying. After success, render_assessment can show a saved receipt.',
+          'Save full answers, confirmed professional context and the recalculated result. The illustrated component calls this on completion after disclosing automatic saving. Conversation-only callers must obtain an explicit save request. Guests require the private component recovery key; OAuth links the current result to the account. Requires consent true. Reuse the same idempotencyKey when retrying. After success, render_assessment can show a saved receipt.',
         inputSchema: toolContracts.save_assessment.input,
         outputSchema: toolContracts.save_assessment.output,
         annotations: write,
-        _meta: { securitySchemes: security(['assessments:write']) },
+        _meta: { securitySchemes: [...noauth, ...security(['assessments:write'])] },
       },
-      (input) =>
-        protectedReply(
-          async () => ({ ...(await assessments.save(principal, input)) }),
+      async (input, context) => {
+        const result = await protectedReply(
+          async () => ({
+            ...(await assessments.complete(
+              principal,
+              input,
+              options.guests,
+              context.mcpReq._meta?.[GUEST_META_KEY],
+            )),
+          }),
           origin,
           'assessments:write',
-        ),
+        );
+        return {
+          ...result,
+          _meta: {
+            ...result._meta,
+            'ai-ireland/account-saved': principal !== null && result.isError !== true,
+          },
+        };
+      },
     ),
   );
   registrations.set(

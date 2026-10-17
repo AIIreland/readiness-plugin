@@ -1,5 +1,7 @@
+import type { GuestAssessments } from './guests';
 import {
   assessmentSchema,
+  guestKeySchema,
   savedSchema,
   saveInputSchema,
   preferencesSchema,
@@ -116,6 +118,21 @@ export class Assessments {
       ),
     );
   }
+  async complete(
+    principal: Principal | null,
+    input: SaveInput,
+    guests: GuestAssessments | undefined,
+    key: unknown,
+  ): Promise<SavedAssessment> {
+    const parsed = guestKeySchema.safeParse(key);
+    if (!principal) {
+      if (!guests || !parsed.success) throw new AccessError('unauthorized');
+      return await guests.save(parsed.data, input);
+    }
+    const saved = await this.save(principal, input);
+    if (guests && parsed.success) await guests.remove(parsed.data, input.idempotencyKey);
+    return saved;
+  }
   async save(principal: Principal | null, input: SaveInput): Promise<SavedAssessment> {
     const authorized = authorize(principal, 'assessments:write');
     await this.assertActive(authorized);
@@ -205,3 +222,6 @@ export class Assessments {
     await this.deps.cleanup(job);
   }
 }
+
+export { GuestAssessments } from './guests';
+export type { GuestStore } from './guests';

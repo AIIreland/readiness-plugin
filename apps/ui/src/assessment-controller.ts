@@ -71,6 +71,7 @@ function useController(bridge: Bridge) {
   const [opening, setOpening] = useState<Track>();
   const privacyReturn = useRef<AccountView | null>(null);
   const operation = useRef(0);
+  const finishing = useRef(false);
   const pendingSaves = useRef(new Map<string, symbol>());
   const invalidate = useCallback(() => {
     operation.current++;
@@ -134,6 +135,7 @@ function useController(bridge: Bridge) {
         message: needsAccount ? connectionMessage(bridge.embedded) : failureMessage,
       });
     } finally {
+      if (actionName === 'finish') finishing.current = false;
       if (isCurrent()) setBusyAction(null);
     }
   }
@@ -227,7 +229,8 @@ function useController(bridge: Bridge) {
     navigate(step === -1 ? 0 : 7);
   }
   function finish() {
-    if (!view) return;
+    if (!view || finishing.current) return;
+    finishing.current = true;
     run(
       async (isCurrent) => {
         const assessment = { ...view.assessment };
@@ -248,6 +251,7 @@ function useController(bridge: Bridge) {
             : {}),
         });
         navigate(8);
+        await autoSave(assessment, isCurrent);
       },
       'We could not prepare your plan. Your answers are still here. Try again.',
       'finish',
@@ -265,34 +269,50 @@ function useController(bridge: Bridge) {
     dispatch({ type: 'restarted', view: next });
     remember(next);
   }
-  function save() {
-    if (!view) return;
-    const snapshot = JSON.stringify(view.assessment);
+  async function persist(assessment: Assessment, isCurrent: () => boolean): Promise<void> {
+    const snapshot = JSON.stringify(assessment);
     if (pendingSaves.current.has(snapshot)) return;
     const token = Symbol('save');
     pendingSaves.current.set(snapshot, token);
+    try {
+      let key = draft?.saveKeys.get(snapshot);
+      if (!(typeof key === 'string' && key !== '')) {
+        key = crypto.randomUUID();
+        dispatch({ type: 'saveKeyAdded', snapshot, key });
+      }
+      await bridge.call('save_assessment', { assessment, idempotencyKey: key, consent: true });
+      if (!isCurrent()) return;
+      setNeedsConnection(false);
+      setFeedback({
+        action: 'save',
+        kind: 'notice',
+        message: 'Your full answers and action plan have been saved.',
+      });
+    } finally {
+      if (pendingSaves.current.get(snapshot) === token) pendingSaves.current.delete(snapshot);
+    }
+  }
+  async function autoSave(assessment: Assessment, isCurrent: () => boolean): Promise<void> {
+    try {
+      if (!isCurrent()) return;
+      setBusyAction('save');
+      await persist(assessment, isCurrent);
+    } catch (error) {
+      if (!isCurrent()) return;
+      setNeedsConnection(error instanceof AccountConnectionError);
+      setFeedback({
+        action: 'save',
+        kind: 'error',
+        message:
+          'Your plan is ready, but automatic saving did not finish. Choose Save to retry. Your answers are still here.',
+      });
+    }
+  }
+  function save() {
+    if (!view || pendingSaves.current.has(JSON.stringify(view.assessment))) return;
     run(
       async (isCurrent) => {
-        try {
-          let key = draft?.saveKeys.get(snapshot);
-          if (!(typeof key === 'string' && key !== '')) {
-            key = crypto.randomUUID();
-            dispatch({ type: 'saveKeyAdded', snapshot, key });
-          }
-          await bridge.call('save_assessment', {
-            assessment: view.assessment,
-            idempotencyKey: key,
-            consent: true,
-          });
-          if (!isCurrent()) return;
-          setFeedback({
-            action: 'save',
-            kind: 'notice',
-            message: 'Your full answers and action plan have been saved.',
-          });
-        } finally {
-          if (pendingSaves.current.get(snapshot) === token) pendingSaves.current.delete(snapshot);
-        }
+        await persist(view.assessment, isCurrent);
       },
       'We could not save your assessment. Your answers are still here. Try Save again.',
       'save',
@@ -398,6 +418,12 @@ function useController(bridge: Bridge) {
       'delete',
     );
   }
+  function guestDeleted(): void {
+    operation.current++;
+    setBusyAction(null);
+    pendingSaves.current.clear();
+    dispatch({ type: 'guestDeleted' });
+  }
   function connectAccount() {
     run(
       async (isCurrent) => {
@@ -418,6 +444,7 @@ function useController(bridge: Bridge) {
   const question = view?.questionnaire.questions[step];
   return {
     returnFromPrivacy,
+    guestDeleted,
     bridge,
     expanded,
     view,

@@ -5,7 +5,7 @@ import type { ExecutionContext } from '@cloudflare/workers-types';
 import { z } from 'zod';
 import type { Env } from './environment';
 import { mcp } from './mcp-handler';
-import { services } from './services';
+import { services, guestServices } from './services';
 import { accountPage, page, recordPage } from './website';
 export const principalSchema = z.object({
   userId: z.string().min(1),
@@ -28,9 +28,18 @@ export async function protectedHandler(
   try {
     if (path === '/account/save' && request.method === 'POST')
       return Response.json(
-        await assessments.save(principal, saveInputSchema.parse(await request.json())),
+        await assessments.complete(
+          principal,
+          saveInputSchema.parse(await request.json()),
+          guestServices(env),
+          request.headers.get('X-AI-Ireland-Guest-Key'),
+        ),
         {
-          headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' },
+          headers: {
+            'Cache-Control': 'no-store',
+            'X-Content-Type-Options': 'nosniff',
+            'X-AI-Ireland-Account-Saved': 'true',
+          },
         },
       );
     if (path === '/account' && request.method === 'GET')

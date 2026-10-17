@@ -1,5 +1,10 @@
-import { AccountIdentity, D1AssessmentStore, accountConnections } from '@ai-ireland/adapters';
-import { Assessments } from '@ai-ireland/application';
+import {
+  AccountIdentity,
+  D1AssessmentStore,
+  D1GuestStore,
+  accountConnections,
+} from '@ai-ireland/adapters';
+import { Assessments, GuestAssessments } from '@ai-ireland/application';
 import type { Env } from './environment';
 export function services(env: Env): Assessments {
   return new Assessments({
@@ -18,5 +23,13 @@ export function services(env: Env): Assessments {
       );
       if (!response.ok) throw new Error('Account cleanup requires retry.');
     },
+  });
+}
+
+export function guestServices(env: Env): GuestAssessments {
+  return new GuestAssessments({
+    store: new D1GuestStore(env.DB),
+    now: () => new Date(),
+    id: () => crypto.randomUUID(),
   });
 }

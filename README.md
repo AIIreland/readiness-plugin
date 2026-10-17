@@ -1,6 +1,6 @@
 # AI Ireland
 
-A ChatGPT-first generative AI readiness assessment for individuals and companies. Guests receive complete results and a practical 30-day plan. Optional accounts save full answers and versioned results.
+A ChatGPT-first generative AI readiness assessment for individuals and companies. Guests receive complete results and a practical 30-day plan. Completion automatically saves full answers and versioned results. Optional accounts link saved results to a signed-in identity.
 
 ## Run locally
 
@@ -15,7 +15,7 @@ pnpm exec playwright install chromium
 pnpm dev
 ```
 
-Open http://127.0.0.1:8787/preview for the functional assessment preview and http://127.0.0.1:8787/ for the supporting website. The MCP endpoint is http://127.0.0.1:8787/mcp. Preview runs against the same backend assessment functions as MCP; explicit saving is available through either an authenticated MCP connection or a signed-in browser session. Signing in alone never saves answers. Guests have no durable assessment storage.
+Open http://127.0.0.1:8787/preview for the functional assessment preview and http://127.0.0.1:8787/ for the supporting website. The MCP endpoint is http://127.0.0.1:8787/mcp. Preview runs against the same backend assessment functions as MCP; the illustrated component saves automatically on completion, including for guests. Guest results remain until deletion and are protected by a private recovery key, stored as a hash on the backend. Back up the key in Privacy & my data to recover/export/delete results across chats or devices. Signing in alone never saves unfinished answers; choose Save after connecting to link the current result. Native/text-only flows retain explicit save requests.
 
 `pnpm check:all` runs formatting, lint, types, architecture checks, negative policy fixtures, coverage, build, and desktop/mobile browser tests. CI uses the same command and also runs `pnpm test:e2e:webkit` for the embedded app in WebKit (`pnpm exec playwright install webkit` installs that engine). If WebKit crashes before page creation on macOS, use the Linux CI WebKit gate for browser-engine evidence; do not skip the cases or treat Chromium as a substitute. The regular mobile project uses Chromium; neither project establishes native ChatGPT iOS compatibility. Coverage output is in `coverage/`; Playwright captures result screenshots and failure traces in `test-results/`.
 
@@ -30,7 +30,7 @@ Run `pnpm content:sync` explicitly to refresh public posts, pages, workshop prod
 - Six anchored questions per personal/company track, optional confidence and task input, four directional stages, provisional results for incomplete evidence, and deterministic recommendations.
 - Accessible React UI using the MCP Apps SDK, original illustrated image buttons, native composer integration, host theme variables, optional host state recovery, answer editing, reassessment, and retry-safe saves.
 - Bounded technical client context on UI requests, safe-area and input adaptation, capability-based compatibility, and optional coarse client metrics; detailed hints remain transient.
-- Fourteen MCP tools with validated schemas, explicit annotations, structured and text results, and a separate render tool. App-only tools handle categorical usage events, private data downloads and typed account deletion.
+- Sixteen MCP tools with validated schemas, explicit annotations, structured and text results, and a separate render tool. App-only tools handle categorical usage events, private data downloads and typed account deletion.
 - Optional, user-confirmed professional context from the conversation or host-available memory, with tailored questions, examples, clarification prompts and action plans. Guests can remove context and retain complete results; scoring still uses explicit answers only.
 - Illustrated assessment by default, with native image-choice forms available on explicit request and signed, transient multi-round-trip progress; optional account preferences through native host settings; packaged setup and personalisation skills. Text tools remain available without custom UI.
 - Cloudflare Worker, OAuth 2.1 provider, explicit browser-bound client consent, Auth0 identity handoff with PKCE/nonce verification, D1 ownership-scoped persistence, account history, versioned session invalidation and durable deletion cleanup.
