@@ -136,8 +136,11 @@ extending outside its narrow cell; it now wraps unbroken words. Linux font
 metrics grew one question by 6.6875px beyond the shared minimum; the shared
 minimum is increased by 8px, without imposing a fixed maximum or clipping text.
 Embedded geometry assertions now request reduced motion, leaving the separate
-motion tests active; measuring a translated element had produced a spurious
-43.99993896484375px target height for a 44px control. The full theme/track axe audit
+motion tests active; Playwright’s cross-frame bounding box reported
+43.99993896484375px for a 44px control even with reduced motion in run
+`39055004314`. Target-size assertions now read the rendered rectangle inside
+the iframe, avoiding the cross-frame coordinate conversion while retaining
+the exact 44px minimum. That run passed the other 63 Chromium cases. The full theme/track axe audit
 is split into independent tests with identical screen checks, and the multi-page
 website audit has a 60-second budget. WebKit's configuration now replaces the
 project list instead of merging it and rerunning all Chromium cases.

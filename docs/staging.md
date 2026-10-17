@@ -1,5 +1,22 @@
 # Cloudflare staging
 
+## Latest verified staging — 17 October 2026
+
+Version `3f60f9ad-a533-470d-8e31-9a717eaa2d95` deploys code commit `3318925`,
+including the embedded JSON metadata repair, narrow-caption wrapping, the 508px
+question-content minimum and production console stripping. `pnpm check:all`
+passes 190 unit/integration tests and 64 Chromium browser cases; every per-file
+coverage gate passes. Overall coverage is 99.66% lines, 97.58% branches, 98.67%
+functions and 98.64% statements. Live preview and MCP resource content match the
+built bundle, whose resource is
+`ui://ai-ireland/assessment-553422724b8299c791ba9242e586544f6deffc4bc710a9e7c69d5ad866d5f236.html`.
+The existing ChatGPT connection's Refresh tools completed after deployment.
+
+The actual desktop host test of the protocol repair completed all six questions
+and produced a plan after Retry. The initial panel-load problem remains unresolved;
+no native iOS pass or production deployment is claimed. Earlier versions below
+are historical evidence.
+
 ## Confirmed embedded request repair — 17 October 2026
 
 Staging version `25543699-4050-4c98-b353-ab8c011cf8de` fixes undefined nested
@@ -28,7 +45,7 @@ Initially deployed on 2026-10-16 and updated on 2026-10-17 using `wrangler.stagi
 - Preview: https://ai-ireland-staging.stevenkearney.workers.dev/preview
 - MCP: https://ai-ireland-staging.stevenkearney.workers.dev/mcp
 - Worker: `ai-ireland-staging`
-- Latest verified staging version: `db630155-1871-49f9-b246-5e8d7cf6069d`
+- Latest verified staging version: `3f60f9ad-a533-470d-8e31-9a717eaa2d95`
 - D1: `ai-ireland-staging`, jurisdiction `eu`, running in `EEUR`; migrations 0001–0003 applied.
 - KV: `ai-ireland-staging-oauth`, used for authorization data.
 

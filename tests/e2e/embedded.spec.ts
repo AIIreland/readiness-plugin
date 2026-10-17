@@ -116,9 +116,12 @@ test('default tool flow opens illustrated choices and resumes explicit answers w
   expect(compactness.utilityHeight).toBe(44);
   expect(compactness.gap).toBeLessThanOrEqual(52);
   for (const button of await utilities.getByRole('button').all()) {
-    const target = await button.boundingBox();
-    expect(target?.width).toBeGreaterThanOrEqual(44);
-    expect(target?.height).toBeGreaterThanOrEqual(44);
+    const target = await button.evaluate((element) => {
+      const { width, height } = element.getBoundingClientRect();
+      return { width, height };
+    });
+    expect(target.width).toBeGreaterThanOrEqual(44);
+    expect(target.height).toBeGreaterThanOrEqual(44);
   }
 
   await expect(page.locator('body')).not.toHaveAttribute('data-mode');
@@ -223,9 +226,12 @@ test('complete plans expand in place without opening host surfaces', async ({ pa
   const edit = frame.getByRole('button', { name: 'Review and edit answers' });
   await expect(edit).toHaveAttribute('title', 'Review and edit answers');
   await expect(edit).toHaveText('');
-  const target = await edit.boundingBox();
-  expect(target?.width).toBeGreaterThanOrEqual(44);
-  expect(target?.height).toBeGreaterThanOrEqual(44);
+  const target = await edit.evaluate((element) => {
+    const { width, height } = element.getBoundingClientRect();
+    return { width, height };
+  });
+  expect(target.width).toBeGreaterThanOrEqual(44);
+  expect(target.height).toBeGreaterThanOrEqual(44);
   await edit.focus();
   await edit.press('Enter');
   await expect(

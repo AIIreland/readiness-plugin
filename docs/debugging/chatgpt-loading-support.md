@@ -18,9 +18,9 @@ The desktop web client reproduces a first-load failure after refreshing the cust
 
 App identifier: `asdk_app_6ad298470ebc819182c37d0339874710`.
 
-Deployed Worker version: `16a64d07-57ec-40b3-a4f7-716ec80828b5`.
+Deployed Worker version: `3f60f9ad-a533-470d-8e31-9a717eaa2d95`.
 
-Current server UI resource: `ui://ai-ireland/assessment-c6447bb9fc3209447df7d7b26baef4fe19bf43f2797bb2f1e9d5fe9c771d140b.html`.
+Current server UI resource: `ui://ai-ireland/assessment-553422724b8299c791ba9242e586544f6deffc4bc710a9e7c69d5ad866d5f236.html`.
 
 The host activity described starting the welcome screen; it did not expose which UI URI it used. No account credentials, token values, raw private assessments or unrelated chat contents are included here. The account owner can supply the failing conversation link privately through the support channel.
 
@@ -34,7 +34,7 @@ The host activity described starting the welcome screen; it did not expose which
 - Earlier Chrome DevTools evidence showed the first sandbox document navigation stalled for about 20 seconds with zero bytes transferred and an `about:blank` frame. It does not expose the internal host cause.
 - A separate authentication failure prevented refreshing the connection. MCP 401 and token-endpoint 400 responses were observed without response bodies. Reconnecting with existing permissions restored metadata refresh, but the first-load failure remained.
 - Current captured warning/error categories were Statsig errors. They have not been attributed as the root cause.
-- A fresh [desktop reproduction](https://chatgpt.com/c/6ad3ae0f-3858-83eb-80d0-dd99a0a166cd) shows “Couldn't open Show AI Ireland screen,” followed by incorrect model narration that it opened. A metadata-only tail records successful token refresh and MCP HTTP 200 responses during the initial request, without Worker exceptions. Retry loads the welcome. Selecting a track then shows a recoverable question-loading failure; that separate failure is not diagnosed here. The server now supplies explicit preparation/visibility guidance, a browser fallback and “Assessment prepared” invocation status. These improve failure messaging, not the underlying host load.
+- A fresh [desktop reproduction](https://chatgpt.com/c/6ad3ae0f-3858-83eb-80d0-dd99a0a166cd) shows “Couldn't open Show AI Ireland screen,” followed by incorrect model narration that it opened. A metadata-only tail records successful token refresh and MCP HTTP 200 responses during the initial request, without Worker exceptions. Retry loads the welcome. That earlier track-selection failure was subsequently traced to our nested undefined client dimension in request metadata, fixed and verified through all six questions and evaluation in [a fresh ChatGPT test](https://chatgpt.com/c/6ad3b267-0e28-83ed-bf5b-4d407a5c974a). The fresh test still required Retry for its initial load. The server now supplies explicit preparation/visibility guidance, a browser fallback and “Assessment prepared” invocation status. These improve failure messaging, not the underlying host load.
 
 ## Requested investigation
 
