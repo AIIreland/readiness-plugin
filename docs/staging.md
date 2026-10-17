@@ -1,6 +1,18 @@
 # Cloudflare staging
 
-## Latest verified staging — 17 October 2026
+## Latest verified staging — architecture hardening, 17 October 2026
+
+Version `9bba82c3-2bf7-4164-96ea-8d234d322f5e` deploys code commit `a82b0d6`, including the typed tool contracts, isolated package environments, assessment reducer/controller, modular Worker routes, serialized account cleanup and stricter lint/dependency policy gates.
+
+[Linux CI run 39065531208](https://github.com/steven-khimba/aiwards/actions/runs/39065531208) passed `pnpm check:all`: 223 unit/integration tests, 66 Chromium cases and all lint, type, dependency, policy, coverage and build gates. Both embedded WebKit cases passed afterward without retries. Coverage is 99.80% lines, 97.05% branches, 99.04% functions and 98.18% statements; every per-file threshold passed.
+
+Remote D1 had no unapplied migrations and zero pending cleanup jobs before deployment. Wrangler deployed the account-cleanup Durable Object binding/class migration and the five-minute scheduled trigger. Live health, privacy, terms and OAuth discovery returned HTTP 200. All 14 MCP tools were discoverable; only rendering tools linked component resources. Both guest questionnaires and evaluations passed without account persistence. The live preview and MCP resource exactly matched the local 1,322,905-byte bundle:
+
+`ui://ai-ireland/assessment-582e1a08be78da0f46c1bc679046a9cb34403d1291ab1949260221b427817d00.html`
+
+The previous hashed resource URL remained readable as a compatible alias. Two Chromium mobile embedded tests also passed against staging, covering illustrated choices, explicit answer recovery and in-place plan expansion. These simulate an MCP host; they are not actual ChatGPT iOS tests. The existing initial-load issue in the real ChatGPT host remains a separate pending check. No directory approval or production deployment is claimed.
+
+## Previous verified staging — 17 October 2026
 
 Version `3f60f9ad-a533-470d-8e31-9a717eaa2d95` deploys code commit `3318925`,
 including the embedded JSON metadata repair, narrow-caption wrapping, the 508px
