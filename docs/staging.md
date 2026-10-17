@@ -12,6 +12,12 @@ built bundle, whose resource is
 `ui://ai-ireland/assessment-553422724b8299c791ba9242e586544f6deffc4bc710a9e7c69d5ad866d5f236.html`.
 The existing ChatGPT connection's Refresh tools completed after deployment.
 
+[Linux CI run 39055439534](https://github.com/steven-khimba/aiwards/actions/runs/39055439534)
+passed on commit `d5aca5e`: 190 unit/integration tests, 64 Chromium cases and both
+WebKit embedded cases, with no retries reported. WebKit on Linux is not the native
+ChatGPT iOS host. The later commit changes test measurement and documentation only;
+the deployed production source is unchanged.
+
 The actual desktop host test of the protocol repair completed all six questions
 and produced a plan after Retry. The initial panel-load problem remains unresolved;
 no native iOS pass or production deployment is claimed. Earlier versions below

@@ -144,3 +144,9 @@ the exact 44px minimum. That run passed the other 63 Chromium cases. The full th
 is split into independent tests with identical screen checks, and the multi-page
 website audit has a 60-second budget. WebKit's configuration now replaces the
 project list instead of merging it and rerunning all Chromium cases.
+
+Final Linux verification: run `39055439534` at `d5aca5e` passed all 190
+unit/integration tests, 64 Chromium cases and both embedded WebKit cases, without
+reported retries. The in-frame rectangle check preserves the exact target-size
+requirement. Staging `3f60f9ad-a533-470d-8e31-9a717eaa2d95` matches the verified
+production bundle; the later commit affects tests and evidence only.

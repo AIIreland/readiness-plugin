@@ -176,3 +176,9 @@ resource metadata, OAuth and CSP are unchanged. The focused unit regression was
 observed failing against the old implementation and passing after the fix; the
 embedded fixture now models the host's undefined dimension. Initial sandbox
 navigation and native iOS behavior require separate host evidence.
+
+Final validation: [CI run 39055439534](https://github.com/steven-khimba/aiwards/actions/runs/39055439534)
+passed the complete gate and both embedded WebKit cases on Linux at commit
+`d5aca5e`. A real desktop ChatGPT session completed track selection, six questions
+and evaluation after the host’s Retry. Initial panel startup remains unresolved;
+this is not a native ChatGPT iOS verification.
