@@ -3,6 +3,13 @@
 **Draft preparation is complete locally. The plugin has not been submitted,
 approved or published. Public production access is not ready.**
 
+## Confirmed publisher
+
+The owner selected **individual publishing as Steven Kearney**, with
+**steven@khimba.ai** for support/privacy requests. These details are now in the
+draft package and local staging/production configuration. Owner confirmation does
+not establish OpenAI individual verification or verify email delivery.
+
 ## Prepared
 
 - Canonical listing, three starter prompts, release notes, five positive and
@@ -18,9 +25,27 @@ approved or published. Public production access is not ready.**
   staging recorder that erases only its own disposable guest fixture.
 - Neutral learning suggestions in the plugin flow, without paid-service upsells.
 
-## Verified evidence
+## Latest publisher update
 
-The final local `pnpm check:all` passed with 244 unit/integration tests across
+`pnpm check:all` passed after the public publisher/contact change: **245**
+unit/integration tests and **80** Chromium desktop/mobile cases. Coverage is
+99.64% lines, 97.22% branches, 98.95% functions and 98.24% statements; all per-file
+requirements passed. Public routing and HTML escaping for both identity fields
+are covered. The previous Linux/WebKit evidence below predates this public-page
+change; no fresh Linux/WebKit success is claimed for this revision.
+
+The staging privacy, terms and support URLs each returned HTTP 200 and identified
+Steven Kearney with a steven@khimba.ai mail link. The refreshed staging preflight
+passes publisher metadata and public support checks; its only local pending item
+is the complete reviewer-video URL. Production still returns HTTP 403. The Mac
+remains locked, so Auth0/OpenAI administrator setup has not resumed.
+
+The 56-second demo is from the earlier staging build and remains labelled as
+such; it is not new production or native-host evidence for this update.
+
+## Earlier submission-preparation verification
+
+The earlier submission-preparation `pnpm check:all` passed with 244 unit/integration tests across
 29 files and 80 Chromium desktop/mobile browser cases. Strict types, zero-warning lint,
 formatting, architecture, policy, coverage and production builds passed. Coverage
 was 99.64% lines, 97.20% branches, 98.95% functions and 98.24% statements, with all
@@ -43,11 +68,12 @@ passed all 80 cases. Linux
 passed the complete gate at `7a8d1af`: 244 unit/integration tests, 80 Chromium
 cases and both embedded WebKit cases, without browser retries. This ran on
 Ubuntu 26.04.1 with Node 24. The final evidence/README changes are documentation
-only; no application code changed after that run.
+only. The later publisher/contact update changes public page presentation and
+configuration; its fresh local gate and deployment are recorded below separately.
 
 ### Staging
 
-Worker version `047ac61d-8bbb-4071-91f1-cfefc925656c` was deployed successfully.
+Worker version `d0055f21-1020-4d03-867f-0228da79f86e` was deployed successfully.
 The [staging preview](https://ai-ireland-staging.stevenkearney.workers.dev/preview)
 is available. Live read-only checks confirmed health, public policy pages,
 OAuth discovery, all required tools, guest-retention facts and byte-equivalent
@@ -58,8 +84,9 @@ links the UI resource:
 ui://ai-ireland/assessment-0b516aa170d052e8bc36fff6627fe5672550499e1b5e5eccc9cd7f6e99aae13f.html
 ```
 
-The preflight deliberately remains nonzero for staging because the legal
-publisher, monitored support contact and complete review-video URL are missing.
+The refreshed staging preflight is nonzero only for the missing complete
+reviewer-video URL. Name/contact metadata are present, while OpenAI individual
+verification remains a separate portal requirement.
 Descriptor/discovery checks do not establish actual OAuth login or host mounting.
 
 A 56-second standalone Chromium demo completed personal and company assessments,
@@ -75,7 +102,9 @@ complete account/production reviewer walkthrough.
 The intended hostname `https://aiireland.khimba.ai/health` still returns HTTP 403.
 It remains attached to staging temporarily and is rejected by staging's origin
 check. Production ingress is disabled. Production has only `SESSION_SECRET`;
-Auth0 domain/client ID, Auth0 client secret and the support email remain unset.
+Auth0 domain/client ID and Auth0 client secret remain unset. The confirmed
+name/contact are configured locally for production, without opening ingress
+or claiming that those updated values have been deployed to the closed Worker.
 See [production prerequisites](../production.md) before transferring the hostname.
 
 No OpenAI upload, domain verification, policy attestation or publication occurred.
@@ -86,14 +115,14 @@ permission, credential or legal claim was invented to bypass that handoff.
 ## Artifacts and regeneration
 
 ```sh
-pnpm package:plugin --origin https://aiireland.khimba.ai --draft
+pnpm package:plugin --origin https://aiireland.khimba.ai --publisher "Steven Kearney" --email steven@khimba.ai --draft
 pnpm check:submission --network --output dist/submission/production-preflight.json
 ```
 
-The draft is `dist/ai-ireland-plugin-draft.zip`. It deliberately contains
-`Publisher confirmation required` rather than an invented publisher. Its
+The draft is `dist/ai-ireland-plugin-draft.zip`. It now contains the owner-confirmed
+Steven Kearney and steven@khimba.ai; OpenAI verification remains pending. Its
 SHA-256 is
-`c372cfdbbf81a4a070682e2b48e3998ec9a6fd95be7e0a0aed6ba4fe03f50397`.
+`7811eaa74eab80bc01403800d871eece37bddbb003418780e8a8421f89e92543`.
 The checksum changes on regeneration because ZIP timestamps change.
 
 `dist/submission-readiness.json`, `dist/submission/production-preflight.json` and
@@ -105,7 +134,8 @@ extension; portal validation remains required, as explained in
 
 ## Remaining actions
 
-1. Confirm the exact legal publisher and a real monitored support/privacy email.
+1. Complete OpenAI individual identity verification for Steven Kearney; the
+   support/privacy contact is steven@khimba.ai.
 2. Restore browser administrator access. Configure the isolated production Auth0
    application and narrowly scoped identity permissions, with confirmation at
    any new permission grant. Create private reviewer and disposable test accounts.

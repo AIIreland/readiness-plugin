@@ -44,7 +44,12 @@ export async function publicHandler(request: Request, env: Env): Promise<Respons
       'Connect account',
       '<h1>Save your progress</h1><p>Connect your account to revisit full answers, results, and action plans.</p><p><a href="/account/login">Connect my account</a></p>',
     );
-  const publicResponse = publicPage(url.pathname, env.SUPPORT_EMAIL, url.search);
+  const publicResponse = publicPage(
+    url.pathname,
+    env.SUPPORT_EMAIL,
+    url.search,
+    env.PUBLISHER_NAME ?? '',
+  );
   if (publicResponse) return publicResponse;
   const asset = await assetResponse(request, env);
   if (asset) return asset;

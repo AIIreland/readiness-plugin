@@ -17,7 +17,8 @@ the plugin ZIP. This worksheet intentionally contains no account credentials.
   weaken ordinary production-user security or reuse a personal administrator.
 - Verify access immediately before submission and retain it for later reviews.
 
-User decisions still needed: verified publisher/legal identity, monitored
-support/privacy address, final availability settings and policy attestations.
-Business verification and legal attestations must reflect the real publisher;
-no value in this worksheet claims they are complete.
+Confirmed publisher: **Steven Kearney**, publishing as an individual. Support
+and privacy contact: **steven@khimba.ai**. These were supplied by the owner;
+OpenAI individual identity verification is still pending. Final availability
+settings and policy attestations also remain pending. No company or business
+verification is claimed.

@@ -27,4 +27,5 @@ export interface Env {
   AUTH0_CLIENT_SECRET: string;
   SESSION_SECRET: string;
   SUPPORT_EMAIL: string;
+  PUBLISHER_NAME?: string | undefined;
 }

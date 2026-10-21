@@ -243,3 +243,13 @@ services, initiate bookings or direct users to checkout. This does not assert
 that any future training commerce would meet current policy. Directory scans,
 publisher identity, complete reviewer video, real production account-lifecycle
 checks and native ChatGPT/iOS behavior remain separate gates.
+
+### Individual publisher details — 21 October 2026
+
+Rechecked the official [submission publisher fields](https://developers.openai.com/plugins/deploy/submission)
+and [individual verification requirement](https://developers.openai.com/plugins/deploy/app-review).
+The owner supplied Steven Kearney as the individual publisher and steven@khimba.ai
+as support/privacy contact. The regenerated draft uses these values for author
+and developerName; public legal/support pages identify the same provider/contact.
+This records owner-supplied details, not completed OpenAI identity verification,
+mailbox verification, legal certification or public production deployment.

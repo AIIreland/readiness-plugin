@@ -42,6 +42,7 @@ export function environment() {
   env.AUTH0_CLIENT_SECRET = 'test-secret';
   env.SESSION_SECRET = 'test-session-secret-with-more-than-32-characters';
   env.SUPPORT_EMAIL = 'support@example.com';
+  env.PUBLISHER_NAME = undefined;
   return env;
 }
 export function accountData() {

@@ -12,7 +12,9 @@
     "allowed_logout_urls": ["https://aiireland.khimba.ai/"],
     "grant_types": ["authorization_code", "client_credentials"],
     "token_endpoint_auth_method": "client_secret_post",
-    "jwt_configuration": { "alg": "RS256" }
+    "jwt_configuration": {
+      "alg": "RS256"
+    }
   },
   "managementGrant": {
     "audience": "https://PRODUCTION_AUTH0_DOMAIN/api/v2/",
@@ -27,8 +29,15 @@
     "AUTH0_DOMAIN": "Required from the new tenant",
     "AUTH0_CLIENT_ID": "Required from the new application",
     "AUTH0_CLIENT_SECRET": "Set with Wrangler secret input only; never commit or place in command arguments",
-    "SUPPORT_EMAIL": "Requires a real monitored support/privacy address",
-    "SESSION_SECRET": "Already isolated for production; preserve it during redeploys"
+    "SUPPORT_EMAIL": "steven@khimba.ai",
+    "SESSION_SECRET": "Already isolated for production; preserve it during redeploys",
+    "PUBLISHER_NAME": "Steven Kearney"
   },
-  "google": "Optional. Use publisher-owned production Google OAuth credentials; Auth0 development keys are not production configuration."
+  "google": "Optional. Use publisher-owned production Google OAuth credentials; Auth0 development keys are not production configuration.",
+  "publisher": {
+    "type": "individual",
+    "name": "Steven Kearney",
+    "supportAndPrivacyEmail": "steven@khimba.ai",
+    "openaiIdentityVerification": "pending"
+  }
 }

@@ -249,8 +249,8 @@ cases and release notes. The Node package builder validates these inputs, public
 HTTPS origin, publisher/email arguments, referenced assets and the onboarding
 path. It bundles only manifests, skills and listing assets; reviewer credentials,
 server secrets, source code and deployment resources are excluded. Draft mode uses
-an explicitly named draft ZIP and publisher-confirmation text without inventing
-legal details. Its readiness report is outside the public ZIP and never claims
+an explicitly named draft ZIP and, when publisher inputs are absent,
+publisher-confirmation text without inventing legal details. Its readiness report is outside the public ZIP and never claims
 verification, submission or publication. The official PNG is preserved inside a
 self-contained 512px SVG square; this adds layout padding, no altered brand art
 or remote image request. No image-generation dependency is needed.
@@ -270,3 +270,13 @@ cleans up its own records. Browser previews are labelled and cannot stand in for
 actual ChatGPT/iOS or production OAuth evidence. Versioned scoring and ownership
 boundaries remain unchanged. Learning-format text and the setup skill now offer
 neutral practice without paid-training sales or booking prompts.
+
+## Publisher identity
+
+The owner selected individual publishing as Steven Kearney, with steven@khimba.ai
+for support/privacy. Staging and production configuration expose only these public
+contact fields. The public routing layer passes the optional publisher name to
+legal/support presentation; both fields are HTML escaped and never inferred from
+a visitor's account. Contact publication does not imply OpenAI identity verification,
+mailbox-delivery verification or finalized legal/operational arrangements. No
+authentication, consent, data retention or protocol metadata changes.

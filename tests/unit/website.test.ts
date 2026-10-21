@@ -16,6 +16,21 @@ function request(path: string, cookieValue?: string) {
   });
 }
 describe('supporting website', () => {
+  it('identifies the publisher and privacy contact on all legal/support pages and escapes them', async () => {
+    for (const path of ['/privacy', '/terms', '/support']) {
+      const html = await publicPage(path, 'privacy@example.test', '', 'Example Publisher')?.text();
+      expect(html).toContain('provided by Example Publisher');
+      expect(html).toContain('href="mailto:privacy@example.test"');
+      expect(html).not.toContain('before public launch');
+      const escaped = await publicPage(path, '"<mail>@example.test', '', '<publisher>')?.text();
+      expect(escaped).not.toContain('<publisher>');
+      expect(escaped).not.toContain('mailto:"<mail>');
+      expect(escaped).toContain('&#60;publisher&#62;');
+    }
+    expect(await publicPage('/privacy', '', '', 'Example Publisher')?.text()).toContain(
+      'provided by Example Publisher',
+    );
+  });
   it('escapes HTML, includes public information and secure response headers', async () => {
     const response = page('<script>', '<h1>Content</h1>');
     expect(await response.text()).toContain('&#60;script&#62;');

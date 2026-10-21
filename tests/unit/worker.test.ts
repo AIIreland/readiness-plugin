@@ -72,6 +72,13 @@ describe('Worker routing and access', () => {
       expect((await publicHandler(request(path), env)).status).toBe(200);
     expect((await publicHandler(request('/missing'), env)).status).toBe(404);
     expect(await (await publicHandler(request('/preview'), env)).text()).toContain('root');
+    env.PUBLISHER_NAME = 'Example Publisher';
+    for (const path of ['/privacy', '/terms', '/support']) {
+      const html = await (await publicHandler(request(path), env)).text();
+      expect(html).toContain('provided by Example Publisher');
+      expect(html).toContain('mailto:support@example.com');
+    }
+    expect(env.DB.prepare).not.toHaveBeenCalled();
   });
   it('serves generated public assets with restrictive headers without exposing private data', async () => {
     const { env } = setup();

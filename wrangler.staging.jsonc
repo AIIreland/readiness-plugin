@@ -26,7 +26,8 @@
     "UI_ORIGIN": "https://ai-ireland-staging.stevenkearney.workers.dev",
     "AUTH0_DOMAIN": "dev-54lp7iowe62el7yt.eu.auth0.com",
     "AUTH0_CLIENT_ID": "afUkao8gRPcT55WAYjR8pbz6iL37lV0A",
-    "SUPPORT_EMAIL": "",
+    "SUPPORT_EMAIL": "steven@khimba.ai",
+    "PUBLISHER_NAME": "Steven Kearney",
   },
   "d1_databases": [
     {

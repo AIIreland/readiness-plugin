@@ -1,6 +1,6 @@
 # Cloudflare staging
 
-Current release: `047ac61d-8bbb-4071-91f1-cfefc925656c` (21 October 2026).
+Current release: `d0055f21-1020-4d03-867f-0228da79f86e` (21 October 2026).
 See [submission status](submission/status.md) for current evidence and remaining
 gates; dated sections below retain the deployment history.
 
@@ -341,3 +341,19 @@ masked on screen and was not logged. This is not native ChatGPT/iOS evidence or
 a production-account walkthrough. The support contact remains unset; production
 remains inaccessible. See [submission status](submission/status.md) for the ZIP,
 review materials, automated verification and remaining launch/host gates.
+
+## Individual publisher/contact update — 21 October 2026
+
+The owner confirmed individual publishing as Steven Kearney and steven@khimba.ai
+for support/privacy. Worker `d0055f21-1020-4d03-867f-0228da79f86e` deploys the public
+page presentation and configuration. Live privacy, terms and support checks each
+returned HTTP 200 with the provider name and mail link; the public read-only MCP
+preflight passed aside from its expected missing full reviewer-video URL.
+
+The current local `pnpm check:all` passed 245 unit/integration tests and all 80
+Chromium cases, with every per-file coverage requirement intact. The earlier Linux
+and WebKit evidence predates this publisher-copy revision. OpenAI individual
+identity verification, production authentication, actual ChatGPT/iOS testing and
+final submission remain pending. The production contact is configured locally;
+production ingress remains closed. No mailbox delivery test or production
+deployment is claimed.

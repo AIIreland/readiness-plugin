@@ -37,15 +37,17 @@ portal fields without placing credentials in the ZIP. The
 [Auth0 production template](submission/auth0-production.template.json) is ready
 for the authorized administrator, not a provisioned or authorized environment.
 
-Build an explicitly labelled preparation artifact while publisher inputs are missing:
+The owner confirmed individual publisher **Steven Kearney** and support/privacy
+contact **steven@khimba.ai**. OpenAI identity verification remains pending. Build
+an explicitly labelled preparation artifact while the remaining launch gates are open:
 
 ```sh
-pnpm package:plugin --origin https://aiireland.khimba.ai --draft
+pnpm package:plugin --origin https://aiireland.khimba.ai --publisher "Steven Kearney" --email steven@khimba.ai --draft
 pnpm check:submission --network
 ```
 
-The draft ZIP contains publisher-confirmation text rather than an invented legal
-identity or email. `dist/submission-readiness.json` and
+The draft ZIP contains the confirmed name/contact; this is not proof of OpenAI
+verification or mailbox delivery. `dist/submission-readiness.json` and
 `dist/submission/production-preflight.json` describe missing inputs and live checks.
 The read-only preflight never saves, exports private data or deletes anything.
 A nonzero exit is expected while the production endpoint is closed, the complete
