@@ -23,13 +23,16 @@ Public ingress remains disabled until the prerequisites below are complete.
 | Cleanup schedule   | Every five minutes                                        |
 | HTTP ingress       | No custom routes; workers.dev and preview URLs disabled   |
 
-The active Worker version is `83c7db8d-f6d1-4084-82f0-954b0b3e0a03`, deployed at
-18:31 UTC. The Cloudflare API confirms both rate-limiting bindings, the production
+The active Worker version is `80699692-dfdd-4052-8dc7-4222720041c0`, deployed on
+21 October at 12:34 UTC. Wrangler's deployment history confirms 100% traffic on
+this version. The deployment retains both rate-limiting bindings, the production
 storage bindings, five-minute cron,
 disabled workers.dev/preview access and absence of production custom domains or
-zone routes. A fresh `SESSION_SECRET` is installed. Production Auth0 credentials
-remain unset; individual publisher Steven Kearney and support@khimba.ai are now
-configured locally, with deployment and OpenAI verification tracked separately; this is not a public launch.
+zone routes. A fresh `SESSION_SECRET` is installed. On 21 October, a separate
+production Auth0 client secret was installed. Its public domain/client ID and
+publisher Steven Kearney/support@khimba.ai are now deployed on the closed Worker,
+as recorded below. Public launch and OpenAI verification remain separate;
+this is not a public launch.
 
 All five D1 migrations have been applied, with none pending. Initial aggregate
 queries confirmed zero account assessments, guest assessments and pending account
@@ -83,35 +86,53 @@ success establishes end-to-end production readiness.
 ## Authentication and publisher prerequisites
 
 Auth0 administrator access was restored on 21 October 2026 through the previously
-authorized GitHub login. The team dashboard lists only the existing EU-2
-development tenant and reports that its tenant limit has been reached. The
-current subscription is Free. The displayed Essentials option is USD 35/month
-before tax for 500 monthly active users and three tenants; this is an observed
-offer, not an approved purchase or a guarantee of future pricing.
+authorized GitHub login. The Free team has reached its tenant limit. The owner
+explicitly chose to promote the existing tenant instead of buying additional
+capacity. Its environment tag now visibly shows **Production**, with its existing
+immutable hostname `dev-54lp7iowe62el7yt.eu.auth0.com` and region EU-2. No plan
+upgrade or new tenant was created. The `dev-` hostname does not prevent the
+production designation.
 
-The new-tenant dialog cannot create another tenant under the current limit.
-The owner has been asked to choose a plan upgrade, a capacity request, or an
-existing authorized team with capacity. No purchase, tenant creation, credential
-creation or new Management API permission grant has occurred. Production Auth0
-settings remain unset, and public ingress remains disabled. Do not reuse staging
-credentials or broaden deletion access to staging users to bypass this blocker.
-Once separate tenant capacity is available:
+The tenant also hosts AI Ireland Staging, Leaving Cert Maths — staging and a
+Default App. This supersedes the earlier separate-tenant plan: it is not tenant
+isolation. A separately approved `AI Ireland Production` Regular Web Application
+was created with client ID `9KIuiNl0k5UpXYo0lwe0B2r2Dtyra8PS`. It has only callback
+`https://aiireland.khimba.ai/auth/callback`, logout URL
+`https://aiireland.khimba.ai/`, Authorization Code and Client Credentials grants,
+RS256 and Client Secret (Post). Implicit and Refresh Token grants are disabled.
+The secret was installed only in the production Worker through Wrangler input;
+the temporary transfer file was removed and its value was not printed or committed.
 
-1. Create a separate EU production tenant for AI Ireland, isolated from other apps
-   because its Management API permissions can read/delete tenant users.
-2. Create an `AI Ireland Production` Regular Web Application with Authorization
-   Code, RS256, Client Secret (Post), and callback
-   `https://aiireland.khimba.ai/auth/callback`. Configure its dedicated database
-   connection and production email delivery. Add Google only with publisher-owned
-   Google OAuth credentials; never use Auth0 development keys in production.
-3. Enable client credentials and grant only `read:users` and `delete:users` for
-   `https://PRODUCTION_AUTH0_DOMAIN/api/v2/`. Verify profile export and erasure
-   with disposable accounts, including a second unaffected owner.
-4. Set `AUTH0_DOMAIN` and `AUTH0_CLIENT_ID` in `wrangler.production.jsonc`.
-   `PUBLISHER_NAME` and `SUPPORT_EMAIL` now use the owner-confirmed Steven Kearney
-   and support@khimba.ai. Store `AUTH0_CLIENT_SECRET` using Wrangler's
-   secret input; never add it to a config, command argument or committed file.
-5. Complete OpenAI individual identity verification for Steven Kearney. The local
+The new `AI-Ireland-Production` database connection (`con_N5mIMoWwyr3C5gCh`)
+uses unique email identifiers and passwords, with improved brute-force protection.
+It is enabled only for the production client; its application list shows staging,
+Default App and Leaving Cert Maths disabled. The production client has the shared
+default database and Google connection disabled. Existing staging and Maths
+application settings were not changed. No users were copied, created or deleted.
+Google development keys remain a staging feature and are not used by this
+production client.
+
+Remaining authentication work:
+
+1. Approve and apply only `read:users` and `delete:users` Client Access permissions
+   for `https://dev-54lp7iowe62el7yt.eu.auth0.com/api/v2/`. The application currently
+   has no Management API client grant; owner confirmation is pending. Auth0
+   applies these permissions tenant-wide, including other applications' users.
+   Separate client/database settings do not constrain that provider grant.
+   Application ownership checks constrain normal calls, but credential compromise
+   could affect every user in this shared tenant.
+2. Configure production email delivery for verification and password recovery.
+   The support forwarding address is not an outbound email provider. Add Google
+   only with publisher-owned Google OAuth credentials.
+3. Verify actual login, profile export and erasure with dedicated disposable
+   accounts, including another unaffected owner. The closed Worker deployment
+   has applied the domain/client ID and retained separate production session/client
+   secrets. A tenant tag or client configuration alone is not end-to-end
+   authentication evidence. The full local gate passed 245 unit/integration tests
+   and all 80 Chromium browser cases before this deployment; coverage remains
+   99.64% lines and 97.22% branches with all per-file floors intact. The production
+   Wrangler dry-run also passed. Public ingress remains disabled.
+4. Complete OpenAI individual identity verification for Steven Kearney. The local
    privacy/terms/support pages now identify the individual provider and contact;
    verify the final production pages and operational privacy arrangements before launch.
 
@@ -120,6 +141,25 @@ Verify secret names with `pnpm exec wrangler secret list --config wrangler.produ
 Do not rotate an established session secret on every deployment: it invalidates
 browser login transactions and signed continuations. No model API key is needed.
 The OpenAI domain challenge is supplied separately by the submission portal.
+
+### Outbound email setup option
+
+The owner confirmed there is no existing outbound email provider. Resend Free
+is the proposed option: its [current pricing](https://resend.com/pricing) lists
+3,000 messages per month and a 100-message daily cap, and its
+[official Auth0 integration](https://resend.com/changelog/auth0-integration)
+uses the built-in provider configuration. These are observed limits, not an
+approved account, paid subscription or future pricing guarantee. The signup page
+is prepared; GitHub signup and the displayed terms require owner approval.
+
+Once approved, verify a dedicated sending subdomain such as `accounts.khimba.ai`
+using the exact records provided by Resend. Preserve the root domain's existing
+Cloudflare incoming-mail routing. Use a sending-only, domain-restricted API key
+stored only in Auth0, with open/click tracking disabled for authentication mail.
+Review the provider permission and exact DNS changes before applying them. Test
+delivery to an owner-authorized address before enabling public signups, and
+complete production verification/password-reset checks with disposable users.
+No sending domain, API key, test email or provider activation has occurred yet.
 
 ## Launch procedure
 

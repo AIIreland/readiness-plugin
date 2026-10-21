@@ -4,6 +4,13 @@ Current release: `c2748b53-6a72-4168-b6b1-d55963ecf85d` (21 October 2026).
 See [submission status](submission/status.md) for current evidence and remaining
 gates; dated sections below retain the deployment history.
 
+On 21 October the owner promoted the shared EU-2 Auth0 tenant to Production.
+The existing AI Ireland Staging client, database connection and Worker credentials
+remain unchanged. A new production-only client and database connection were
+created in the same tenant; this is not tenant isolation. See
+[production authentication status](production.md) for the pending tenant-wide
+Management API grant, outbound email and end-to-end identity tests.
+
 ## Production domain reservation — 19 October 2026
 
 `aiireland.khimba.ai` is reserved for the isolated production environment in

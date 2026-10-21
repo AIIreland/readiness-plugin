@@ -42,6 +42,28 @@ No test email or send-as configuration was performed.
   staging recorder that erases only its own disposable guest fixture.
 - Neutral learning suggestions in the plugin flow, without paid-service upsells.
 
+## Auth0 production promotion
+
+On 21 October the owner chose to promote the existing EU-2 tenant rather than
+upgrade for another tenant. Auth0 now displays the Production environment tag.
+The separately approved AI Ireland Production client has its sole production
+callback, RS256, Client Secret (Post), Authorization Code and Client Credentials
+flows. A new database connection is enabled only for that client; its shared
+default database and development Google connection are disabled. The production
+client secret is installed only in the production Worker. Closed Worker version
+`80699692-dfdd-4052-8dc7-4222720041c0` deployed the public domain/client ID and
+publisher/support configuration after the full local gate passed (245 tests,
+80 Chromium cases) and the production dry-run passed. Public ingress remains
+disabled. No identity users were
+copied, created or deleted, and no paid plan change occurred.
+
+Other applications, including Leaving Cert Maths staging, still share this
+tenant. The requested read:users/delete:users Management API grant is pending
+owner approval and has tenant-wide reach. External production email delivery is
+not configured; the dashboard currently shows the built-in test sender. Actual
+production login and profile export/erasure remain unverified. See
+[the production runbook](../production.md) for the exact client and connection.
+
 ## Latest publisher update
 
 `pnpm check:all` passed after the public publisher/contact change: **245**
@@ -120,10 +142,12 @@ complete account/production reviewer walkthrough.
 
 The intended hostname `https://aiireland.khimba.ai/health` still returns HTTP 403.
 It remains attached to staging temporarily and is rejected by staging's origin
-check. Production ingress is disabled. Production has only `SESSION_SECRET`;
-Auth0 domain/client ID and Auth0 client secret remain unset. The confirmed
-name/contact are configured locally for production, without opening ingress
-or claiming that those updated values have been deployed to the closed Worker.
+check. Production ingress is disabled. Production now has both `SESSION_SECRET`
+and the new `AUTH0_CLIENT_SECRET`; the Auth0 hostname and dedicated client ID
+are deployed on the closed Worker, as tracked in the production runbook.
+Management API permissions, outbound email and live identity tests remain pending.
+The confirmed
+name/contact are deployed on the closed production Worker without opening ingress.
 See [production prerequisites](../production.md) before transferring the hostname.
 
 No OpenAI upload, domain verification, policy attestation or publication occurred.
@@ -156,13 +180,13 @@ extension; portal validation remains required, as explained in
 
 1. Complete OpenAI individual identity verification for Steven Kearney; the
    support/privacy contact is support@khimba.ai.
-2. Resolve Auth0 tenant capacity, then configure the isolated production Auth0
-   application and narrowly scoped identity permissions, with confirmation at
-   any new permission grant. Administrator access was restored on 21 October;
-   the current Free team has reached its tenant limit. The owner is choosing
-   between an upgrade, a capacity request or another authorized team. No plan
-   purchase or production tenant creation has occurred. Create private reviewer
-   and disposable test accounts once capacity is available.
+2. Finish production authentication in the existing EU-2 Auth0 tenant, promoted
+   to Production at the owner's request on 21 October. A separate approved
+   production client and dedicated database connection now exist, with an exact
+   production callback and a Worker-only secret. Other apps still share this
+   tenant. Management API read:users/delete:users approval, production email
+   delivery and real account/lifecycle tests remain pending. No plan purchase
+   occurred. Create private reviewer and disposable test accounts.
 3. Finalize publisher-specific pages, monitoring and the production domain route;
    verify real production login, linking, export, account erasure and isolation.
 4. Complete real ChatGPT desktop/Codex and native iOS checks, including the known

@@ -34,8 +34,10 @@ The [walkthrough script](submission/walkthrough.md) covers the case sequence,
 production/account extensions and truthful host evidence. The
 [reviewer-access worksheet](submission/reviewer-access.md) identifies the secure
 portal fields without placing credentials in the ZIP. The
-[Auth0 production template](submission/auth0-production.template.json) is ready
-for the authorized administrator, not a provisioned or authorized environment.
+[Auth0 production configuration](submission/auth0-production.template.json)
+records the promoted tenant and dedicated production client/database. Management
+API access, outbound email and live identity tests remain pending; this file is
+not evidence of completed end-to-end production authentication.
 
 The owner confirmed individual publisher **Steven Kearney** and support/privacy
 contact **support@khimba.ai**. OpenAI identity verification remains pending. Build

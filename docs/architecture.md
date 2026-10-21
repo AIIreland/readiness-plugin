@@ -280,3 +280,21 @@ legal/support presentation; both fields are HTML escaped and never inferred from
 a visitor's account. Contact publication does not imply OpenAI identity verification,
 mailbox-delivery verification or finalized legal/operational arrangements. No
 authentication, consent, data retention or protocol metadata changes.
+
+## Production Auth0 tenant promotion
+
+On 21 October the owner replaced the separate-tenant plan with promotion of the
+existing EU-2 tenant to Production. Production keeps its own Regular Web
+Application, client secret, exact callback and database connection. The production
+client cannot use the staging database or development Google connection; the new
+database is enabled only for production. Staging Worker storage/secrets and
+production D1/KV/session secrets remain separate.
+
+The Auth0 tenant also hosts Leaving Cert Maths staging. Client and database
+separation does not provide tenant isolation or restrict a Management API grant
+to one database. The pending read:users/delete:users grant would apply across
+this tenant. Existing owner/scope/version checks remain required, and a compromised
+production client credential would have wider provider access. No identity users
+are migrated or deleted as part of the environment-tag change. Production email,
+reviewer access and actual login/export/erasure remain launch checks, as recorded
+in docs/production.md.

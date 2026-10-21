@@ -4,7 +4,9 @@ Complete these fields in OpenAI **Review information → Review details**, not i
 the plugin ZIP. This worksheet intentionally contains no account credentials.
 
 - Final production login URL: `https://aiireland.khimba.ai/account/login`
-- Environment: isolated AI Ireland production Auth0 tenant (not yet configured).
+- Environment: promoted EU-2 Auth0 tenant, with a dedicated AI Ireland Production
+  client and database connection. Other apps share the tenant; production
+  authentication, email delivery and lifecycle tests remain pending.
 - Main reviewer identity: pending creation by the authorized tenant administrator.
 - Password: enter only in the secure portal; never in Git, this worksheet or chat.
 - Additional account: separate disposable deletion fixture.
