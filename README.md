@@ -44,9 +44,13 @@ No OpenAI model API key is needed: the host handles conversation; the server cal
 
 The guest assessment is deployed at [the staging preview](https://ai-ireland-staging.stevenkearney.workers.dev/preview). Connect ChatGPT to `https://ai-ireland-staging.stevenkearney.workers.dev/mcp` with No authentication to test guest tools. See [staging setup and verification](docs/staging.md) for connection instructions, deployment commands and remaining gates. Auth0 is configured for staging Google and email/password sign-in. Google sign-in through the website has been verified live; it currently uses development keys. Email/password, saved-account operations and actual ChatGPT account linking remain live test gates. The GDPR/data-controls code and migration 0004 are deployed; Auth0 Management API read:users/delete:users authorization is awaiting approval, so full sign-in-profile export/erasure is not yet enabled.
 
-## Production configuration still required
+## Submission preparation
 
-The local `wrangler.jsonc` uses **placeholder resource IDs**; `wrangler.staging.jsonc` configures the deployed test environment. For production, provision separate Cloudflare resources and identity configuration, configure public and dedicated widget domains, set secrets, and supply a real publisher/support contact. Complete live authentication tests, actual ChatGPT/Codex host behavior, human usability, directory review, and production operations are separate launch gates; local test results do not establish them.
+`pnpm package:plugin --origin https://aiireland.khimba.ai --draft` builds a clearly labelled preparation ZIP without inventing a publisher identity or email. `pnpm check:submission --network` validates the local package and probes only public read-only endpoints; missing publisher/video details or closed ingress remain pending. See [the submission runbook](docs/submission.md), [walkthrough](docs/submission/walkthrough.md) and [reviewer-access worksheet](docs/submission/reviewer-access.md). Final publication is separate from local packaging.
+
+## Production preparation
+
+The local `wrangler.jsonc` uses **placeholder resource IDs**; `wrangler.staging.jsonc` configures the deployed test environment. `wrangler.production.jsonc` configures isolated production resources with public ingress disabled. See [production status and launch prerequisites](docs/production.md) for the provisioned resources, authentication setup, operational checks and domain cutover. Complete live authentication tests, actual ChatGPT/Codex host behavior, human usability, directory review, and production operations are separate launch gates; local test results do not establish them.
 
 See [deployment and account setup](docs/deployment.md), [architecture and quality rules](docs/architecture.md), [OpenAI conformance evidence](docs/openai-conformance.md), and [submission cases](docs/submission.md).
 

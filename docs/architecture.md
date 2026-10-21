@@ -211,3 +211,62 @@ The component generates a random 256-bit guest recovery key, independent of MCP 
 The existing save tool supports component guest ownership through private request metadata; authenticated calls still require write scope and active account version. Signing in and choosing Save links the current snapshot by saving to the authenticated owner first, then removing that guest retry-key record. If cleanup fails, the account write remains durable and retry-safe. Guest and account exports/deletion remain separate, clearly labelled controls. The two new guest tools are app-only; exports return only a filename publicly and put records in private result metadata. Browser guest endpoints require POST, same-origin Origin and a valid recovery key, with no-store responses. Rendering, reading preferences and evaluation remain read-only.
 
 Migration `0005_guest_assessments.sql` must precede this deployment. New guest ownership, deletion, storage and privacy modules require 95% line/branch coverage. No threshold or lint exception is relaxed.
+
+## Production request throttling
+
+The production Worker uses two Cloudflare Rate Limiting bindings before reading
+request bodies or entering OAuth, MCP or persistence handlers. Origin checks run
+first. Assessment/MCP traffic has a separate, larger budget from OAuth, account
+and guest-data routes; public pages, discovery and health are unaffected. Limits
+return JSON HTTP 429 with `Retry-After: 60` and `Cache-Control: no-store`, never a
+browser challenge. Binding failures return 503 through the existing error handler.
+
+Counters use an HMAC of Cloudflare's supplied connecting IP with the session
+secret. Neither raw addresses, answers, recovery keys nor authorization tokens
+are passed to the counter or logged. Forwarded headers are not accepted as an
+alternative identity. With bindings configured, a missing connecting IP or short
+session secret fails closed. Local/staging configurations without bindings retain
+their existing behavior. Namespace IDs are unique to production; other Khimba
+Workers do not share its counters.
+
+These are coarse abuse limits, not per-user quotas: shared host/proxy addresses
+share a budget, and Cloudflare counters are approximate and local to each edge
+location. Production starts at 1,200 assessment requests and 120 account requests
+per minute per source address. Verify actual host traffic before launch and tune
+from aggregate 429 rates. Tests cover routing, separate budgets, private counter
+keys, early rejection, failure behavior and unchanged health/discovery access.
+The module requires 95% line/branch coverage.
+
+Browser tests start their own Worker on port 18787 with a matching public origin.
+They never reuse an arbitrary server on the normal development port 8787. This
+prevents concurrent tests for another project from being mistaken for AI Ireland.
+OAuth discovery assertions use the test origin, so the issuer check stays exact.
+
+## Submission package preparation — 21 October 2026
+
+`plugin/submission.json` owns listing copy, the five positive/three negative review
+cases and release notes. The Node package builder validates these inputs, public
+HTTPS origin, publisher/email arguments, referenced assets and the onboarding
+path. It bundles only manifests, skills and listing assets; reviewer credentials,
+server secrets, source code and deployment resources are excluded. Draft mode uses
+an explicitly named draft ZIP and publisher-confirmation text without inventing
+legal details. Its readiness report is outside the public ZIP and never claims
+verification, submission or publication. The official PNG is preserved inside a
+self-contained 512px SVG square; this adds layout padding, no altered brand art
+or remote image request. No image-generation dependency is needed.
+
+The documented OpenAI mixed OAuth/CIMD server extension remains intact. The bare
+Agent Plugins MCP schema currently rejects that documented `extensions` property;
+local checks record this source mismatch and require actual OpenAI portal checks
+rather than claiming full external-schema acceptance. Listing fields follow the
+fetched OpenAI limits, including the 30-character subtitle and all four public URLs.
+
+`check:submission` performs local package checks and optionally public, read-only
+HTTP/MCP probes. It never calls save, private export or deletion. A closed endpoint,
+missing walkthrough or publisher inputs produces a pending report and nonzero
+exit. The video recorder is explicitly restricted to named local/staging origins,
+uses a new disposable guest key, redacts its export textarea, verifies erasure and
+cleans up its own records. Browser previews are labelled and cannot stand in for
+actual ChatGPT/iOS or production OAuth evidence. Versioned scoring and ownership
+boundaries remain unchanged. Learning-format text and the setup skill now offer
+neutral practice without paid-training sales or booking prompts.

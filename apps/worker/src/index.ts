@@ -6,6 +6,7 @@ import { mcp } from './mcp-handler';
 import { provider } from './oauth-provider';
 import { publicHandler } from './public-routes';
 import { boundedRequest } from './request-limits';
+import { rateLimited } from './rate-limits';
 import { cookie } from './website';
 export { protectedHandler } from './account-routes';
 export { AccountCleanup, cleanupDeletions, revokeAccount } from './cleanup';
@@ -27,6 +28,8 @@ export default {
       const url = new URL(request.url);
       const rejected = validateOrigin(request, env, url);
       if (rejected) return rejected;
+      const throttled = await rateLimited(request, env);
+      if (throttled) return throttled;
       const bounded = await boundedRequest(request);
       if (bounded instanceof Response) return bounded;
       request = bounded;

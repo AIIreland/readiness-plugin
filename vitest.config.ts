@@ -37,6 +37,7 @@ export default defineConfig({
         'apps/ui/src/guest-data.tsx': { lines: 95, branches: 95 },
         'apps/ui/src/guest-session.ts': { lines: 95, branches: 95 },
         'apps/worker/src/guest-routes.ts': { lines: 95, branches: 95 },
+        'apps/worker/src/rate-limits.ts': { lines: 95, branches: 95 },
         'packages/adapters/src/guest-store.ts': { lines: 95, branches: 95 },
         'packages/adapters/src/mcp-guests.ts': { lines: 95, branches: 95 },
         'apps/ui/src/privacy.tsx': { lines: 95, branches: 95 },

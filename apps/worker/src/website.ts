@@ -43,7 +43,7 @@ export function publicPage(path: string, supportEmail: string, search = ''): Res
     case '/support':
       return page(
         'Support',
-        `<h1>Support</h1><p>You can review answers, rerun an assessment, or ask ChatGPT to explain a result. Saving requires connecting an account.</p><p>${supportEmail !== '' ? `Contact <a href="mailto:${escapeHtml(supportEmail)}">${escapeHtml(supportEmail)}</a>. Include a description of the problem without assessment answers, passwords, or tokens.` : 'A support contact must be configured before public launch.'}</p>`,
+        `<h1>Support</h1><p>You can review answers, rerun an assessment, or ask ChatGPT to explain a result. Completed illustrated assessments save automatically, including for guests. Keep your private recovery key to recover, export or delete guest results. Sign in and explicitly save to link a result to your account.</p><p>${supportEmail !== '' ? `Contact <a href="mailto:${escapeHtml(supportEmail)}">${escapeHtml(supportEmail)}</a>. Include a description of the problem without assessment answers, passwords, or tokens.` : 'A support contact must be configured before public launch.'}</p>`,
       );
     default:
       return null;

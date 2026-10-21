@@ -1,5 +1,19 @@
 # Cloudflare staging
 
+## Production domain reservation — 19 October 2026
+
+`aiireland.khimba.ai` is reserved for the isolated production environment in
+[production.md](production.md). This supersedes the earlier plan to change
+staging's origin. `wrangler.staging.jsonc` retains
+`https://ai-ireland-staging.stevenkearney.workers.dev` for public/component origins.
+The running staging Worker and its database have not been redeployed or migrated
+for this preparation.
+
+The custom domain was attached to staging during DNS onboarding, but staging's
+origin check rejects requests there. Transfer the domain to the production Worker
+only after its launch prerequisites pass. Keep staging results and recovery keys
+on staging; they do not automatically transfer to the separate production database.
+
 ## Latest verified staging — architecture hardening, 17 October 2026
 
 Version `9bba82c3-2bf7-4164-96ea-8d234d322f5e` deploys code commit `a82b0d6`, including the typed tool contracts, isolated package environments, assessment reducer/controller, modular Worker routes, serialized account cleanup and stricter lint/dependency policy gates.

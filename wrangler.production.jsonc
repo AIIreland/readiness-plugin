@@ -1,0 +1,56 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ai-ireland-production",
+  "account_id": "d015181a46d41c84d1826adfa15fb00b",
+  "main": "apps/worker/src/index.ts",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // Provisioned without public ingress. Complete docs/production.md before adding a route.
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [],
+  "ratelimits": [
+    {
+      "name": "ASSESSMENT_RATE_LIMIT",
+      "namespace_id": "2026101901",
+      "simple": { "limit": 1200, "period": 60 },
+    },
+    {
+      "name": "ACCOUNT_RATE_LIMIT",
+      "namespace_id": "2026101902",
+      "simple": { "limit": 120, "period": 60 },
+    },
+  ],
+  "assets": {
+    "directory": "dist/public",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none",
+  },
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "durable_objects": {
+    "bindings": [{ "name": "ACCOUNT_CLEANUP", "class_name": "AccountCleanup" }],
+  },
+  "migrations": [{ "tag": "v1-account-cleanup", "new_sqlite_classes": ["AccountCleanup"] }],
+  // Invocation logs can contain request URLs. Use aggregate metrics and synthetic probes.
+  "observability": { "enabled": false },
+  "vars": {
+    "OPENAI_DOMAIN_CHALLENGE": "",
+    "PUBLIC_ORIGIN": "https://aiireland.khimba.ai",
+    "UI_ORIGIN": "https://aiireland.khimba.ai",
+    // Set these from the isolated production Auth0 tenant before enabling ingress.
+    "AUTH0_DOMAIN": "",
+    "AUTH0_CLIENT_ID": "",
+    "SUPPORT_EMAIL": "",
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ai-ireland-production",
+      "database_id": "bf0638c2-ab6f-4af4-aa88-6503e73f911e",
+      "migrations_dir": "migrations",
+    },
+  ],
+  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "66cb783e575f45f19f6bf1e80c2e5d22" }],
+}

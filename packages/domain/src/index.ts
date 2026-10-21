@@ -299,9 +299,8 @@ export function evaluate(assessment: Assessment): Result {
     learningTopics: priorities.slice(0, 3).map((entry) => actionLibrary[entry.dimension].title),
     trainingFormats: [
       'Self-directed practice',
-      'Half-day practical workshop',
-      'Full-day guided practice',
-      'On-site team support',
+      'Peer review of a public example',
+      'A short team practice session',
     ],
     respondentNote: assessment.track === 'company' ? 'Based on one person’s answers.' : null,
     confidenceBefore: assessment.confidenceBefore ?? null,

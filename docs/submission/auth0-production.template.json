@@ -1,0 +1,34 @@
+{
+  "status": "Configuration template only; not provisioned or authorized",
+  "tenant": {
+    "name": "AI Ireland Production",
+    "region": "eu",
+    "isolation": "Use a separate production tenant; do not copy staging users, grants, recovery keys or secrets."
+  },
+  "application": {
+    "name": "AI Ireland Production",
+    "app_type": "regular_web",
+    "callbacks": ["https://aiireland.khimba.ai/auth/callback"],
+    "allowed_logout_urls": ["https://aiireland.khimba.ai/"],
+    "grant_types": ["authorization_code", "client_credentials"],
+    "token_endpoint_auth_method": "client_secret_post",
+    "jwt_configuration": { "alg": "RS256" }
+  },
+  "managementGrant": {
+    "audience": "https://PRODUCTION_AUTH0_DOMAIN/api/v2/",
+    "scope": ["read:users", "delete:users"],
+    "approvalRequired": "These permissions apply across the dedicated tenant. The server binds use to the authenticated owner. Confirm before granting."
+  },
+  "reviewer": {
+    "access": "Dedicated disposable password-based reviewer account with synthetic data and no interactive MFA/email/SMS dependency.",
+    "credentials": "Create and enter privately in Auth0 and the OpenAI Review details form. Do not add passwords or reviewer instructions to the ZIP."
+  },
+  "workerConfiguration": {
+    "AUTH0_DOMAIN": "Required from the new tenant",
+    "AUTH0_CLIENT_ID": "Required from the new application",
+    "AUTH0_CLIENT_SECRET": "Set with Wrangler secret input only; never commit or place in command arguments",
+    "SUPPORT_EMAIL": "Requires a real monitored support/privacy address",
+    "SESSION_SECRET": "Already isolated for production; preserve it during redeploys"
+  },
+  "google": "Optional. Use publisher-owned production Google OAuth credentials; Auth0 development keys are not production configuration."
+}

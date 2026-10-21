@@ -1,5 +1,32 @@
 # Deployment and account setup
 
+## Khimba application domains
+
+Use one first-level subdomain of `khimba.ai` per Cloudflare app. AI Ireland uses
+`aiireland.khimba.ai` (DNS hostnames are case-insensitive). Add each app as a
+Cloudflare Worker Custom Domain, with its own routing, access controls and
+identity-provider callback URLs.
+
+On 19 October 2026, `khimba.ai` was added to Cloudflare's Free plan in account
+`d015181a46d41c84d1826adfa15fb00b`, zone `e0f39ef35dd80baa44a0b1485eaa1bde`.
+AWS remains the registrar. Its nameservers were changed successfully to
+`albert.ns.cloudflare.com` and `roxy.ns.cloudflare.com` (AWS operation
+`f706c799-255f-41f5-8573-388be109f61b`). Cloudflare reports the zone active as of production preparation.
+
+All existing AWS service and certificate-validation targets were imported and
+verified against Cloudflare's authoritative DNS. Route 53 alias A/AAAA pairs
+became DNS-only CNAMEs to the same AWS targets; Cloudflare flattens the apex
+CNAME, with both A and AAAA answers verified. All 16 imported names remain
+DNS-only, preserving direct AWS routing. The original Route 53 hosted zone
+`Z0767394TH25N9S1QCBZ` is retained as a recovery reference. No DNSSEC keys were
+configured at the registrar.
+
+The custom domain is temporarily attached to `ai-ireland-staging`; its origin
+check rejects requests on that hostname. The new isolated production Worker will
+receive it after the [production prerequisites](production.md) pass. Staging keeps
+its workers.dev origin and separate data. Other existing Cloudflare apps have not
+been migrated.
+
 ## Local and staging
 
 Start with README.md. Anonymous assessments work without credentials. Copy `.env.example` to `.dev.vars` only when configuring real authentication; never commit it. Local HTTP previews cannot establish the Secure cookies required for the full identity flow reliably; use a staging HTTPS origin for end-to-end Auth0 testing.
