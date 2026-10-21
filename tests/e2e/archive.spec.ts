@@ -2,26 +2,26 @@ import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { archiveEntries } from '../../apps/worker/src/archive.generated';
 
-test('complete articles, episodes and pages render in the editorial design', async ({
-  page,
-}, testInfo) => {
-  const post = archiveEntries.find((entry) => entry.kind === 'post' && !entry.episode);
-  const episode = archiveEntries.find((entry) => entry.episode);
-  const sourcePage = archiveEntries.find(
-    (entry) => entry.kind === 'page' && entry.path === '/about/',
-  );
-  const product = archiveEntries.find((entry) => entry.kind === 'product');
-  if (!post || !episode || !sourcePage || !product) throw Error('Content snapshot is incomplete');
-  for (const [label, path] of [
-    ['news', '/news'],
-    ['episodes', '/podcasts'],
-    ['library', '/library'],
-    ['article', post.path],
-    ['episode', episode.path],
-    ['source-page', sourcePage.mirror],
-    ['workshop-listing', product.mirror],
-  ]) {
-    if (!path) throw Error('Missing archive route');
+const post = archiveEntries.find((entry) => entry.kind === 'post' && !entry.episode);
+const episode = archiveEntries.find((entry) => entry.episode);
+const sourcePage = archiveEntries.find(
+  (entry) => entry.kind === 'page' && entry.path === '/about/',
+);
+const product = archiveEntries.find((entry) => entry.kind === 'product');
+if (!post || !episode || !sourcePage || !product) throw Error('Content snapshot is incomplete');
+// Each route gets the same assertions and timeout; full-page capture time must
+// not consume the shared budget before later routes can be checked on CI.
+for (const [label, path] of [
+  ['news', '/news'],
+  ['episodes', '/podcasts'],
+  ['library', '/library'],
+  ['article', post.path],
+  ['episode', episode.path],
+  ['source-page', sourcePage.mirror],
+  ['workshop-listing', product.mirror],
+]) {
+  if (!label || !path) throw Error('Missing archive route');
+  test(`complete ${label} renders in the editorial design`, async ({ page }, testInfo) => {
     const response = await page.goto(path, { waitUntil: 'domcontentloaded' });
     expect(response?.status()).toBe(200);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
@@ -31,13 +31,13 @@ test('complete articles, episodes and pages render in the editorial design', asy
         () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
       ),
     ).toBe(true);
-    await page.screenshot({ path: testInfo.outputPath(`archive-${label ?? 'page'}-viewport.png`) });
+    await page.screenshot({ path: testInfo.outputPath(`archive-${label}-viewport.png`) });
     await page.screenshot({
-      path: testInfo.outputPath(`archive-${label ?? 'page'}.png`),
+      path: testInfo.outputPath(`archive-${label}.png`),
       fullPage: true,
     });
-  }
-});
+  });
+}
 test('archive search, pagination and category filters keep the user inside the imported site', async ({
   page,
 }) => {
