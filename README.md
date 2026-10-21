@@ -46,7 +46,7 @@ The guest assessment is deployed at [the staging preview](https://ai-ireland-sta
 
 ## Submission preparation
 
-`pnpm package:plugin --origin https://aiireland.khimba.ai --publisher "Steven Kearney" --email steven@khimba.ai --draft` builds the preparation ZIP using the owner-confirmed individual publisher and support/privacy contact. `pnpm check:submission --network` validates the local package and probes only public read-only endpoints; missing publisher/video details or closed ingress remain pending. See [current submission status](docs/submission/status.md), [the submission runbook](docs/submission.md), [walkthrough](docs/submission/walkthrough.md) and [reviewer-access worksheet](docs/submission/reviewer-access.md). Final publication is separate from local packaging.
+`pnpm package:plugin --origin https://aiireland.khimba.ai --publisher "Steven Kearney" --email support@khimba.ai --draft` builds the preparation ZIP using the owner-confirmed individual publisher and support/privacy contact. `pnpm check:submission --network` validates the local package and probes only public read-only endpoints; missing publisher/video details or closed ingress remain pending. See [current submission status](docs/submission/status.md), [the submission runbook](docs/submission.md), [walkthrough](docs/submission/walkthrough.md) and [reviewer-access worksheet](docs/submission/reviewer-access.md). Final publication is separate from local packaging.
 
 ## Production preparation
 

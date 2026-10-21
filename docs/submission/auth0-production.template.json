@@ -29,7 +29,7 @@
     "AUTH0_DOMAIN": "Required from the new tenant",
     "AUTH0_CLIENT_ID": "Required from the new application",
     "AUTH0_CLIENT_SECRET": "Set with Wrangler secret input only; never commit or place in command arguments",
-    "SUPPORT_EMAIL": "steven@khimba.ai",
+    "SUPPORT_EMAIL": "support@khimba.ai",
     "SESSION_SECRET": "Already isolated for production; preserve it during redeploys",
     "PUBLISHER_NAME": "Steven Kearney"
   },
@@ -37,7 +37,7 @@
   "publisher": {
     "type": "individual",
     "name": "Steven Kearney",
-    "supportAndPrivacyEmail": "steven@khimba.ai",
+    "supportAndPrivacyEmail": "support@khimba.ai",
     "openaiIdentityVerification": "pending"
   }
 }

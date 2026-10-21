@@ -253,3 +253,13 @@ as support/privacy contact. The regenerated draft uses these values for author
 and developerName; public legal/support pages identify the same provider/contact.
 This records owner-supplied details, not completed OpenAI identity verification,
 mailbox verification, legal certification or public production deployment.
+
+### Dedicated support/privacy address — 21 October 2026
+
+The user requested support@khimba.ai. Cloudflare's dashboard confirms an Active
+exact-address forwarding rule to the owner's existing verified destination,
+matching the existing Steven address. Rechecked the official
+[submission author/contact fields](https://developers.openai.com/plugins/deploy/submission)
+before rebuilding the draft with the dedicated address. Publisher identity stays
+Steven Kearney. Routing configuration is verified; end-to-end mail delivery,
+send-as setup, OpenAI verification and final submission are not claimed.

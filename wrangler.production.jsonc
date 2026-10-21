@@ -42,7 +42,7 @@
     // Set these from the isolated production Auth0 tenant before enabling ingress.
     "AUTH0_DOMAIN": "",
     "AUTH0_CLIENT_ID": "",
-    "SUPPORT_EMAIL": "steven@khimba.ai",
+    "SUPPORT_EMAIL": "support@khimba.ai",
     "PUBLISHER_NAME": "Steven Kearney",
   },
   "d1_databases": [

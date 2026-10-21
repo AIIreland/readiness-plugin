@@ -38,11 +38,11 @@ portal fields without placing credentials in the ZIP. The
 for the authorized administrator, not a provisioned or authorized environment.
 
 The owner confirmed individual publisher **Steven Kearney** and support/privacy
-contact **steven@khimba.ai**. OpenAI identity verification remains pending. Build
+contact **support@khimba.ai**. OpenAI identity verification remains pending. Build
 an explicitly labelled preparation artifact while the remaining launch gates are open:
 
 ```sh
-pnpm package:plugin --origin https://aiireland.khimba.ai --publisher "Steven Kearney" --email steven@khimba.ai --draft
+pnpm package:plugin --origin https://aiireland.khimba.ai --publisher "Steven Kearney" --email support@khimba.ai --draft
 pnpm check:submission --network
 ```
 

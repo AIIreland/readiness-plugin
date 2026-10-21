@@ -28,7 +28,7 @@ The active Worker version is `83c7db8d-f6d1-4084-82f0-954b0b3e0a03`, deployed at
 storage bindings, five-minute cron,
 disabled workers.dev/preview access and absence of production custom domains or
 zone routes. A fresh `SESSION_SECRET` is installed. Production Auth0 credentials
-remain unset; individual publisher Steven Kearney and steven@khimba.ai are now
+remain unset; individual publisher Steven Kearney and support@khimba.ai are now
 configured locally, with deployment and OpenAI verification tracked separately; this is not a public launch.
 
 All five D1 migrations have been applied, with none pending. Initial aggregate
@@ -98,7 +98,7 @@ Do not reuse staging credentials. Once access is restored:
    with disposable accounts, including a second unaffected owner.
 4. Set `AUTH0_DOMAIN` and `AUTH0_CLIENT_ID` in `wrangler.production.jsonc`.
    `PUBLISHER_NAME` and `SUPPORT_EMAIL` now use the owner-confirmed Steven Kearney
-   and steven@khimba.ai. Store `AUTH0_CLIENT_SECRET` using Wrangler's
+   and support@khimba.ai. Store `AUTH0_CLIENT_SECRET` using Wrangler's
    secret input; never add it to a config, command argument or committed file.
 5. Complete OpenAI individual identity verification for Steven Kearney. The local
    privacy/terms/support pages now identify the individual provider and contact;

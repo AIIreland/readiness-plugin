@@ -1,6 +1,6 @@
 # Cloudflare staging
 
-Current release: `d0055f21-1020-4d03-867f-0228da79f86e` (21 October 2026).
+Current release: `c2748b53-6a72-4168-b6b1-d55963ecf85d` (21 October 2026).
 See [submission status](submission/status.md) for current evidence and remaining
 gates; dated sections below retain the deployment history.
 
@@ -357,3 +357,19 @@ identity verification, production authentication, actual ChatGPT/iOS testing and
 final submission remain pending. The production contact is configured locally;
 production ingress remains closed. No mailbox delivery test or production
 deployment is claimed.
+
+## Dedicated support/privacy contact — 21 October 2026
+
+Worker `c2748b53-6a72-4168-b6b1-d55963ecf85d` deploys support@khimba.ai as the public
+support/privacy contact. Cloudflare's email dashboard separately confirms an
+active exact-address forward to the same verified owner destination as the
+existing Steven address. The existing rule and disabled catch-all are preserved.
+
+The full local gate passed 245 unit/integration tests and 80 Chromium cases;
+coverage remains 99.64% lines and 97.22% branches, with every per-file gate intact.
+Live privacy, terms and support each returned HTTP 200 with the new mail link.
+Public read-only preflight passed except its expected missing complete video URL.
+The earlier [Linux/WebKit run](https://github.com/steven-khimba/aiwards/actions/runs/39590732440)
+passed the unchanged publisher-page code at 299103f. No delivery test, send-as
+setup, production deployment, OpenAI submission or native-host verification is
+claimed by this contact-only release.

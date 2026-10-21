@@ -82,3 +82,17 @@ The account-cleanup coordinator must be deployed with its binding and class migr
 ### Guest completion saving
 
 Apply migration 0005 before deploying the automatic guest-save revision. It creates separate guest session-hash and assessment tables; existing account rows are unchanged. Unclaimed results have no expiry and remain until deleted, as requested by the product owner. Preserve guest deletion tombstones when restoring D1 backups, just as account revocation markers must be preserved. Verify synthetic guest save/retry, private export, wrong-key isolation and deletion without logging recovery keys or real answers. Refresh the ChatGPT connection to discover the two new app-only guest tools. Native ChatGPT recovery and mutation approvals remain live host checks.
+
+## Support and privacy email — 21 October 2026
+
+Cloudflare Email Routing now has an active exact-address rule for
+`support@khimba.ai`, forwarding to the same existing verified destination as
+`steven@khimba.ai`. The existing Steven rule remains active and the catch-all
+remains disabled. No MX/SPF, domain-wide routing or CLI permissions changed.
+The Cloudflare dashboard showed the new rule as Active after Save.
+
+This is an inbound forwarding address, not a separate mailbox or a new login.
+End-to-end delivery and sending/replying as support@khimba.ai have not been tested
+or configured by this change. Public app contact/configuration and the draft
+submission author email use support@khimba.ai. Individual publisher identity
+remains Steven Kearney, with OpenAI identity verification still separate.

@@ -18,7 +18,7 @@ the plugin ZIP. This worksheet intentionally contains no account credentials.
 - Verify access immediately before submission and retain it for later reviews.
 
 Confirmed publisher: **Steven Kearney**, publishing as an individual. Support
-and privacy contact: **steven@khimba.ai**. These were supplied by the owner;
+and privacy contact: **support@khimba.ai**. These were supplied by the owner;
 OpenAI individual identity verification is still pending. Final availability
 settings and policy attestations also remain pending. No company or business
 verification is claimed.

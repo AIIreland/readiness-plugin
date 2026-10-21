@@ -273,7 +273,7 @@ neutral practice without paid-training sales or booking prompts.
 
 ## Publisher identity
 
-The owner selected individual publishing as Steven Kearney, with steven@khimba.ai
+The owner selected individual publishing as Steven Kearney, with support@khimba.ai
 for support/privacy. Staging and production configuration expose only these public
 contact fields. The public routing layer passes the optional publisher name to
 legal/support presentation; both fields are HTML escaped and never inferred from
