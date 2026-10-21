@@ -156,9 +156,13 @@ extension; portal validation remains required, as explained in
 
 1. Complete OpenAI individual identity verification for Steven Kearney; the
    support/privacy contact is support@khimba.ai.
-2. Restore browser administrator access. Configure the isolated production Auth0
+2. Resolve Auth0 tenant capacity, then configure the isolated production Auth0
    application and narrowly scoped identity permissions, with confirmation at
-   any new permission grant. Create private reviewer and disposable test accounts.
+   any new permission grant. Administrator access was restored on 21 October;
+   the current Free team has reached its tenant limit. The owner is choosing
+   between an upgrade, a capacity request or another authorized team. No plan
+   purchase or production tenant creation has occurred. Create private reviewer
+   and disposable test accounts once capacity is available.
 3. Finalize publisher-specific pages, monitoring and the production domain route;
    verify real production login, linking, export, account erasure and isolation.
 4. Complete real ChatGPT desktop/Codex and native iOS checks, including the known

@@ -82,9 +82,20 @@ success establishes end-to-end production readiness.
 
 ## Authentication and publisher prerequisites
 
-Auth0 dashboard access is currently blocked: the available browser sign-in leads
-to account onboarding rather than the existing tenant's administrator dashboard.
-Do not reuse staging credentials. Once access is restored:
+Auth0 administrator access was restored on 21 October 2026 through the previously
+authorized GitHub login. The team dashboard lists only the existing EU-2
+development tenant and reports that its tenant limit has been reached. The
+current subscription is Free. The displayed Essentials option is USD 35/month
+before tax for 500 monthly active users and three tenants; this is an observed
+offer, not an approved purchase or a guarantee of future pricing.
+
+The new-tenant dialog cannot create another tenant under the current limit.
+The owner has been asked to choose a plan upgrade, a capacity request, or an
+existing authorized team with capacity. No purchase, tenant creation, credential
+creation or new Management API permission grant has occurred. Production Auth0
+settings remain unset, and public ingress remains disabled. Do not reuse staging
+credentials or broaden deletion access to staging users to bypass this blocker.
+Once separate tenant capacity is available:
 
 1. Create a separate EU production tenant for AI Ireland, isolated from other apps
    because its Management API permissions can read/delete tenant users.
