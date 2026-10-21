@@ -1,5 +1,5 @@
 {
-  "status": "Production publicly deployed; Cloudflare SMTP saved and direct test delivered; Management API grant and authenticated lifecycle verification pending",
+  "status": "Production publicly deployed; Cloudflare SMTP and exact Management API client grant configured; authenticated lifecycle verification pending",
   "tenant": {
     "name": "dev-54lp7iowe62el7yt",
     "environment": "production",
@@ -22,7 +22,9 @@
   "managementGrant": {
     "audience": "https://dev-54lp7iowe62el7yt.eu.auth0.com/api/v2/",
     "scope": ["read:users", "delete:users"],
-    "approvalRequired": "Pending. These permissions apply across this shared tenant, including Leaving Cert Maths users. The server binds use to the authenticated owner, but credential compromise has tenant-wide impact. Confirm before granting."
+    "status": "Owner approved; persisted 2 / 280 permissions verified after dashboard reload on 2026-10-21",
+    "grantId": "cgr_s8AwULKnTw8G6oI2",
+    "tenantWideRisk": "These permissions apply across this shared tenant, including Leaving Cert Maths users. The server binds use to the authenticated owner, but credential compromise has tenant-wide impact."
   },
   "reviewer": {
     "access": "Dedicated disposable password-based reviewer account with synthetic data and no interactive MFA/email/SMS dependency.",

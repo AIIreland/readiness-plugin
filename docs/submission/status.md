@@ -53,8 +53,9 @@ Shared default database and development Google login are disabled for production
 The secret is installed only in the production Worker.
 
 Other apps, including Leaving Cert Maths staging, still share this tenant.
-The exact `read:users`/`delete:users` Management API grant remains pending owner
-approval; it has tenant-wide reach. The email provider is also tenant-wide,
+The owner approved the exact `read:users`/`delete:users` Management API client
+grant. Auth0 confirmed 2 / 280 permissions and the selected pair after reload;
+it has tenant-wide reach. The email provider is also tenant-wide,
 as disclosed and approved. See [the production runbook](../production.md).
 
 The website's real consent flow reached the correct production signup page.
@@ -111,8 +112,8 @@ required, as recorded in [conformance evidence](../openai-conformance.md).
 ## Remaining actions
 
 1. Complete disposable production sign-in, real authentication emails,
-   account save/history/download/deletion and second-owner isolation. Resolve
-   the pending exact Management API grant before profile export/erasure testing.
+   account save/history/download/deletion and second-owner isolation. Verify
+   actual profile export/erasure with the now-enabled exact Management API grant.
 2. Configure monitored production probes/alerts and verify scheduled cleanup.
 3. Complete OpenAI individual verification, reviewer access and the production
    domain challenge using the actual portal requirements.

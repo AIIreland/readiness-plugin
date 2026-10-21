@@ -121,10 +121,12 @@ production client.
 
 Remaining authentication work:
 
-1. Approve and apply only `read:users` and `delete:users` Client Access permissions
-   for `https://dev-54lp7iowe62el7yt.eu.auth0.com/api/v2/`. The application currently
-   has no Management API client grant; owner confirmation is pending. Auth0
-   applies these permissions tenant-wide, including other applications' users.
+1. The owner approved exactly `read:users` and `delete:users` Client Access
+   permissions for `https://dev-54lp7iowe62el7yt.eu.auth0.com/api/v2/`. The grant
+   was created on 21 October and reloaded successfully: Auth0 shows 2 / 280
+   permissions, with only those two scopes selected. Grant ID is
+   `cgr_s8AwULKnTw8G6oI2`. Auth0 applies these permissions tenant-wide, including
+   other applications' users.
    Separate client/database settings do not constrain that provider grant.
    Application ownership checks constrain normal calls, but credential compromise
    could affect every user in this shared tenant.

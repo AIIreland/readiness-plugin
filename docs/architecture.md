@@ -292,8 +292,9 @@ production D1/KV/session secrets remain separate.
 
 The Auth0 tenant also hosts Leaving Cert Maths staging. Client and database
 separation does not provide tenant isolation or restrict a Management API grant
-to one database. The pending read:users/delete:users grant would apply across
-this tenant. Existing owner/scope/version checks remain required, and a compromised
+to one database. The owner-approved read:users/delete:users client grant applies across
+this tenant. Auth0 confirmed the exact two permissions persisted after reload
+on 21 October. Existing owner/scope/version checks remain required, and a compromised
 production client credential would have wider provider access. No identity users
 are migrated or deleted as part of the environment-tag change. Production email,
 reviewer access and actual login/export/erasure remain launch checks, as recorded
