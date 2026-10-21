@@ -6,14 +6,16 @@ Infrastructure was provisioned and the Worker deployed on 19 October 2026.
 Production uses a separate Worker,
 database, OAuth KV namespace, cleanup Durable Object namespace and session secret.
 It contains no copied staging accounts, assessments, OAuth grants or recovery keys.
-Public ingress remains disabled until the prerequisites below are complete.
+At the owner’s request, public ingress was enabled on 21 October 2026.
+The production website and guest assessment are live; signed-in lifecycle checks
+and the remaining operational/submission checks below are not complete.
 
 | Resource           | Production value                                          |
 | ------------------ | --------------------------------------------------------- |
 | Configuration      | `wrangler.production.jsonc`                               |
 | Cloudflare account | `d015181a46d41c84d1826adfa15fb00b`                        |
 | Worker             | `ai-ireland-production`                                   |
-| Intended origin    | `https://aiireland.khimba.ai`                             |
+| Public origin      | `https://aiireland.khimba.ai`                             |
 | D1 database        | `ai-ireland-production`                                   |
 | D1 ID              | `bf0638c2-ab6f-4af4-aa88-6503e73f911e`                    |
 | D1 jurisdiction    | `eu`, confirmed by the API; current primary region `EEUR` |
@@ -21,26 +23,24 @@ Public ingress remains disabled until the prerequisites below are complete.
 | Cleanup binding    | `ACCOUNT_CLEANUP`, SQLite class `AccountCleanup`          |
 | Cleanup namespace  | `a9edd503f408465fab0f6c98f4dac09a`                        |
 | Cleanup schedule   | Every five minutes                                        |
-| HTTP ingress       | No custom routes; workers.dev and preview URLs disabled   |
+| HTTP ingress       | Custom Domain enabled; workers.dev/preview URLs disabled  |
 
-The active Worker version is `80699692-dfdd-4052-8dc7-4222720041c0`, deployed on
-21 October at 12:34 UTC. Wrangler's deployment history confirms 100% traffic on
-this version. The deployment retains both rate-limiting bindings, the production
-storage bindings, five-minute cron,
-disabled workers.dev/preview access and absence of production custom domains or
-zone routes. A fresh `SESSION_SECRET` is installed. On 21 October, a separate
-production Auth0 client secret was installed. Its public domain/client ID and
-publisher Steven Kearney/support@khimba.ai are now deployed on the closed Worker,
-as recorded below. Public launch and OpenAI verification remain separate;
-this is not a public launch.
+The active Worker version is `8edd1ab0-3128-4531-b22e-8d145175d6a8`, deployed on
+21 October at 12:58 UTC with 100% traffic confirmed by Wrangler. The Custom Domain
+`aiireland.khimba.ai` was transferred from staging to production by the deployment.
+The configuration declares the exact hostname and zone ID; workers.dev and
+preview URLs remain disabled. Both rate-limiting bindings, production storage,
+five-minute cleanup cron and existing session/client secrets were retained.
+Staging remains reachable through its existing workers.dev address.
+Public launch does not establish OpenAI approval or completed account verification.
 
 All five D1 migrations have been applied, with none pending. Initial aggregate
 queries confirmed zero account assessments, guest assessments and pending account
 cleanups. The initial Time Travel bookmark is
 `00000000-00000014-00005109-a184c402b3cb052eb5fd731e0d5f14f6`. This confirms a
 recovery point, not a completed restore rehearsal. D1 supports seven days of
-recovery on Workers Free or thirty days on Paid; account plan verification remains
-pending. Do not promise a longer recovery window than the active plan supports.
+recovery on Workers Free or thirty days on Paid; the dashboard confirmed Workers Paid on 21 October. This is not a completed
+restore rehearsal; recovery must preserve deletion history.
 See [Cloudflare Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/).
 
 EU jurisdiction applies to D1 only. Worker execution and OAuth KV remain global;
@@ -50,38 +50,44 @@ remain available without storing raw request URLs through Workers Logs.
 
 ## Verification evidence
 
-`pnpm check:all` passed on 19 October 2026 after the failure repairs: 242
-unit/integration tests across 29
-files and 68 browser cases, along with the configured type, lint, formatting,
-dependency, coverage and production-build gates. Coverage was 99.64% lines,
-97.20% branches, 98.95% functions and 98.24% statements; per-file gates passed.
-The new rate-limiting module has 100% coverage on all four metrics. A local
-Cloudflare runtime smoke test verified 120 requests reached the unauthenticated
-guest endpoint, the next five returned 429 with `Retry-After: 60`, and health
-remained 200. No assessment or identity data was created by that probe.
+`pnpm check:all` passed on 21 October with the production hostname configuration:
+245 unit/integration tests across 29 files and 80 Chromium desktop/mobile browser
+cases, strict types, zero-warning lint, formatting, architecture/policy checks,
+coverage and production builds. Coverage was 99.64% lines, 97.22% branches,
+98.95% functions and 98.24% statements; all per-file floors passed. The production
+Wrangler dry-run passed before deployment. Available local disk remains low.
 
-The first rerun failed while writing a browser screenshot because the Mac ran out
-of disk space. Obsolete generated test artifacts were removed. The next run
-exposed reuse of another project's server on port 8787. Browser tests now start
-their own Worker on port 18787 and refuse to reuse an existing server; all 68
-cases subsequently passed. Available disk space remains low and needs monitoring.
+[Linux CI run 39601202080](https://github.com/steven-khimba/aiwards/actions/runs/39601202080)
+passed the full gate and both WebKit cases for commit `9e56363`. The later launch
+configuration has local-gate evidence above; do not attribute that CI run to it.
+Neither Chromium nor Linux WebKit establishes native ChatGPT iOS compatibility.
 
-[Linux CI run 39070139253](https://github.com/steven-khimba/aiwards/actions/runs/39070139253)
-passed both WebKit cases for the previously deployed application code at
-`5ec7d39`; the later `c0b2d3d` commit changed staging documentation only. This is
-not Linux CI evidence for the new rate-limit/test-runner changes. Current Linux
-WebKit and actual ChatGPT/Codex host checks remain separate launch checks.
+Live production verification on 21 October:
 
-Production HTTP/authentication checks have not run because ingress is disabled.
-The staging workers.dev health endpoint still responds successfully. The
-`aiireland.khimba.ai` hostname remains attached to staging temporarily. Its earlier
-TLS handshake failure cleared once Cloudflare issued the certificate: HTTPS
-verification succeeded at 18:27 UTC on 19 October 2026. The hostname now returns
-HTTP 403 because staging only accepts its configured workers.dev origin. This is
-not a successful production health check; transfer the domain only after the
-remaining launch requirements are complete. The Cloudflare zone reports active.
-Neither DNS activation nor deployment
-success establishes end-to-end production readiness.
+- HTTPS `/health` returned 200. Privacy, terms and support returned 200, and OAuth
+  discovery, MCP descriptors and byte-equivalent preview/resource delivery passed
+  the read-only submission preflight. Its sole pending result is the complete
+  reviewer-accessible video URL.
+- The illustrated production preview opened successfully in Chrome with working
+  Sign in and My assessments links.
+- Synthetic personal and company guest assessments evaluated, saved and exported.
+  Repeated idempotency keys produced two records total, with no duplicate writes.
+  Another random guest key could not read them; exports used `no-store`.
+- Uppercase deletion confirmation was rejected; exactly `delete` erased the test
+  records. Exports were empty afterwards, and a later valid save using a deleted
+  key returned 403. The initial smoke harness incorrectly expected 409; source
+  inspection confirmed the unauthorized tombstone response is 403. Only the
+  harness expectation changed; application behavior was not changed.
+- All synthetic guest records created by these probes were erased in cleanup.
+- Production browser consent reached the dedicated Auth0 signup page. A human
+  must create the disposable password before actual sign-in, account history,
+  profile export, deletion and second-owner isolation can be verified.
+
+The prelaunch D1 Time Travel bookmark was
+`000001fd-00000000-0000510b-49e3f758f2f4e7b4c64b4ade4b16d3ae`.
+This records a recovery point only, not a restore test. Staging health still
+returned 200 after the hostname transfer. Deployment and public discovery do not
+establish end-to-end authentication or native-host readiness.
 
 ## Authentication and publisher prerequisites
 
@@ -108,7 +114,8 @@ uses unique email identifiers and passwords, with improved brute-force protectio
 It is enabled only for the production client; its application list shows staging,
 Default App and Leaving Cert Maths disabled. The production client has the shared
 default database and Google connection disabled. Existing staging and Maths
-application settings were not changed. No users were copied, created or deleted.
+application settings were not changed. No users were copied. Dedicated live test-account creation is awaiting human
+password entry.
 Google development keys remain a staging feature and are not used by this
 production client.
 
@@ -121,20 +128,17 @@ Remaining authentication work:
    Separate client/database settings do not constrain that provider grant.
    Application ownership checks constrain normal calls, but credential compromise
    could affect every user in this shared tenant.
-2. Configure production email delivery for verification and password recovery.
-   The support forwarding address is not an outbound email provider. Add Google
-   only with publisher-owned Google OAuth credentials.
+2. Complete actual verification/password-recovery email checks using the saved
+   Cloudflare SMTP provider below. Add Google only with publisher-owned Google
+   OAuth credentials.
 3. Verify actual login, profile export and erasure with dedicated disposable
-   accounts, including another unaffected owner. The closed Worker deployment
-   has applied the domain/client ID and retained separate production session/client
-   secrets. A tenant tag or client configuration alone is not end-to-end
-   authentication evidence. The full local gate passed 245 unit/integration tests
-   and all 80 Chromium browser cases before this deployment; coverage remains
-   99.64% lines and 97.22% branches with all per-file floors intact. The production
-   Wrangler dry-run also passed. Public ingress remains disabled.
+   accounts, including another unaffected owner. Public ingress is now enabled,
+   and the correct production signup page is ready for human password entry.
+   The local quality gate, dry-run and guest checks above do not substitute for
+   these signed-in checks.
 4. Complete OpenAI individual identity verification for Steven Kearney. The local
    privacy/terms/support pages now identify the individual provider and contact;
-   verify the final production pages and operational privacy arrangements before launch.
+   review operational privacy arrangements and complete the remaining publication checks.
 
 `SESSION_SECRET` must be unique to this Worker and at least 32 random characters.
 Verify secret names with `pnpm exec wrangler secret list --config wrangler.production.jsonc`.
@@ -159,30 +163,30 @@ that dashboard preview. This does not erase historical messages or eliminate
 Cloudflare/Auth0 delivery and security logs. Incoming support forwarding and
 existing SPF/DKIM/DMARC records remain unchanged.
 
-The prepared account-owned token, `AI Ireland Production Auth0 SMTP`, has only
-Email Sending Edit (shown as Email Sending Write by the new token editor), with
-expiry 21 October 2027. It has not yet been created: owner confirmation is pending
-for creation, transfer only into Auth0, and one test to steven@khimba.ai. The
-permission applies across the account's onboarded sending domains; it cannot be
-represented as a khimba.ai-only credential. It includes no DNS, Worker, billing or
-identity-management grants. Rotate before expiry and update Auth0 privately.
+With the owner's explicit approval, the account-owned token
+`AI Ireland Production Auth0 SMTP` was created and saved only in Auth0. Its public
+token ID is `975a6a1b0eb18177f088c8be18931209`; expiry is 21 October 2027. It has only
+Email Sending Edit (shown as Email Sending Write by the new editor). The permission
+covers this account's onboarded sending domains, not khimba.ai alone; it includes
+no DNS, Worker, billing or identity-management grants. Rotate before expiry and
+update Auth0 privately. The credential value was not printed or committed, and
+its temporary restricted test file was removed.
 
-The intended Auth0 SMTP configuration is host `smtp.mx.cloudflare.net`, port
-465 with implicit TLS, username `api_token`, From
-`AI Ireland <support@khimba.ai>`, and that dedicated token as the password. No
-secret belongs in source, a command argument, a ZIP or a screenshot. Auth0's
-provider configuration is tenant-wide, including the existing staging/Maths
-applications, not limited to this new production client. Activation, authenticated
-SMTP delivery and actual verification/password-reset flows remain pending.
+Auth0's saved and enabled SMTP provider uses `smtp.mx.cloudflare.net`, port 465
+with implicit TLS, username `api_token` and From `AI Ireland <support@khimba.ai>`.
+This provider is tenant-wide, including staging/Maths applications, as disclosed
+and approved. The forwarding aliases were not changed.
+
+An authenticated TLS SMTP check to the approved owner alias `steven@khimba.ai`
+was accepted, and Cloudflare's activity log subsequently showed **Delivered**
+for “AI Ireland SMTP setup check - 21 October 2026”. Auth0's dashboard test actions
+were logged, but no corresponding delivery was confirmed; do not represent that
+as a verified Auth0 authentication-email flow. Actual signup verification and
+password recovery remain pending the disposable account/human participation.
 See [Cloudflare SMTP](https://developers.cloudflare.com/email-service/api/send-emails/smtp/)
 and [Auth0 SMTP configuration](https://auth0.com/docs/customize/email/smtp-email-providers/smtp-server).
 
-The full local quality gate passed again after this documentation update: 245
-unit/integration tests and all 80 Chromium browser cases, with the existing
-coverage and architecture requirements unchanged. No application source or
-deployment configuration changed in this email-preparation step.
-
-## Launch procedure
+## Deployment and remaining verification procedure
 
 1. Complete identity, publisher and operational prerequisites, including alerts
    and edge rate limits below. Run the full CI gate and Linux WebKit checks.
@@ -206,10 +210,11 @@ Production begins empty. Staging remains available at its workers.dev address.
 Do not silently migrate staging results or imply that its guest recovery keys
 will recover records from the new production database.
 
-## Operations required before public ingress
+## Outstanding production operations
 
-These are launch requirements, not claims that alerts are already installed.
-The alert recipient and the domain's final production route are still pending.
+Public ingress is enabled at the owner’s request. These remaining requirements
+are not claims that external alerts are installed. The monitored alert recipient
+and external probes still need configuration; the production route is live.
 
 - Production configuration now includes Worker-scoped rate limits: 1,200 requests
   per minute for `/mcp` and `/public/tools/*`; 120 per minute for `/authorize`,

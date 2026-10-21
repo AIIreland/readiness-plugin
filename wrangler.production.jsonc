@@ -5,10 +5,16 @@
   "main": "apps/worker/src/index.ts",
   "compatibility_date": "2026-10-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
-  // Provisioned without public ingress. Complete docs/production.md before adding a route.
+  // Owner-authorized production hostname; workers.dev and previews remain disabled.
   "workers_dev": false,
   "preview_urls": false,
-  "routes": [],
+  "routes": [
+    {
+      "pattern": "aiireland.khimba.ai",
+      "custom_domain": true,
+      "zone_id": "e0f39ef35dd80baa44a0b1485eaa1bde",
+    },
+  ],
   "ratelimits": [
     {
       "name": "ASSESSMENT_RATE_LIMIT",

@@ -50,7 +50,7 @@ The guest assessment is deployed at [the staging preview](https://ai-ireland-sta
 
 ## Production preparation
 
-The local `wrangler.jsonc` uses **placeholder resource IDs**; `wrangler.staging.jsonc` configures the deployed test environment. `wrangler.production.jsonc` configures isolated production resources with public ingress disabled. See [production status and launch prerequisites](docs/production.md) for the provisioned resources, authentication setup, operational checks and domain cutover. Complete live authentication tests, actual ChatGPT/Codex host behavior, human usability, directory review, and production operations are separate launch gates; local test results do not establish them.
+The local `wrangler.jsonc` uses **placeholder resource IDs**; `wrangler.staging.jsonc` configures the deployed test environment. `wrangler.production.jsonc` configures separate production resources, now live at [aiireland.khimba.ai](https://aiireland.khimba.ai). Guest save/export/deletion passed live checks; real signed-in lifecycle testing remains pending. See [production status and launch prerequisites](docs/production.md) for the provisioned resources, authentication setup, operational checks and domain cutover. Complete live authentication tests, actual ChatGPT/Codex host behavior, human usability, directory review, and production operations are separate launch gates; local test results do not establish them.
 
 See [deployment and account setup](docs/deployment.md), [architecture and quality rules](docs/architecture.md), [OpenAI conformance evidence](docs/openai-conformance.md), and [submission cases](docs/submission.md).
 

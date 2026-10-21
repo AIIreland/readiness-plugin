@@ -1,5 +1,5 @@
 {
-  "status": "Tenant promoted and dedicated production client/database created; Management API grant, email delivery and end-to-end testing pending",
+  "status": "Production publicly deployed; Cloudflare SMTP saved and direct test delivered; Management API grant and authenticated lifecycle verification pending",
   "tenant": {
     "name": "dev-54lp7iowe62el7yt",
     "environment": "production",
@@ -42,5 +42,15 @@
     "name": "Steven Kearney",
     "supportAndPrivacyEmail": "support@khimba.ai",
     "openaiIdentityVerification": "pending"
+  },
+  "emailProvider": {
+    "provider": "SMTP",
+    "host": "smtp.mx.cloudflare.net",
+    "port": 465,
+    "username": "api_token",
+    "from": "AI Ireland <support@khimba.ai>",
+    "credential": "Stored privately in Auth0 only; expires 2027-10-21",
+    "scope": "Tenant-wide provider; account-wide sending-only token",
+    "verification": "Direct SMTP setup check delivered to owner alias; Auth0 verification/password recovery pending"
   }
 }
