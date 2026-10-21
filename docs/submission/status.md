@@ -65,8 +65,13 @@ Cloudflare runtime incompatibility in redirect handling; the fix uses manual
 redirects with fail-closed status checks and is deployed in production version
 `4bb60f06-ddcf-4ea3-a248-5aebd462380b`. The browser's completed JSON download was
 validated against the disposable account and its full saved assessment. Permanent
-deletion and second-owner isolation remain pending. See the production runbook
-for evidence.
+deletion then exposed a browser form-origin issue; the same-origin referrer-policy
+fix is live in `e09ed96e-0565-418a-832c-c051df4c90b1`. The owner-approved retry
+completed: the receipt confirmed profile/connection cleanup, D1 showed zero saved
+records/preferences and no pending cleanup, and the former record required
+sign-in. Second-owner isolation, password recovery and native-host checks remain
+pending. The latest full quality gate passed 246 unit/integration tests and 82
+browser cases. See the production runbook for evidence.
 
 ## Quality evidence
 

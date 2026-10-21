@@ -35,6 +35,7 @@ describe('supporting website', () => {
     const response = page('<script>', '<h1>Content</h1>');
     expect(await response.text()).toContain('&#60;script&#62;');
     expect(response.headers.get('Content-Security-Policy')).toContain("frame-ancestors 'none'");
+    expect(response.headers.get('Referrer-Policy')).toBe('same-origin');
     expect(await publicPage('/support', '"bad@example.com')?.text()).not.toContain(
       'href="mailto:"bad',
     );

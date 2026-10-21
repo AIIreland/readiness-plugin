@@ -95,8 +95,21 @@ Live production verification on 21 October:
   Its JSON matched the disposable account and contained the expected saved record,
   all six answers, synthetic task label, Building result, identity, preferences,
   connections and retention details. The automation download waiter timed out,
-  but the actual completed file in Downloads was read and validated. Permanent
-  deletion awaits action-time confirmation; the synthetic account remains intact.
+  but the actual completed file in Downloads was read and validated.
+- The owner approved permanent deletion of the disposable account. The first
+  browser submission was safely rejected because the account page's `no-referrer`
+  policy caused Chromium to send `Origin: null`. A desktop/mobile regression
+  reproduced this. Account pages now use `same-origin`; the server's strict Origin
+  comparison and typed `delete` requirement remain unchanged, and external sites
+  receive no referrer. Production version
+  `e09ed96e-0565-418a-832c-c051df4c90b1` contains the fix.
+- The retried deletion returned the completed receipt: saved data and Auth0
+  sign-in profile removed, connected access revoked. A direct owner-scoped D1
+  check found zero assessments, zero preferences, authorization version 1 and
+  pending cleanup 0. The former record URL requires sign-in after deletion.
+  This verifies browser logout and cleanup completion, not replay of a captured
+  old token or second-owner isolation. The owner's downloaded JSON remains on
+  their Mac; minimal security markers and recovery retention still apply.
 
 The export-fix quality run passed formatting, zero-warning lint, types,
 architecture, policy, 246 unit/integration tests and production builds. Coverage
@@ -105,6 +118,10 @@ Of 80 browser cases, 78 passed initially; two failed only while writing screensh
 because the local disk was full. After removing generated Wrangler temporary
 builds, both affected mobile website cases passed on a targeted rerun. This was
 not an uninterrupted green `check:all` run; no thresholds or tests were relaxed.
+
+The subsequent form-origin fix passed the complete `pnpm check:all` gate without
+retries: 246 unit/integration tests and 82 desktop/mobile browser cases, including
+the new real-browser Origin regression. Coverage thresholds remain unchanged.
 
 The prelaunch D1 Time Travel bookmark was
 `000001fd-00000000-0000510b-49e3f758f2f4e7b4c64b4ade4b16d3ae`.
@@ -156,9 +173,9 @@ Remaining authentication work:
 2. Actual signup verification-email delivery is confirmed. Complete the
    verification-link and password-recovery checks using the saved provider below. Add Google only with publisher-owned Google
    OAuth credentials.
-3. Login, account save/history, record reopening and full JSON export are verified.
-   Finish erasure with the disposable account and isolation from another
-   unaffected owner. Public ingress is enabled.
+3. Login, account save/history, record reopening, full JSON export and disposable
+   account erasure are verified. Finish isolation checks with another unaffected
+   owner and any additional host-specific authentication tests. Public ingress is enabled.
    The local quality gate, dry-run and guest checks above do not substitute for
    these signed-in checks.
 4. Complete OpenAI individual identity verification for Steven Kearney. The local
