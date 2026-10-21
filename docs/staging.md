@@ -1,5 +1,9 @@
 # Cloudflare staging
 
+Current release: `047ac61d-8bbb-4071-91f1-cfefc925656c` (21 October 2026).
+See [submission status](submission/status.md) for current evidence and remaining
+gates; dated sections below retain the deployment history.
+
 ## Production domain reservation — 19 October 2026
 
 `aiireland.khimba.ai` is reserved for the isolated production environment in
@@ -321,3 +325,19 @@ Completing the illustrated wizard saves full answers and the plan automatically,
 Live HTTPS checks matched the deployed preview and MCP resource exactly to the tested generated HTML, including compatibility for an older resource URI. Sixteen tools, renderer-only UI links, public health/privacy/OAuth endpoints and both questionnaire tracks passed. Synthetic live REST and MCP checks verified guest save/retry identity, wrong-key isolation, component-private export, typed deletion and rejection of delayed saves after deletion. Three mobile-sized browser checks against staging passed, including full guest completion, reload, recovery and deletion, plus illustrated rendering and inline plan expansion. Synthetic saved records were deleted. No real account was exported or deleted.
 
 The existing ChatGPT connection's Refresh tools action completed after deployment without a displayed error. Open a fresh assessment to load the new resource; existing mounted components retain their prior code. Native ChatGPT iOS completion and real OAuth account linking remain live-host checks. This is staging deployment evidence, not public-directory approval or production deployment.
+
+## Submission preparation deployment — 21 October 2026
+
+Worker version `047ac61d-8bbb-4071-91f1-cfefc925656c` successfully deployed the
+submission-preparation application code (`4f05344`) to the existing staging
+workers.dev origin. Live public checks confirmed 16 tools, renderer-only resource
+linking, OAuth discovery, guest-retention facts and identical preview/resource
+HTML. The component resource hash is unchanged because this release changed
+support/result copy and package tooling, not the generated component.
+
+A labelled standalone Chromium demo completed both tracks with synthetic data,
+exported its two guest results and confirmed their erasure. Its private key is
+masked on screen and was not logged. This is not native ChatGPT/iOS evidence or
+a production-account walkthrough. The support contact remains unset; production
+remains inaccessible. See [submission status](submission/status.md) for the ZIP,
+review materials, automated verification and remaining launch/host gates.
