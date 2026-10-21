@@ -142,24 +142,45 @@ Do not rotate an established session secret on every deployment: it invalidates
 browser login transactions and signed continuations. No model API key is needed.
 The OpenAI domain challenge is supplied separately by the submission portal.
 
-### Outbound email setup option
+### Cloudflare outbound email setup
 
-The owner confirmed there is no existing outbound email provider. Resend Free
-is the proposed option: its [current pricing](https://resend.com/pricing) lists
-3,000 messages per month and a 100-message daily cap, and its
-[official Auth0 integration](https://resend.com/changelog/auth0-integration)
-uses the built-in provider configuration. These are observed limits, not an
-approved account, paid subscription or future pricing guarantee. The signup page
-is prepared; GitHub signup and the displayed terms require owner approval.
+The owner selected Cloudflare Email Sending instead of the earlier proposed
+Resend signup. No Resend account was created. The Cloudflare dashboard confirms
+Workers Paid is the current plan, with no upgrade performed. `khimba.ai` already
+shows Email Sending Enabled and DNS Configured; its existing sending records
+were reused without DNS changes. The observed account quota is 200 messages per
+day. The [current pricing](https://developers.cloudflare.com/email-service/platform/pricing/)
+includes 3,000 outbound messages per account/month, then USD 0.35 per 1,000;
+account usage and daily limits are shared with other senders.
 
-Once approved, verify a dedicated sending subdomain such as `accounts.khimba.ai`
-using the exact records provided by Resend. Preserve the root domain's existing
-Cloudflare incoming-mail routing. Use a sending-only, domain-restricted API key
-stored only in Auth0, with open/click tracking disabled for authentication mail.
-Review the provider permission and exact DNS changes before applying them. Test
-delivery to an owner-authorized address before enabling public signups, and
-complete production verification/password-reset checks with disposable users.
-No sending domain, API key, test email or provider activation has occurred yet.
+Email preview was enabled on khimba.ai and has now been disabled before any
+Auth0 test messages, so authentication-message bodies are not newly retained in
+that dashboard preview. This does not erase historical messages or eliminate
+Cloudflare/Auth0 delivery and security logs. Incoming support forwarding and
+existing SPF/DKIM/DMARC records remain unchanged.
+
+The prepared account-owned token, `AI Ireland Production Auth0 SMTP`, has only
+Email Sending Edit (shown as Email Sending Write by the new token editor), with
+expiry 21 October 2027. It has not yet been created: owner confirmation is pending
+for creation, transfer only into Auth0, and one test to steven@khimba.ai. The
+permission applies across the account's onboarded sending domains; it cannot be
+represented as a khimba.ai-only credential. It includes no DNS, Worker, billing or
+identity-management grants. Rotate before expiry and update Auth0 privately.
+
+The intended Auth0 SMTP configuration is host `smtp.mx.cloudflare.net`, port
+465 with implicit TLS, username `api_token`, From
+`AI Ireland <support@khimba.ai>`, and that dedicated token as the password. No
+secret belongs in source, a command argument, a ZIP or a screenshot. Auth0's
+provider configuration is tenant-wide, including the existing staging/Maths
+applications, not limited to this new production client. Activation, authenticated
+SMTP delivery and actual verification/password-reset flows remain pending.
+See [Cloudflare SMTP](https://developers.cloudflare.com/email-service/api/send-emails/smtp/)
+and [Auth0 SMTP configuration](https://auth0.com/docs/customize/email/smtp-email-providers/smtp-server).
+
+The full local quality gate passed again after this documentation update: 245
+unit/integration tests and all 80 Chromium browser cases, with the existing
+coverage and architecture requirements unchanged. No application source or
+deployment configuration changed in this email-preparation step.
 
 ## Launch procedure
 
