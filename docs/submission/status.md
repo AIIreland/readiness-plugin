@@ -39,7 +39,8 @@ forwarding to the owner's existing verified inbox. Catch-all remains disabled.
 The approved Cloudflare outbound SMTP token is now installed in Auth0, with From
 `AI Ireland <support@khimba.ai>`. A direct authenticated SMTP setup check to
 steven@khimba.ai was accepted and Cloudflare confirmed **Delivered**. Auth0's
-verification/password-recovery delivery remains a separate pending test. No
+signup verification email was subsequently confirmed delivered to the disposable
+account. Verification-link completion and password recovery remain pending. No
 mailbox, additional Cloudflare plan purchase or Resend account was created.
 
 ## Production authentication
@@ -58,11 +59,14 @@ grant. Auth0 confirmed 2 / 280 permissions and the selected pair after reload;
 it has tenant-wide reach. The email provider is also tenant-wide,
 as disclosed and approved. See [the production runbook](../production.md).
 
-The website's real consent flow reached the correct production signup page.
-Human password entry for a dedicated disposable account is pending. Actual login,
-account saving/history, profile download, permanent account deletion and
-second-owner isolation are not yet verified. Guest evidence does not establish
-these authenticated flows.
+The owner created the disposable production account. Actual login, account saving,
+history and reopening the complete saved record passed. Profile download exposed a
+Cloudflare runtime incompatibility in redirect handling; the fix uses manual
+redirects with fail-closed status checks and is deployed in production version
+`4bb60f06-ddcf-4ea3-a248-5aebd462380b`. The browser's completed JSON download was
+validated against the disposable account and its full saved assessment. Permanent
+deletion and second-owner isolation remain pending. See the production runbook
+for evidence.
 
 ## Quality evidence
 

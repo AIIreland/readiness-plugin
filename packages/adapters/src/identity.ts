@@ -19,7 +19,7 @@ export class AccountIdentity {
     const origin = `https://${domain}`;
     const token = await fetch(`${origin}/oauth/token`, {
       method: 'POST',
-      redirect: 'error',
+      redirect: 'manual',
       signal: AbortSignal.timeout(15000),
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -34,7 +34,7 @@ export class AccountIdentity {
     const access = tokenSchema.parse(await token.json());
     return await fetch(`${origin}/api/v2/users/${encodeURIComponent(owner)}`, {
       method,
-      redirect: 'error',
+      redirect: 'manual',
       signal: AbortSignal.timeout(15000),
       headers: { Authorization: `Bearer ${access.access_token}` },
     });

@@ -79,9 +79,32 @@ Live production verification on 21 October:
   inspection confirmed the unauthorized tombstone response is 403. Only the
   harness expectation changed; application behavior was not changed.
 - All synthetic guest records created by these probes were erased in cleanup.
-- Production browser consent reached the dedicated Auth0 signup page. A human
-  must create the disposable password before actual sign-in, account history,
-  profile export, deletion and second-owner isolation can be verified.
+- The owner created a disposable account through the dedicated Auth0 signup page.
+  Real browser login, saving a six-answer synthetic personal assessment, history
+  and reopening its full answers/action plan passed. Cloudflare confirmed delivery
+  of the actual Auth0 signup verification email. Verification-link completion and
+  password recovery are not established by delivery alone.
+- The account export failed before contacting Auth0: Cloudflare's runtime rejects
+  `fetch` with `redirect: 'error'`. A minimal local workerd probe reproduced the
+  exact TypeError; `redirect: 'manual'` succeeded. Both Management API requests
+  now use manual redirects and reject non-success responses, so credentials are
+  never forwarded to a redirect destination. Regression tests cover token and
+  profile/deletion redirects. Production version
+  `4bb60f06-ddcf-4ea3-a248-5aebd462380b` contains this fix and removes temporary
+  diagnostics. The real browser downloaded `ai-ireland-data.json` (5,541 bytes).
+  Its JSON matched the disposable account and contained the expected saved record,
+  all six answers, synthetic task label, Building result, identity, preferences,
+  connections and retention details. The automation download waiter timed out,
+  but the actual completed file in Downloads was read and validated. Permanent
+  deletion awaits action-time confirmation; the synthetic account remains intact.
+
+The export-fix quality run passed formatting, zero-warning lint, types,
+architecture, policy, 246 unit/integration tests and production builds. Coverage
+remained 99.64% lines, 97.22% branches, 98.95% functions and 98.24% statements.
+Of 80 browser cases, 78 passed initially; two failed only while writing screenshots
+because the local disk was full. After removing generated Wrangler temporary
+builds, both affected mobile website cases passed on a targeted rerun. This was
+not an uninterrupted green `check:all` run; no thresholds or tests were relaxed.
 
 The prelaunch D1 Time Travel bookmark was
 `000001fd-00000000-0000510b-49e3f758f2f4e7b4c64b4ade4b16d3ae`.
@@ -114,8 +137,8 @@ uses unique email identifiers and passwords, with improved brute-force protectio
 It is enabled only for the production client; its application list shows staging,
 Default App and Leaving Cert Maths disabled. The production client has the shared
 default database and Google connection disabled. Existing staging and Maths
-application settings were not changed. No users were copied. Dedicated live test-account creation is awaiting human
-password entry.
+application settings were not changed. No users were copied. The owner created a
+new disposable production account and real sign-in was verified.
 Google development keys remain a staging feature and are not used by this
 production client.
 
@@ -130,12 +153,12 @@ Remaining authentication work:
    Separate client/database settings do not constrain that provider grant.
    Application ownership checks constrain normal calls, but credential compromise
    could affect every user in this shared tenant.
-2. Complete actual verification/password-recovery email checks using the saved
-   Cloudflare SMTP provider below. Add Google only with publisher-owned Google
+2. Actual signup verification-email delivery is confirmed. Complete the
+   verification-link and password-recovery checks using the saved provider below. Add Google only with publisher-owned Google
    OAuth credentials.
-3. Verify actual login, profile export and erasure with dedicated disposable
-   accounts, including another unaffected owner. Public ingress is now enabled,
-   and the correct production signup page is ready for human password entry.
+3. Login, account save/history, record reopening and full JSON export are verified.
+   Finish erasure with the disposable account and isolation from another
+   unaffected owner. Public ingress is enabled.
    The local quality gate, dry-run and guest checks above do not substitute for
    these signed-in checks.
 4. Complete OpenAI individual identity verification for Steven Kearney. The local
@@ -182,9 +205,10 @@ and approved. The forwarding aliases were not changed.
 An authenticated TLS SMTP check to the approved owner alias `steven@khimba.ai`
 was accepted, and Cloudflare's activity log subsequently showed **Delivered**
 for “AI Ireland SMTP setup check - 21 October 2026”. Auth0's dashboard test actions
-were logged, but no corresponding delivery was confirmed; do not represent that
-as a verified Auth0 authentication-email flow. Actual signup verification and
-password recovery remain pending the disposable account/human participation.
+were logged, but no corresponding dashboard-test delivery was confirmed. Later,
+Cloudflare confirmed **Delivered** for the actual Auth0 “Verify your email” message
+sent to the owner's disposable signup alias. Verification-link completion and
+password recovery remain separate pending checks.
 See [Cloudflare SMTP](https://developers.cloudflare.com/email-service/api/send-emails/smtp/)
 and [Auth0 SMTP configuration](https://auth0.com/docs/customize/email/smtp-email-providers/smtp-server).
 
