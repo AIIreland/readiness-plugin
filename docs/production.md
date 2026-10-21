@@ -273,7 +273,9 @@ and external probes still need configuration; the production route is live.
 - Monitor aggregate Worker errors, request volume and latency. Alert on sustained
   5xx rates above 1% with at least 100 requests in five minutes, and investigate
   authentication failures without logging cookies, query strings, tokens or answers.
-- Verify the five-minute cleanup trigger fires. Query only the count of
+- The five-minute cleanup trigger was observed live on 21 October with outcome
+  `ok`, zero exceptions and a subsequent pending-deletion count of zero. This does
+  not establish recovery from a live provider outage. Query only the count of
   `account_state WHERE pending = 1`; alert if it stays nonzero across three checks.
   Repair identity permissions/provider availability and let scheduled cleanup retry.
   Never clear pending/version/tombstone markers to silence an alert.

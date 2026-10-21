@@ -1,7 +1,8 @@
 # Submission preparation status — 21 October 2026
 
 **Production is publicly deployed. The plugin has not been submitted, approved
-or published by OpenAI. Signed-in production lifecycle verification is pending.**
+or published by OpenAI. The disposable website account lifecycle is verified;
+production ChatGPT/iOS and the remaining recovery/isolation tests are pending.**
 
 ## Current public deployment
 
@@ -9,7 +10,7 @@ or published by OpenAI. Signed-in production lifecycle verification is pending.*
 - Assessment: [production preview](https://aiireland.khimba.ai/preview).
 - MCP: `https://aiireland.khimba.ai/mcp`.
 - Worker: `ai-ireland-production`, version
-  `8edd1ab0-3128-4531-b22e-8d145175d6a8`, deployed 21 October at 12:58 UTC.
+  `e09ed96e-0565-418a-832c-c051df4c90b1`, deployed 21 October at 18:45 UTC.
   Wrangler confirms 100% traffic. The custom hostname was transferred from staging;
   production workers.dev and preview URLs remain disabled.
 - Staging remains at its existing workers.dev address and returned healthy after
@@ -75,17 +76,38 @@ browser cases. See the production runbook for evidence.
 
 ## Quality evidence
 
-The full local `pnpm check:all` passed with the production route configuration:
-245 unit/integration tests across 29 files and 80 Chromium desktop/mobile cases,
-strict types, zero-warning lint, formatting, architecture/policy checks and
-production builds. Coverage was 99.64% lines, 97.22% branches, 98.95% functions
-and 98.24% statements, with every per-file floor retained. The production Wrangler
-dry-run passed before public deployment.
+The latest local `pnpm check:all` passed: 246 unit/integration tests across
+29 files and 82 Chromium desktop/mobile cases, strict types, zero-warning lint,
+formatting, architecture/policy checks and production builds. Coverage was
+99.64% lines, 97.22% branches, 98.95% functions and 98.24% statements, with every
+per-file floor retained.
 
-[Linux CI run 39601202080](https://github.com/steven-khimba/aiwards/actions/runs/39601202080)
-passed the full gate and both WebKit cases at `9e56363`. It predates the public
-route change; that change has the local evidence above. Linux WebKit and Chromium
-mobile are not native ChatGPT iOS verification.
+[Linux CI run 39655716717](https://github.com/steven-khimba/aiwards/actions/runs/39655716717)
+passed the full gate and both WebKit cases at `d459b68`, which includes the
+production export and account-form fixes. Linux WebKit and Chromium mobile are
+not native ChatGPT iOS verification.
+
+## Final live test progress
+
+On 21 October, a fresh read-only production preflight passed all endpoint,
+discovery, descriptor, privacy-fact and byte-equivalent resource checks. Only the
+review video URL remained pending. Separate live Node-fetch probes confirmed
+that unauthenticated list, saved-record read and account export calls returned
+OAuth challenges with no private export payload. A foreign Origin returned 403.
+These checks do not prove authenticated cross-owner isolation.
+
+A live tail observation captured the deployed five-minute cleanup cron with
+outcome `ok` and zero exceptions. The subsequent aggregate D1 count showed zero
+pending deletions. No failed provider job was injected into production; durable
+retry behavior remains covered by integration tests, not a live failure drill.
+
+The currently installed ChatGPT “AI Ireland” developer plugin still points to
+staging and its primary connection reports an authentication update is required.
+A separate “AI Ireland Production” custom MCP form is prepared with the real
+production URL, mixed guest/OAuth access and discovered CIMD/default scopes. It
+has not been created: action-time connection approval is pending. A new disposable
+production signup is also prepared; password entry and verification require the
+owner. No new account or successful production host rendering is claimed.
 
 ## Prepared submission material
 
@@ -120,10 +142,11 @@ required, as recorded in [conformance evidence](../openai-conformance.md).
 
 ## Remaining actions
 
-1. Complete disposable production sign-in, real authentication emails,
-   account save/history/download/deletion and second-owner isolation. Verify
-   actual profile export/erasure with the now-enabled exact Management API grant.
-2. Configure monitored production probes/alerts and verify scheduled cleanup.
+1. Complete email-verification link/password-recovery and second-owner isolation
+   tests. The disposable website login/save/history/export/deletion flow passed;
+   actual ChatGPT production account linking and native-host behavior remain pending.
+2. Configure monitored production probes/alerts. The deployed cleanup schedule
+   has now been observed succeeding; live provider-failure recovery is not claimed.
 3. Complete OpenAI individual verification, reviewer access and the production
    domain challenge using the actual portal requirements.
 4. Complete ChatGPT desktop/Codex and native iOS checks, including initial loading,

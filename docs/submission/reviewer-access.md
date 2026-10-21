@@ -6,7 +6,9 @@ the plugin ZIP. This worksheet intentionally contains no account credentials.
 - Final production login URL: `https://aiireland.khimba.ai/account/login`
 - Environment: promoted EU-2 Auth0 tenant, with a dedicated AI Ireland Production
   client and database connection. Other apps share the tenant; production
-  authentication, email delivery and lifecycle tests remain pending.
+  website login/save/export/deletion and verification-email delivery are verified.
+  Reviewer-account setup, verification-link/password-recovery checks and
+  authenticated cross-owner isolation remain pending.
 - Main reviewer identity: pending creation by the authorized tenant administrator.
 - Password: enter only in the secure portal; never in Git, this worksheet or chat.
 - Additional account: separate disposable deletion fixture.
