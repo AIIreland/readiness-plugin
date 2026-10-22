@@ -458,4 +458,15 @@ correction requires a new successful Linux run before production deployment.
 
 The corrected layout passed the full local `pnpm check:all` gate again: 269
 unit/integration tests and 82 browser cases, including unchanged sizing, narrow
-width, magnification and embedded geometry checks. Linux verification is pending.
+width, magnification and embedded geometry checks. Linux CI 39807207031 passed
+commit `88d913a` with the same gate and both additional WebKit cases. Local Chrome
+at 390px confirmed identical first/fifth question heights of 627.59375px and
+readable choices; evidence is
+`docs/design/screenshots/account/mobile-question-width-review.png`.
+
+Production version `cbf302ad-681d-40f3-9f10-a630ee88ab8b` now includes these review
+fixes, superseding the earlier pending-deployment notes above. Live default-v2,
+explicit-v1, checking safeguard, recommendation-topic and archive markup probes
+passed on 22 October. See production evidence for rollback compatibility and the
+failed fresh-bookmark query. This does not establish native iOS presentation,
+third-party audio playback or usability validation of the questionnaire wording.

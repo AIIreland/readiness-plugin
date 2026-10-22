@@ -25,11 +25,28 @@ and the remaining operational/submission checks below are not complete.
 | Cleanup schedule   | Every five minutes                                        |
 | HTTP ingress       | Custom Domain enabled; workers.dev/preview URLs disabled  |
 
-The active Worker version is `9773bf02-f298-4fdf-b1d6-655250274678`, deployed on
-22 October at 14:53 UTC with 100% traffic rechecked through Wrangler. It includes
-the guest-transfer/recovery fixes and consistent official logo documented in
-[architecture evidence](architecture.md). The v2 rubric and archive media corrections
-are still local and have not been deployed.
+The active Worker version is `cbf302ad-681d-40f3-9f10-a630ee88ab8b`, deployed on
+22 October at 15:50 UTC with 100% traffic rechecked through Wrangler. It includes
+the guest-transfer/recovery fixes, consistent official logo, v2 checking safeguard,
+matching recommendation topics, archive audio corrections and standalone mobile
+spacing fix documented in [architecture evidence](architecture.md).
+
+Commit `88d913a` passed local `pnpm check:all` and
+[Linux CI 39807207031](https://github.com/steven-khimba/aiwards/actions/runs/39807207031):
+269 unit/integration tests, 82 Chromium browser cases and two additional WebKit
+cases. The production dry-run passed. Live read-only checks confirmed health,
+preview and legal/support routes, default v2 questionnaires, the checking safeguard
+on both tracks, explicit v1 replay and recommendation/topic consistency. The
+affected archive example retained its HTTPS recording source without the invalid
+parent audio URL; browser DOM inspection confirmed the same. Audio playback and
+native ChatGPT iOS were not established by these checks.
+
+The pre-release Time Travel bookmark query was rejected by Cloudflare with an
+authentication error, so no fresh bookmark was captured. This release made no
+database migration or record mutation. Once v2 results have been saved, rollback
+must retain v2 contract support; the preceding v1-only Worker cannot read/export
+those records. Prefer a compatible forward fix and never rewrite historical
+assessments to make an older Worker accept them.
 
 The initial public launch used version `8edd1ab0-3128-4531-b22e-8d145175d6a8` on
 21 October at 12:58 UTC. The Custom Domain
