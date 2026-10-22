@@ -470,3 +470,49 @@ explicit-v1, checking safeguard, recommendation-topic and archive markup probes
 passed on 22 October. See production evidence for rollback compatibility and the
 failed fresh-bookmark query. This does not establish native iOS presentation,
 third-party audio playback or usability validation of the questionnaire wording.
+
+## Code and architecture completion audit — 22 October 2026
+
+This audit covers the repository's implementation and build/release tooling:
+contracts, domain, application, adapters, Worker routes/storage/authentication,
+React state/bridge/privacy flows, public website/importer, configuration, quality
+gates and supporting evidence. It follows the earlier review sections rather
+than treating passing tests alone as a code review. The current inventory has
+80 handwritten production TypeScript/TSX files; all 80 have coverage entries.
+Generated assets are rebuilt from their reviewed sources.
+
+| Requirement                                                   | Inspected evidence and outcome                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Strict types, lint, formatting and production builds          | Root scripts run strict project-specific TypeScript, typed zero-warning ESLint, Prettier and both generated builds. `tsconfig.base.json`, `scripts/typecheck.mjs` and ESLint configuration retain the required checks; no production exception was added.                                                                                                                                                                      |
+| Architectural boundaries and deterministic domain             | Dependency-cruiser enforces layer allowlists, cycles and public exports. Negative policy fixtures demonstrate rejection of invalid imports, impure domain globals, unsafe casts and invalid typed tool calls. Domain scoring accepts explicit versioned data and uses no time, storage or network.                                                                                                                             |
+| Coverage includes untested production files                   | `vitest.config.ts` includes all handwritten production sources. Coverage inventory matches all 80 files, with no omitted file. Floors remain 80% for all four metrics and 95% lines/branches for scoring, contracts and authorization/privacy modules. The final audit added missing 95% configuration entries for account storage, preference tools and request routing; their measured coverage already exceeded that floor. |
+| Validated inputs and authoritative results                    | Shared strict schemas validate tool, route, persistence, render and continuation inputs. Domain and MCP regressions cover invalid/mixed versions, reordered/duplicate questions, forged results and historical replay. Saved results are recomputed server-side.                                                                                                                                                               |
+| Complete guest results, transient drafts and private recovery | Browser completion/reload/export/delete tests exercise actual local Worker storage. SQL tests cover hashed recovery keys, owner isolation, retry safety, deletion tombstones and transfer markers. Host-writer failures cannot interrupt server work. Sign-in alone does not save unfinished answers.                                                                                                                          |
+| Ownership, scopes and stale-session rejection                 | Application authorization and SQL version predicates are both inspected. OAuth lifecycle tests exercise real provider code, scoped calls, owner isolation, stale authorization codes/refresh tokens and writes arriving after deletion.                                                                                                                                                                                        |
+| Export and permanent deletion                                 | Exports paginate beyond the history limit and recheck active ownership. Typed confirmation is contract-enforced. Durable cleanup retries identity/grant failures and preserves new grants; tests cover partial failure, concurrent requests and more than one page of jobs. Live disposable-account evidence is recorded separately in production documentation.                                                               |
+| MCP and text-only usefulness                                  | Transport integration tests inspect actual descriptors, schemas, scoped security, render-only UI linkage, resource aliases and equivalent text/structured results. The UI uses the standard MCP Apps bridge; optional host capabilities do not gate core assessment completion. No protocol metadata changed in this final audit.                                                                                              |
+| Privacy and logging                                           | Production invocation logging is disabled. Metrics contain finite categories, not answers, identifiers or recovery keys. Export payloads and guest keys use private transport/state paths. Public privacy text discloses retained revocation markers, recovery history and host/provider boundaries.                                                                                                                           |
+| UI behaviour and accessibility                                | Desktop/mobile tests cover both tracks and themes, keyboard/axe checks, retries, context removal, delayed host replay, reduced motion, narrow widths, zoom and stable navigation geometry. Current runtime also passed Linux WebKit. Native ChatGPT iOS remains a distinct host check.                                                                                                                                         |
+| Website/import integrity                                      | Sanitization and build tests cover safe markup/URLs, snapshot counts/checksums and archive routes. Refresh subprocess tests reproduce network, pagination and filesystem failures and retained backups. All 121 affected audio players were checked in generated output; a deployed example was checked in browser DOM.                                                                                                        |
+| Release claims and compatibility                              | Runtime commit `88d913a` passed Linux run 39807207031 and is deployed as `cbf302ad-681d-40f3-9f10-a630ee88ab8b`, confirmed at 100% traffic. Later evidence and coverage-floor changes do not change the deployed runtime. V1 records remain readable; rollback must preserve v2 support. The failed fresh-bookmark query is disclosed.                                                                                         |
+
+Confirmed findings from this review are resolved: optional host recovery exceptions,
+late guest-save resurrection after account transfer, inconsistent branding,
+Leading without checking evidence, mismatched recommendation topics, nested audio
+source corruption, partial content-refresh installation, Linux mobile double
+padding and the missing strict coverage floors. Regression evidence accompanies
+the behavioural fixes; branding/layout additionally have rendered screenshots.
+
+The question-wording proposals are product improvements for a future versioned
+content revision, not evidence that a validated questionnaire or benchmark exists.
+Human comprehension testing, native-host acceptance, directory submission,
+external alert configuration, a restore rehearsal and full provider-account
+verification remain explicitly separate operational/product deliverables in their
+runbooks. Completion of this code review does not mark those checks complete or
+claim that all possible defects have been eliminated.
+
+Final local verification after tightening the coverage floors: `pnpm check:all`
+passed with 269 unit/integration tests and 82 browser cases. Coverage remained
+99.70% lines, 97.36% branches, 98.95% functions and 98.30% statements. No runtime
+source changed after the verified production release; the final changes are
+stricter test configuration and this audit record.
