@@ -56,10 +56,7 @@ const destination = resolve('dist/public');
 await rm(destination, { recursive: true, force: true });
 await mkdir(destination, { recursive: true });
 await mkdir(resolve(destination, 'brand'), { recursive: true });
-await copyFile(
-  'apps/worker/assets/ai-ireland-logo.png',
-  resolve(destination, 'brand/ai-ireland.png'),
-);
+await copyFile('apps/shared/ai-ireland-logo.png', resolve(destination, 'brand/ai-ireland.png'));
 await copyFile(
   'apps/worker/assets/ai-awards-logo.webp',
   resolve(destination, 'brand/ai-awards.webp'),

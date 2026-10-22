@@ -1,4 +1,3 @@
-import irelandLogo from '../assets/ai-ireland-logo.png';
 import { AccountScreen } from './account';
 import type { AssessmentController } from './assessment-controller';
 import { ConfidenceStep } from './confidence-step';
@@ -94,21 +93,11 @@ function WelcomeContent({
 }: {
   controller: AssessmentController;
 }): React.JSX.Element | null {
-  const { bridge, busyAction, busy, feedback, opening, preferences, heading, chooseTrack } =
-    controller;
+  const { busyAction, busy, feedback, opening, preferences, heading, chooseTrack } = controller;
 
   return (
     <>
       <div className="welcome-brand">
-        {!bridge.embedded && (
-          <img
-            className="welcome-logo"
-            src={irelandLogo}
-            alt="AI Ireland"
-            width="480"
-            height="466"
-          />
-        )}
         <p className="eyebrow welcome-meta">6 questions · About 5 minutes</p>
       </div>
       <h1 ref={heading} tabIndex={-1}>

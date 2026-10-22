@@ -57,7 +57,7 @@ Enable infrastructure monitoring of availability, response status and latency wi
 
 Configure edge rate limiting for anonymous tool calls, metrics and OAuth registration. Restrict production admin access. Recheck platform dependency updates with the full gate rather than blindly updating SDK major versions. Current code uses MCP server/core/client 2.x with MCP Apps 2.x; their major versions must remain compatible.
 
-Deploy additive database migrations first. Keep published UI resource URIs and tool schemas compatible while OpenAI reviews updates. Use a new UI URI for incompatible component changes and a new rubric version for scoring changes. Roll back Worker versions independently of retained assessment results.
+Deploy additive database migrations first. Keep published UI resource URIs and tool schemas compatible while OpenAI reviews updates. Use a new UI URI for incompatible component changes and a new rubric version for scoring changes. Roll back only to a Worker that accepts every rubric version already stored. Once v2 results exist, a v1-only Worker cannot read or export them; use a compatible rollback revision or a forward fix. Retained results must not be rewritten to make an older Worker accept them.
 
 ## Deletion and recovery
 

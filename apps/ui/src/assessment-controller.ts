@@ -6,6 +6,7 @@ import type {
   MetricEvent,
   Personalization,
   PrivacyView,
+  RubricVersion,
   Track,
   View,
 } from '@ai-ireland/contracts';
@@ -16,7 +17,6 @@ import {
   privacyInformationSchema,
   questionnaireSchema,
   resultSchema,
-  RUBRIC_VERSION,
   savedSchema,
 } from '@ai-ireland/contracts';
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
@@ -32,8 +32,12 @@ import type { Bridge } from './bridge';
 import { AccountConnectionError } from './bridge';
 import type { ActionName, FeedbackState } from './feedback';
 
-function empty(track: Track, context?: Personalization): Assessment {
-  return { track, rubricVersion: RUBRIC_VERSION, answers: {}, ...(context ? { context } : {}) };
+function empty(
+  track: Track,
+  context: Personalization | undefined,
+  rubricVersion: RubricVersion,
+): Assessment {
+  return { track, rubricVersion, answers: {}, ...(context ? { context } : {}) };
 }
 function useController(bridge: Bridge) {
   const [expanded, setExpanded] = useState(!bridge.embedded);
@@ -190,7 +194,7 @@ function useController(bridge: Bridge) {
         const effective = bridge.preferences?.() ?? preferences;
         setPreferences(effective);
         commit({
-          assessment: empty(track, pendingContext),
+          assessment: empty(track, pendingContext, questions.rubricVersion),
           questionnaire: questions,
           result: null,
         });
@@ -263,7 +267,11 @@ function useController(bridge: Bridge) {
     emit({ event: 'reassessed', track: view.assessment.track });
     const next = {
       ...view,
-      assessment: empty(view.assessment.track, view.assessment.context),
+      assessment: empty(
+        view.assessment.track,
+        view.assessment.context,
+        view.questionnaire.rubricVersion,
+      ),
       result: null,
     };
     dispatch({ type: 'restarted', view: next });
@@ -324,7 +332,10 @@ function useController(bridge: Bridge) {
       const assessment = { ...view.assessment };
       delete assessment.context;
       const questions = questionnaireSchema.parse(
-        await bridge.call('get_assessment', { track: assessment.track }),
+        await bridge.call('get_assessment', {
+          track: assessment.track,
+          rubricVersion: assessment.rubricVersion,
+        }),
       );
       if (!isCurrent()) return;
       const result = view.result

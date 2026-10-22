@@ -23,7 +23,7 @@ Open http://127.0.0.1:8787/preview for the functional assessment preview and htt
 
 `pnpm build:ui` builds the embedded UI and the public website from checked-in compressed WordPress snapshots; builds do not require the source site. `/news`, `/podcasts` and `/library` provide searchable indexes. Source images and recordings in imported publications retain their original hosting. Original forms, bookings and checkout link to AIIreland.ie.
 
-Run `pnpm content:sync` explicitly to refresh public posts, pages, workshop products and taxonomies from the WordPress API, then rebuild and run `pnpm check:all`. Snapshot counts and SHA-256 checksums are verified during the build. See [website scope, provenance and limitations](docs/design/website.md). This does not change AIIreland.ie DNS or publish password-protected contents.
+Run `pnpm content:sync` explicitly to refresh public posts, pages, workshop products and taxonomies from the WordPress API, then rebuild and run `pnpm check:all`. Refresh validates every collection before replacing the snapshot; failed installation restores the previous directory or reports its retained backup. Run refresh separately from builds. Snapshot counts and SHA-256 checksums are verified during the build. See [website scope, provenance and limitations](docs/design/website.md). This does not change AIIreland.ie DNS or publish password-protected contents.
 
 ## Implemented
 

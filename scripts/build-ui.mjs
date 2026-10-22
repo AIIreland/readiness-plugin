@@ -18,7 +18,7 @@ const js = output.outputFiles
   .find((file) => file.path.endsWith('.js'))
   .text.replaceAll('</script', '<\\/script');
 const tokens = await readFile('apps/shared/design-tokens.css', 'utf8');
-const css = `${tokens}\n${await readFile('apps/ui/src/style.css', 'utf8')}`;
+const css = `${tokens}\n${await readFile('apps/ui/src/style.css', 'utf8')}\n${await readFile('apps/worker/src/account.css', 'utf8')}`;
 const artwork = Object.fromEntries(
   await Promise.all(
     ['personal', 'company'].map(async (track) => [

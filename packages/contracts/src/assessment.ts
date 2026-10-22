@@ -1,5 +1,7 @@
 import { z } from 'zod';
-export const RUBRIC_VERSION = '2026-10-v1';
+export const RUBRIC_VERSION = '2026-10-v2';
+export const rubricVersionSchema = z.enum(['2026-10-v1', RUBRIC_VERSION]);
+export type RubricVersion = z.infer<typeof rubricVersionSchema>;
 export const trackSchema = z.enum(['personal', 'company']);
 export const dimensionSchema = z.enum([
   'use',
@@ -65,7 +67,7 @@ export const personalizationSchema = z
 export type Personalization = z.infer<typeof personalizationSchema>;
 export type Workflow = z.infer<typeof workflowSchema>;
 export const assessmentSchema = z.strictObject({
-  rubricVersion: z.literal(RUBRIC_VERSION),
+  rubricVersion: rubricVersionSchema,
   track: trackSchema,
   answers: answersSchema,
   confidenceBefore: confidenceSchema.optional(),
@@ -89,7 +91,7 @@ export const questionSchema = z.strictObject({
 });
 export const questionnaireSchema = z.strictObject({
   track: trackSchema,
-  rubricVersion: z.literal(RUBRIC_VERSION),
+  rubricVersion: rubricVersionSchema,
   questions: z
     .array(questionSchema)
     .length(6)
@@ -109,7 +111,7 @@ export const actionSchema = z.strictObject({
   week: z.number().int().min(1).max(4),
 });
 export const resultSchema = z.strictObject({
-  rubricVersion: z.literal(RUBRIC_VERSION),
+  rubricVersion: rubricVersionSchema,
   track: trackSchema,
   stage: z.enum(['Starting', 'Exploring', 'Building', 'Leading']).nullable(),
   provisional: z.boolean(),

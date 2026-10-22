@@ -15,8 +15,11 @@ export const viewSchema = z
   .refine(
     (view) =>
       view.assessment.track === view.questionnaire.track &&
-      (view.result === null || view.result.track === view.assessment.track),
-    'Assessment, questions and result must use the same track.',
+      view.assessment.rubricVersion === view.questionnaire.rubricVersion &&
+      (view.result === null ||
+        (view.result.track === view.assessment.track &&
+          view.result.rubricVersion === view.assessment.rubricVersion)),
+    'Assessment, questions and result must use the same track and rubric version.',
   );
 export const accountViewSchema = z.discriminatedUnion('screen', [
   z.strictObject({ screen: z.literal('history'), assessments: z.array(summarySchema).max(100) }),

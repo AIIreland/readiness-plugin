@@ -2,7 +2,8 @@
 
 **Production is publicly deployed. The plugin has not been submitted, approved
 or published by OpenAI. The disposable website account lifecycle is verified;
-production ChatGPT/iOS and the remaining recovery/isolation tests are pending.**
+production ChatGPT guest interactions have been exercised and the owner reports
+iPhone success. The remaining authenticated/recovery/isolation tests are pending.**
 
 ## Current public deployment
 
@@ -103,11 +104,47 @@ retry behavior remains covered by integration tests, not a live failure drill.
 
 The currently installed ChatGPT “AI Ireland” developer plugin still points to
 staging and its primary connection reports an authentication update is required.
-A separate “AI Ireland Production” custom MCP form is prepared with the real
-production URL, mixed guest/OAuth access and discovered CIMD/default scopes. It
-has not been created: action-time connection approval is pending. A new disposable
-production signup is also prepared; password entry and verification require the
-owner. No new account or successful production host rendering is claimed.
+A separate “AI Ireland Production” custom MCP plugin was created with owner
+approval using the real production URL, mixed guest/OAuth access and discovered
+CIMD/default scopes. Guest connection succeeded. Its first desktop ChatGPT
+response stalled with “This response couldn’t load”; reloading recovered the
+illustrated welcome widget. Selecting Personal then opened the illustrated
+confidence screen inline. This is a recovered desktop rendering check, not a
+clean first-load pass or native iOS evidence.
+
+The owner selected their personal AI Ireland account for remaining authenticated
+tests. The browser's saved password was rejected once; manual sign-in or signup
+is pending. No personal-account authenticated test or deletion is claimed.
+
+## Recorded walkthrough draft
+
+On 21 October, actual production ChatGPT desktop interactions were captured as
+screenshots and assembled into a clearly labelled time-lapse MP4 at
+`dist/submission/live-walkthrough/ai-ireland-production-walkthrough-draft.mp4`.
+Native recording controls did not respond; this is not continuous screen video.
+The capture log is `frames.json` in the same directory. Nothing was uploaded.
+
+The draft shows the six explicit personal answers, completed guest saving,
+Building result and expanded plan; company unknown/skipped evidence with
+provisional, single-respondent guidance; privacy/GDPR controls; disabled blank and
+uppercase deletion followed by owner-approved lowercase deletion and receipt;
+and an explicit text-only correction. Conversational negative cases refused
+unsupported Leading claims and bypassing deletion confirmation and described the
+ownership boundary. These responses do not prove runtime cross-owner isolation
+or restricted-pattern validation. A labelled production standalone-browser supplement shows guest export controls
+and successful private recovery; the recovered single-record payload was verified
+identical without filming its key or contents. On 22 October the owner approved deletion of that additional
+fixture. The deletion receipt succeeded; restoring the old key and exporting
+returned an empty assessments array (zero records), not the deleted fixture.
+The UI accepts the key locally; this is verified absence of recoverable data,
+not a claim that the input itself is rejected. The authenticated chapter shows the login
+requirement, not a successful account flow. Do not submit this draft as complete.
+
+The owner reported that the production plugin works on their iPhone. This is
+owner-reported evidence, not an agent-recorded native iOS walkthrough. A stale
+Auth0 recovery session errored; a fresh session reached Check Your Email for the
+owner's personal address. Delivery, reset completion and account existence are
+not established by that generic response. The new password requires owner entry.
 
 ## Prepared submission material
 

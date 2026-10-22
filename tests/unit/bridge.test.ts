@@ -11,7 +11,7 @@ import {
   clientEnvironmentSchema,
   personalizationSchema,
 } from '@ai-ireland/contracts';
-import { assessment, id } from '../fixtures';
+import { assessment, id, saved } from '../fixtures';
 import { z } from 'zod';
 const sdk = vi.hoisted(() => ({
   listeners: new Map<string, (data: unknown) => void>(),
@@ -656,4 +656,40 @@ it('keeps guest exports in private tool metadata and validates deletion receipts
   sdk.callServerTool.mockResolvedValueOnce({ structuredContent: { deleted: true } });
   await bridge.deleteGuestData?.();
   expect(bridge.guestKey?.()).not.toBe('b'.repeat(64));
+});
+
+it('keeps server saves, deletion and model context working when optional host storage throws', async () => {
+  vi.spyOn(window, 'parent', 'get').mockReturnValue(mockDeep<Window>());
+  sdk.getHostCapabilities.mockReturnValue({ updateModelContext: {} });
+  window.openai = {
+    setWidgetState: () => {
+      throw new Error('Host recovery unavailable');
+    },
+  };
+  const bridge = createBridge();
+  await expect(bridge.remember(view())).resolves.toBeUndefined();
+  expect(sdk.updateModelContext).toHaveBeenLastCalledWith({
+    structuredContent: { assessment: view().assessment, result: view().result },
+  });
+  sdk.callServerTool.mockResolvedValueOnce({ structuredContent: saved() });
+  await expect(
+    bridge.call('save_assessment', {
+      assessment: assessment(),
+      idempotencyKey: id,
+      consent: true,
+    }),
+  ).resolves.toEqual(saved());
+  sdk.callServerTool.mockResolvedValueOnce({
+    _meta: { 'ai-ireland/guest-data': { assessments: [] } },
+  });
+  await expect(bridge.guestData?.()).resolves.toEqual({ assessments: [] });
+  const oldKey = bridge.guestKey?.();
+  expect(oldKey).toMatch(/^[a-f0-9]{64}$/);
+  sdk.callServerTool.mockResolvedValueOnce({ structuredContent: { deleted: true } });
+  await expect(bridge.deleteGuestData?.()).resolves.toBeUndefined();
+  expect(bridge.guestKey?.()).not.toBe(oldKey);
+  await expect(bridge.clear?.()).resolves.toBeUndefined();
+  expect(sdk.updateModelContext).toHaveBeenLastCalledWith({
+    structuredContent: { status: 'account_deleted' },
+  });
 });

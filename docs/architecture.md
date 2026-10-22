@@ -16,11 +16,11 @@ The application is a pnpm workspace with root-managed runtime/tooling dependenci
 
 `apps/shared/design-tokens.css` owns the common brand palette, spacing scale, semantic text sizes, corner radii, minimum control targets and standard assessment dimensions. The build prepends these primitives to both the embedded/account stylesheet and the website stylesheet, while the Vite entrypoint imports the same file. Host theme variables take precedence in the embedded app; light/dark fallbacks use the shared palette. The public website keeps its editorial heading scale and light paper theme but shares the brand colours, body font and spacing primitives. No runtime UI/server import is introduced.
 
-The welcome screen uses the official AI Ireland logo, retained byte-for-byte from `apps/worker/assets/ai-ireland-logo.png` in `apps/ui/assets/ai-ireland-logo.png`. The UI build embeds PNG and WebP imports as data URLs, so the logo needs no external image request or CSP domain permission. Its original colours and aspect ratio are preserved in both themes, with explicit image dimensions reserving layout space.
+The standalone assessment header, website, account and consent pages use the official AI Ireland logo from the single canonical asset `apps/shared/ai-ireland-logo.png`. Auth0 references the same published `/brand/ai-ireland.png`; the packaged icon contains the identical PNG with square layout padding. The UI build embeds PNG and WebP imports as data URLs, so the logo needs no external image request or CSP domain permission. Its original colours and aspect ratio are preserved in both themes, with explicit image dimensions reserving layout space.
 
 Within `.assessment`, body and secondary text use the shared 16px base size. Optional instructions and redundant result eyebrows are removed rather than made smaller. Compact plans use numbered rows; week/time details remain in the complete plan. Result methodology is available through an explicit disclosure, while provisional status and the single-respondent company limitation remain visible. `icons.tsx` owns simple outline icons and ghost buttons for Back, Home, Edit and collapsing an expanded view. Icon controls retain accessible names, hover titles, keyboard operation and minimum 44px touch targets. Question hints use the same outline treatment through a native disclosure. Choices, saving, destructive actions and other less obvious actions keep explicit text labels.
 
-`apps/ui/src/style.css` is the single source of presentation styles for the MCP component and linked account, legal, support and consent pages. Questions use a single heading and optional hint disclosure; task privacy, explicit-save guidance and destructive-action explanations stay visible at the relevant decision. Linked account/legal pages put secondary information links in the footer. Saved answers are rendered as readable evidence, optional task, confidence and professional context rather than raw JSON. The UI build exports those styles alongside the generated widget HTML for Worker composition; adapters receive trusted styles from the Worker rather than importing UI code. All embedded screens use the same shell and shared action-plan component. Saved results use the same in-place summary/complete-plan expansion as new results. External identity-provider pages retain their provider-managed appearance.
+`apps/ui/src/style.css` owns component presentation; `apps/worker/src/account.css` adds scoped presentation for linked account, legal, support and consent pages. Questions use a single heading and optional hint disclosure; task privacy, explicit-save guidance and destructive-action explanations stay visible at the relevant decision. Linked account/legal pages put secondary information links in the footer. Saved answers are rendered as readable evidence, optional task, confidence and professional context rather than raw JSON. The UI build exports those styles alongside the generated widget HTML for Worker composition; adapters receive trusted styles from the Worker rather than importing UI code. All embedded screens use the same shell and shared action-plan component. Saved results use the same in-place summary/complete-plan expansion as new results. External identity-provider pages retain their provider-managed appearance.
 
 The public website has its own presentation boundary: `apps/worker/src/site.css`, curated content in `site-content.ts`, a server-rendered shell in `site.ts`, and archive browsing in `archive.ts`. `publicPage` handles the searchable archive and known curated paths before app legal/support pages. The eleven curated routes overlay their original source pages; the full source bodies remain accessible through `/library` and `/archive/pages/:id/`. All imported publications also retain their original WordPress paths and stable ID mirrors. Unknown and inherited object keys do not become curated routes. Website styles never enter MCP HTML or consent pages. The UI build emits website CSS and four optimized embedded photos into ignored generated source; generated files are never hand-edited.
 
@@ -36,7 +36,7 @@ The six scored-question stages share a progress area and a 508px minimum content
 
 QuestionStep, ConfidenceStep and TaskStep own presentation for their respective questionnaire stages; StepHeading and QuestionArt share the visual hierarchy and topic illustrations with new and saved results. The assessment component retains transitions and transient state. Confidence controls carry contextual accessible names, answer choices remain native buttons, and illustrations are decorative. These components import contracts only and add no persistence, scoring or protocol behavior.
 
-Readiness is averaged over known answers. Starting <0.75, Exploring <1.5, Building <2.5; Leading additionally requires all six known dimensions and safe-use >=2. Fewer than three known answers receive starter actions with no stage. Unknown/skip answers are missing evidence. Confidence never changes readiness. Action ordering is stable and prioritises missing/low evidence. Preserve the rubric identifier when saving results; introduce a version migration before accepting future rubrics, rather than reinterpreting history.
+Readiness is averaged over known answers. Starting <0.75, Exploring <1.5, Building <2.5; Leading additionally requires all six known dimensions and safe-use >=2. The current `2026-10-v2` rubric also requires checking >=2; the explicitly requested `2026-10-v1` rubric retains its original calculation for historical replay. Fewer than three known answers receive starter actions with no stage. Unknown/skip answers are missing evidence. Confidence never changes readiness. Action ordering is stable and prioritises missing/low evidence. Preserve the rubric identifier when saving results; introduce a version migration before accepting future rubrics, rather than reinterpreting history.
 
 Guest state lives in React and optional host-managed widget state. Local answers, confidence choices and restarting commit synchronously and advance without waiting for host acknowledgement or displaying a network busy state. Optional host sync failures cannot block these actions. The bridge serializes model-context requests and replaces unsent intermediate snapshots with the newest complete assessment/result; widget recovery state is updated for every commit. An unresponsive host can delay context delivery but cannot prevent local progress. Question retrieval, evaluation, saving and account actions still await their actual data requests. `updateModelContext` makes explicit assessment state available to the conversation. Only the current assessment is sent; no full chat history, audio or transcript is requested. Optional extensions are feature-detected. Model context updates run only when the host advertises support; a rejected update cannot block answering questions. Incoming host views enter the same per-track draft cache as local edits. Save idempotency keys belong to assessment snapshots within each track, including conversational edits. No browser localStorage or AI Ireland guest database is used.
 
@@ -141,7 +141,7 @@ include complete request and response payloads.
 
 Old content-hashed assessment URLs are accepted by a constrained MCP resource template: only the AI Ireland assessment namespace and a lowercase 64-character hexadecimal revision are eligible. The requested URI is preserved and the current compatible component is returned, with identical MIME type and CSP metadata. These are compatibility aliases, like v1–v8, rather than immutable archived bundles. Newly discovered descriptors still use the current HTML hash, so changes publish a new cache key. This approach requires retaining the view/bridge contracts; a future incompatible protocol must retain its own implementation. Tests read release A's advertised URI from release B and reject unrelated or malformed resource addresses. This does not invalidate an already cached host document or establish that the separate first-load host problem is resolved.
 
-The questionnaire contract requires all six unique dimensions in canonical order and exactly one of each answer choice. Assessment, questionnaire and result tracks must agree. Rendering a current assessment regenerates canonical question wording and recalculates any supplied result from explicit answers, while saved historical records retain their stored results. Malformed payloads fail before reaching the component. Per-track UI positions are transient, alongside the existing drafts; changing tracks and returning restores the exact step, including optional task drafts and intentional Back navigation. Incoming conversation drafts still derive their first unanswered step. Account erasure clears the position map too.
+The questionnaire contract requires all six unique dimensions in canonical order and exactly one of each answer choice. Assessment, questionnaire and result tracks and rubric versions must agree. Rendering a current assessment regenerates canonical question wording and recalculates any supplied result from explicit answers, while saved historical records retain their stored results. Malformed payloads fail before reaching the component. Per-track UI positions are transient, alongside the existing drafts; changing tracks and returning restores the exact step, including optional task drafts and intentional Back navigation. Incoming conversation drafts still derive their first unanswered step. Account erasure clears the position map too.
 
 The standalone component sends Save to POST /account/save. It uses the existing HttpOnly session cookie and the same application save use case as MCP. The server requires a same-origin POST, assessments:write, an active owner/version, valid assessment data, explicit consent and an idempotency key. Anonymous/expired sessions receive 401 rather than an HTML login page. The login tab preserves the original draft; saving requires another explicit button press after sign-in. Reading or connecting an account still saves nothing.
 
@@ -299,3 +299,148 @@ production client credential would have wider provider access. No identity users
 are migrated or deleted as part of the environment-tag change. Production email,
 reviewer access and actual login/export/erasure remain launch checks, as recorded
 in docs/production.md.
+
+### Standalone account presentation (22 October 2026)
+
+`apps/worker/src/account.css` scopes the shared account, consent, support and legal
+page design under `.account-site`. The UI build includes it with the shared tokens;
+embedded assessment selectors are unaffected. `website.page` owns the responsive
+masthead, editorial introduction, content panel and footer. Consent uses the same
+panel and explicit permission list. Standalone assessment framing is scoped to
+`.assessment.standalone`; host-embedded sizing and theme negotiation are unchanged.
+The presentation change preserves form methods, ownership checks, scopes, deletion
+confirmation, CSRF headers and data retention disclosures. Auth0-hosted pages are
+managed separately: Universal Login branding is tenant-wide, including the
+production application and other applications in that tenant.
+
+Verification: `pnpm check:all` passed after the final spacing correction (246
+unit/integration tests, 82 desktop/mobile browser tests; 99.64% lines, 97.22%
+branches, 98.95% functions, 98.24% statements). Visual review covered desktop/mobile
+account connection, consent, privacy, standalone welcome and saved-plan screenshots.
+Production version `479116cf-d9c5-4bf7-a40b-2bf60f19eb5f` was deployed on
+22 October 2026 and the account page reloaded successfully in Chrome. The owner
+subsequently prioritized AI Ireland over Leaving Cert Maths and authorized shared
+tenant branding. Auth0 confirmed the published theme was live: cream page
+background, green controls, AI Ireland logo, 16px reference type, bold headings,
+10px input/button corners and 24px card corners. English login, signup and recovery
+request copy now names AI Ireland instead of the technical tenant identifier.
+Production login, signup and recovery request pages were visually checked in
+Chrome at desktop and 390px widths. Evidence is in
+`docs/design/screenshots/account/*live-auth0*.png`. Mobile Chrome emulation is not
+a native iOS host test. No credentials, grants or authentication policies changed;
+no password reset was submitted for this visual check.
+
+## Deep review: guest persistence and host recovery — 22 October 2026
+
+Two defects were reproduced and corrected during the current review:
+
+- Optional host `setWidgetState` failures could interrupt server saves and context
+  updates, or turn a completed guest deletion into a reported failure before local
+  recovery was cleared. GuestSession now treats host recovery writes like optional
+  browser storage: a failed write leaves the private key usable in memory and does
+  not interrupt server operations or local erasure. This cannot guarantee deletion
+  of host-managed snapshots when the host rejects writes; host data remains under
+  the host's controls, as disclosed. Bridge regressions cover save, export, key
+  rotation, deletion and model-context updates with a throwing host writer.
+- Linking a result removed its guest row, but a delayed guest save with the same
+  request key could recreate it. Migration `0006_guest_transfers.sql` adds a
+  minimal owner-hash/request-key transfer marker. Guest removal records that marker
+  atomically with row deletion; saves reject retired requests. Other guest keys and
+  request keys remain independent. Full guest deletion removes transfer markers
+  while retaining the existing key tombstone. Real SQLite tests demonstrate the
+  original failure, late-save rejection, transfer-before-save and owner isolation.
+
+Migration 0006 was applied locally and to production before deploying Worker
+`9773bf02-f298-4fdf-b1d6-655250274678` on 22 October. Wrangler confirmed no pending
+production migrations afterward. No existing assessment payload is changed by
+the additive migration. A rollback of the Worker leaves the extra table harmless,
+but reintroduces the late-save behavior.
+
+The current review gate passed: `pnpm check:all`, 248 unit/integration tests and
+82 desktop/mobile browser tests. GuestSession and D1GuestStore both have 100% of
+all four coverage metrics. This verifies these fixes, not completion of the
+repository-wide review; remaining areas require further inspection.
+
+### Consistent logo — 22 October 2026
+
+The official PNG is now owned by `apps/shared/ai-ireland-logo.png`; duplicate UI
+and Worker copies were removed. The build publishes that file at
+`/brand/ai-ireland.png`, and React embeds the same asset for the standalone header
+throughout the assessment. Account, consent, legal and support pages replace the
+decorative star wordmark with that original logo. Account-page CSP allows only
+same-origin images. The embedded component continues to let the host display app
+identity. Auth0 already references the canonical public image. The packaged icon's
+embedded PNG and the deployed image were verified byte-identical to the shared
+file (SHA-256 `bdb48ab6258d9e978fb331d49d4b41173ba03a57158e06920308cb6782d6a434`).
+
+`pnpm check:all` passed with 248 unit/integration and 82 browser tests before the
+production deployment above. Live Chrome checks confirmed account/consent image
+loading and a persistent assessment logo through the first step. The 390px visual
+evidence is `docs/design/screenshots/account/mobile-live-assessment-logo.png`;
+desktop account/consent screenshots are stored alongside it. Public health,
+account, privacy, terms and support routes returned 200 after deployment. This
+does not claim an updated OpenAI directory listing or native iOS host validation.
+
+### Question review and versioned checking safeguard — 22 October 2026
+
+The review reproduced a v1 result of Leading with checking=0 and every other
+answer=3. New assessments default to `2026-10-v2`, which requires checking >=2
+as well as the existing safety, completeness and average thresholds for Leading.
+Question wording and answer anchors are unchanged in this revision. This remains
+a directional self-assessment, not validated evidence of expertise.
+
+Both versions remain accepted. Explicit historical requests, native signed
+continuations, rendering, context removal and restarting an existing draft retain
+that draft's version. A new welcome-screen assessment receives the server's current
+version. Saving, retrying and exporting v1 records preserve their historical result;
+no stored payload is rewritten and no database migration is required. The UI derives
+the draft version from its questionnaire instead of assuming the bundled constant.
+A mounted old component may need reopening to accept the newer schema.
+
+Explanations, examples and follow-up prompts were confirmed to exist in the current
+inline “Need a hint?” control; no duplicate help UI was introduced. Broader wording
+recommendations (one concept per question, beginner-friendly anchors, and company
+size neutrality) remain a separate content revision requiring usability review.
+
+Local verification passed `pnpm check:all`: 259 unit/integration tests and 82
+Chromium desktop/mobile browser cases, strict lint/types, architecture checks,
+policy probes and production builds. All per-file coverage floors passed
+(99.70% lines, 97.29% branches, 98.95% functions, 98.29% statements overall).
+Regression cases cover the checking threshold, version consistency, old-record
+reads/exports/idempotent retries, MCP replay and context removal/restart. This
+rubric revision has not been deployed or verified in native ChatGPT iOS.
+
+### Deep review: recommendations and archive media — 22 October 2026
+
+The current v2 result now derives opportunity and learning-topic labels from its
+selected actions. Previously a respondent with established skills could receive
+“Try one small task” as a topic while the matching action was “Improve a familiar
+workflow.” V1 replay keeps its historical labels and stored results remain intact.
+
+The content sanitizer now resolves audio sources only when an explicit nonblank
+HTTP(S) URL exists, upgrades media URLs to HTTPS to match archive CSP, removes
+unusable source/player elements, and retains same-origin recording links. Empty
+media attributes no longer become the article URL. The checked-in snapshot has
+121 audio elements with nested sources: their parent previously acquired a bogus
+article-page `src`, taking precedence over the playable child source. Regression
+fixtures reproduce nested audio, same-origin video, empty input and HTTP media.
+
+Content refresh downloads and validates all collections against the shared public
+contracts, checks pagination/counts/unique IDs and completes the additional-content
+audit before touching the active snapshot. A complete staged directory replaces
+it using same-filesystem renames. If installation fails, the previous directory
+is restored; if restoration also fails, the backup is retained and its path is
+reported. This is a recoverable directory swap, not a claim of an uninterrupted
+atomic exchange: concurrent builds should not run during content refresh. A hard
+process interruption can leave `.wordpress-sync-*` recovery directories; inspect
+`previous` before removing one. Tests run the actual script with synthetic network
+responses and filesystem failures in temporary directories, including successful
+initial installation and backup retention. No live content refresh was performed.
+
+Local verification passed `pnpm check:all`: 269 unit/integration tests and 82
+Chromium desktop/mobile cases. Coverage is 99.70% lines, 97.36% branches, 98.95%
+functions and 98.30% statements, with every per-file floor intact. A separate
+check of all generated archive pages confirmed that the 121 affected players
+retain their HTTPS child sources and no longer acquire a parent article-page URL.
+This validates generated markup, not third-party audio availability or playback.
+The new v2 scoring/topic changes and archive media fixes await deployment.

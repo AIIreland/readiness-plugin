@@ -25,8 +25,14 @@ and the remaining operational/submission checks below are not complete.
 | Cleanup schedule   | Every five minutes                                        |
 | HTTP ingress       | Custom Domain enabled; workers.dev/preview URLs disabled  |
 
-The active Worker version is `8edd1ab0-3128-4531-b22e-8d145175d6a8`, deployed on
-21 October at 12:58 UTC with 100% traffic confirmed by Wrangler. The Custom Domain
+The active Worker version is `9773bf02-f298-4fdf-b1d6-655250274678`, deployed on
+22 October at 14:53 UTC with 100% traffic rechecked through Wrangler. It includes
+the guest-transfer/recovery fixes and consistent official logo documented in
+[architecture evidence](architecture.md). The v2 rubric and archive media corrections
+are still local and have not been deployed.
+
+The initial public launch used version `8edd1ab0-3128-4531-b22e-8d145175d6a8` on
+21 October at 12:58 UTC. The Custom Domain
 `aiireland.khimba.ai` was transferred from staging to production by the deployment.
 The configuration declares the exact hostname and zone ID; workers.dev and
 preview URLs remain disabled. Both rate-limiting bindings, production storage,
@@ -34,7 +40,7 @@ five-minute cleanup cron and existing session/client secrets were retained.
 Staging remains reachable through its existing workers.dev address.
 Public launch does not establish OpenAI approval or completed account verification.
 
-All five D1 migrations have been applied, with none pending. Initial aggregate
+Six D1 migrations have been applied, including guest-transfer protection in 0006. The latest no-pending check is recorded in architecture evidence. Initial aggregate
 queries confirmed zero account assessments, guest assessments and pending account
 cleanups. The initial Time Travel bookmark is
 `00000000-00000014-00005109-a184c402b3cb052eb5fd731e0d5f14f6`. This confirms a

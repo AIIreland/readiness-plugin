@@ -1,9 +1,33 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
+import { resolve, join } from 'node:path';
+import { build } from 'esbuild';
 import { Buffer } from 'node:buffer';
 import { gzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 const base = 'https://public-api.wordpress.com/wp/v2/sites/aiireland.ie';
-await mkdir('content/wordpress', { recursive: true });
+const compiled = await build({
+  stdin: {
+    contents:
+      "export { wordpressContentSchema, wordpressTermSchema } from '../packages/contracts/src/index.ts';",
+    resolveDir: import.meta.dirname,
+    loader: 'ts',
+  },
+  bundle: true,
+  platform: 'node',
+  format: 'esm',
+  write: false,
+});
+if (!compiled.outputFiles[0]) throw Error('Could not load content contracts');
+const { wordpressContentSchema, wordpressTermSchema } = await import(
+  `data:text/javascript;base64,${Buffer.from(compiled.outputFiles[0].contents).toString('base64')}`
+);
+const files = new Map();
+function integerHeader(response, name) {
+  const raw = response.headers.get(name);
+  if (raw === null || !/^\d+$/.test(raw) || !Number.isSafeInteger(Number(raw)))
+    throw Error(`Invalid pagination header: ${name}`);
+  return Number(raw);
+}
 const manifest = {
   site: 'https://aiireland.ie',
   fetchedAt: new Date().toISOString(),
@@ -24,11 +48,17 @@ for (const kind of ['posts', 'pages', 'product', 'categories', 'tags']) {
       signal: globalThis.AbortSignal.timeout(60000),
     });
     if (!response.ok) throw Error(`${kind} ${page}: ${response.status}`);
-    totalPages = Number(response.headers.get('x-wp-totalpages'));
-    total = Number(response.headers.get('x-wp-total'));
+    const pages = integerHeader(response, 'x-wp-totalpages');
+    const count = integerHeader(response, 'x-wp-total');
+    if ((count > 0 && pages === 0) || (page > 1 && (pages !== totalPages || count !== total)))
+      throw Error('Collection changed during refresh: ' + kind);
+    totalPages = pages;
+    total = count;
     const data = await response.json();
     if (!Array.isArray(data)) throw Error('Expected collection');
-    records.push(...data);
+    const schema =
+      kind === 'categories' || kind === 'tags' ? wordpressTermSchema : wordpressContentSchema;
+    records.push(...data.map((record) => schema.parse(record)));
     console.log(kind, page, totalPages, data.length);
     page++;
   } while (page <= totalPages);
@@ -39,7 +69,7 @@ for (const kind of ['posts', 'pages', 'product', 'categories', 'tags']) {
     (record) => record._embedded?.['wp:featuredmedia']?.[0]?.source_url,
   ).length;
   const bytes = Buffer.from(JSON.stringify(records));
-  await writeFile(`content/wordpress/${kind}.json.gz`, gzipSync(bytes));
+  files.set(`${kind}.json.gz`, gzipSync(bytes));
   manifest.collections[kind] = {
     total,
     pages: totalPages,
@@ -58,5 +88,40 @@ for (const type of ['jetpack-portfolio', 'jp_pay_product', 'wpuf_subscription'])
     throw Error(`Additional public content needs an importer: ${type}`);
   manifest.publicContentTypes[type] = 0;
 }
-await writeFile('content/wordpress/manifest.json', JSON.stringify(manifest, null, 2) + '\n');
+files.set('manifest.json', JSON.stringify(manifest, null, 2) + '\n');
+await mkdir('content', { recursive: true });
+const work = await mkdtemp(resolve('content/.wordpress-sync-'));
+const next = join(work, 'next');
+const previous = join(work, 'previous');
+const destination = resolve('content/wordpress');
+let preserveBackup = false;
+try {
+  await mkdir(next);
+  for (const [name, bytes] of files) await writeFile(join(next, name), bytes);
+  let hadPrevious = true;
+  try {
+    await rename(destination, previous);
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+    hadPrevious = false;
+  }
+  try {
+    await rename(next, destination);
+  } catch (error) {
+    if (hadPrevious) {
+      try {
+        await rename(previous, destination);
+      } catch (restoreError) {
+        preserveBackup = true;
+        throw new AggregateError(
+          [error, restoreError],
+          `Snapshot restore failed; the last good snapshot remains at ${previous}`,
+        );
+      }
+    }
+    throw error;
+  }
+} finally {
+  if (!preserveBackup) await rm(work, { recursive: true, force: true });
+}
 console.log(JSON.stringify(manifest));

@@ -503,7 +503,7 @@ textarea {
   gap: var(--ai-space-4);
   margin-bottom: var(--ai-space-6);
 }
-.welcome-logo {
+.assessment-logo {
   display: block;
   width: 64px;
   height: auto;
@@ -1110,4 +1110,51 @@ details.foundation-card {
 }
 details.foundation-card summary {
   padding-inline: 0;
+}
+
+/* Standalone app presentation; embedded screens keep the host's theme and geometry. */
+body:has(.assessment.standalone) {
+  min-height: 100svh;
+  display: flow-root;
+  background: light-dark(var(--ai-paper), var(--ai-dark-paper));
+}
+.assessment.standalone {
+  margin-block: 32px;
+  padding: clamp(24px, 5vw, 48px);
+  background: var(--color-background-primary, light-dark(var(--ai-white), var(--ai-dark-soft)));
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  box-shadow: 0 16px 56px #183c3208;
+}
+.standalone .assessment-header {
+  padding-bottom: 24px;
+  margin-bottom: 32px;
+}
+.standalone .account-links {
+  font-size: 14px;
+  gap: 20px;
+}
+.standalone .account-links a {
+  text-underline-offset: 5px;
+}
+.standalone .track-card {
+  background: light-dark(#f8f9f4, var(--ai-dark-paper));
+  border-radius: 20px;
+}
+.standalone .track-card:focus-visible {
+  outline-offset: 4px;
+}
+@media (max-width: 760px) {
+  .assessment.standalone {
+    margin: 12px;
+    border-radius: 20px;
+    padding: 24px 20px;
+  }
+  .standalone .assessment-header {
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .standalone .account-links {
+    gap: 12px;
+  }
 }
