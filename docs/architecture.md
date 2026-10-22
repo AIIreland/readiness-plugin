@@ -444,3 +444,18 @@ check of all generated archive pages confirmed that the 121 affected players
 retain their HTTPS child sources and no longer acquire a parent article-page URL.
 This validates generated markup, not third-party audio availability or playback.
 The new v2 scoring/topic changes and archive media fixes await deployment.
+
+### Linux mobile follow-up
+
+Linux CI run 39804772437 tested commit `5cfe806`: the static/coverage/build gates
+passed, but the mobile stable-sizing case failed consistently by 28.578125px on
+the personal access question (81 other browser cases passed). The standalone
+outer card and inner step both applied padding, narrowing the text column enough
+for the Linux font metrics to expand that question. The standalone step now uses
+the existing outer card's padding, with no second border or inset. Embedded styles,
+font sizes, touch targets and the 2px stability assertion are unchanged. The
+correction requires a new successful Linux run before production deployment.
+
+The corrected layout passed the full local `pnpm check:all` gate again: 269
+unit/integration tests and 82 browser cases, including unchanged sizing, narrow
+width, magnification and embedded geometry checks. Linux verification is pending.

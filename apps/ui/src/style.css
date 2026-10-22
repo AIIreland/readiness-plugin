@@ -1126,6 +1126,12 @@ body:has(.assessment.standalone) {
   border-radius: 28px;
   box-shadow: 0 16px 56px #183c3208;
 }
+.standalone .assessment-step {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
 .standalone .assessment-header {
   padding-bottom: 24px;
   margin-bottom: 32px;
