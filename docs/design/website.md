@@ -53,7 +53,7 @@ Retrieved from the live official websites on 2026-10-17. Source files are retain
 
 | Brand      | Official source                                                                                                                            | Local asset                                                         |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
-| AI Ireland | [Current source-site logo](https://i0.wp.com/aiireland.ie/wp-content/uploads/2023/04/cropped-ai_ireland_logo-6-1.webp?fit=480%2C466&ssl=1) | [ai-ireland-logo.png](../../apps/worker/assets/ai-ireland-logo.png) |
+| AI Ireland | [Current source-site logo](https://i0.wp.com/aiireland.ie/wp-content/uploads/2023/04/cropped-ai_ireland_logo-6-1.webp?fit=480%2C466&ssl=1) | [ai-ireland-logo.png](../../apps/shared/ai-ireland-logo.png)        |
 | AI Awards  | [Current Awards-site header logo](https://aiawards.ie/wp-content/uploads/ai-awards-homepage-speed-20260918/header-logo-q85.webp)           | [ai-awards-logo.webp](../../apps/worker/assets/ai-awards-logo.webp) |
 
 ## Complete public archive

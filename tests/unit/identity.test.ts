@@ -38,10 +38,49 @@ describe('account identity privacy boundary', () => {
       'https://tenant.auth0.com/api/v2/users/google-oauth2%7Cowner',
       expect.objectContaining({
         method: 'GET',
-        redirect: 'error',
+        redirect: 'manual',
         headers: { Authorization: 'Bearer management-token' },
       }),
     );
+  });
+  it('rejects redirects without forwarding credentials for profile export and deletion', async () => {
+    const fetcher = vi.fn();
+    vi.stubGlobal('fetch', fetcher);
+    const identity = new AccountIdentity(environment());
+    for (const method of ['profile', 'delete'] as const) {
+      fetcher.mockReset();
+      fetcher.mockResolvedValueOnce(
+        new Response(null, {
+          status: 302,
+          headers: { Location: 'https://untrusted.example/token' },
+        }),
+      );
+      await expect(identity[method]('owner')).rejects.toThrow('Identity service unavailable');
+      expect(fetcher).toHaveBeenCalledExactlyOnceWith(
+        'https://tenant.auth0.com/oauth/token',
+        expect.objectContaining({ redirect: 'manual', method: 'POST' }),
+      );
+      fetcher.mockReset();
+      fetcher
+        .mockResolvedValueOnce(Response.json({ access_token: 'management-token' }))
+        .mockResolvedValueOnce(
+          new Response(null, {
+            status: 307,
+            headers: { Location: 'https://untrusted.example/user' },
+          }),
+        );
+      await expect(identity[method]('owner')).rejects.toThrow(
+        method === 'profile' ? 'Identity export unavailable' : 'Identity cleanup requires retry',
+      );
+      expect(fetcher).toHaveBeenCalledTimes(2);
+      expect(fetcher).toHaveBeenLastCalledWith(
+        'https://tenant.auth0.com/api/v2/users/owner',
+        expect.objectContaining({
+          redirect: 'manual',
+          method: method === 'profile' ? 'GET' : 'DELETE',
+        }),
+      );
+    }
   });
   it('uses an idempotent provider deletion and refuses unconfirmed failures', async () => {
     const fetcher = vi.fn();

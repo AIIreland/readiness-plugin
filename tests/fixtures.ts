@@ -33,6 +33,8 @@ export function saved(overrides: Partial<SavedAssessment> = {}): SavedAssessment
 export function environment() {
   const env = mockDeep<Env>();
   env.ASSETS = undefined;
+  env.ASSESSMENT_RATE_LIMIT = undefined;
+  env.ACCOUNT_RATE_LIMIT = undefined;
   env.PUBLIC_ORIGIN = 'https://ai.example.com';
   env.UI_ORIGIN = 'https://widget.ai.example.com';
   env.AUTH0_DOMAIN = 'tenant.auth0.com';
@@ -40,6 +42,7 @@ export function environment() {
   env.AUTH0_CLIENT_SECRET = 'test-secret';
   env.SESSION_SECRET = 'test-session-secret-with-more-than-32-characters';
   env.SUPPORT_EMAIL = 'support@example.com';
+  env.PUBLISHER_NAME = undefined;
   return env;
 }
 export function accountData() {

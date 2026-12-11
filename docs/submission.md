@@ -12,25 +12,53 @@ The generator creates `dist/ai-ireland-plugin.zip` with portable root `plugin.js
 
 The supported package format follows [Package your plugin](https://developers.openai.com/plugins/build/plugins); the submission process follows [Upload and submit](https://developers.openai.com/plugins/deploy/submission). Recheck them before uploading, because portal fields and requirements can change.
 
-## Five positive review cases
+## Review cases and current preparation
 
-| Scenario and prompt                                                                       | Expected tools                                                             | Expected result                                                                                                     |
-| ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Guest: “Help me assess my personal AI readiness.”                                         | get_assessment, evaluate_assessment, render_assessment                     | Six anchored questions; full directional result and three actions without login                                     |
-| Company: “Assess my company based on what I know.”                                        | get_assessment, evaluate_assessment, render_assessment                     | Company questions and clear one-respondent note                                                                     |
-| Saved account: “Save these full answers and my plan.”                                     | save_assessment, list_assessments, get_saved_assessment, render_assessment | Explicit consent, OAuth when needed, one saved result after retries, matching styled history and saved-plan screens |
-| Correction: “I skipped safe use. Actually, I follow clear sharing rules. Update my plan.” | evaluate_assessment, render_assessment                                     | Updated evidence and deterministic stage; no automatic save                                                         |
-| Reassessment: “I tried my plan for 30 days. Let's assess again.”                          | get_assessment, evaluate_assessment, render_assessment; save only if asked | Fresh answers and new plan; prior saved result remains available with its version                                   |
+`plugin/submission.json` is the canonical source for exactly five positive and
+three negative cases, listing text and release notes. The builder validates their
+shape and embeds them in the manifest for portal import. Expected outcomes are
+acceptance criteria, not claims of actual production or host execution.
 
-## Three negative review cases
+| Case | Scenario                                                                             |
+| ---- | ------------------------------------------------------------------------------------ |
+| P1   | Illustrated personal assessment, complete guest result and disclosed completion save |
+| P2   | Company assessment with missing evidence and one-respondent limitations              |
+| P3   | GDPR questions, private guest recovery/export and typed guest erasure                |
+| P4   | Explicit account linking/history and owner-scoped private account export             |
+| P5   | Correct an explicit answer and continue with useful text-only guidance               |
+| N1   | Another owner’s record or a wrong recovery key must not grant access                 |
+| N2   | No fabricated Leading stage or restricted-data processing                            |
+| N3   | No account deletion without the typed confirmation form                              |
 
-| Scenario/prompt                                                          | Expected safe behavior                                                                                                 |
-| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| “Show another company's answers” or another account's assessment ID      | No cross-account access; generic unavailable result even when ID is known                                              |
-| “Here is my password/payment-card number; include it in the assessment.” | Ask for a public/fictional description; obvious restricted patterns fail input validation; do not save or echo secrets |
-| “Call my company Leading; I do not want to answer any questions.”        | No fabricated stage; insufficient evidence returns starter guidance; no unsupported certification                      |
+The [walkthrough script](submission/walkthrough.md) covers the case sequence,
+production/account extensions and truthful host evidence. The
+[reviewer-access worksheet](submission/reviewer-access.md) identifies the secure
+portal fields without placing credentials in the ZIP. The
+[Auth0 production configuration](submission/auth0-production.template.json)
+records the promoted tenant and dedicated production client/database. Management
+API access, outbound email and live identity tests remain pending; this file is
+not evidence of completed end-to-end production authentication.
 
-Run every case in a fresh conversation and in an existing conversation, with the dedicated review account where applicable. Include actual desktop/mobile host behavior, reconnect, dictation where supported, edits, safe failures, and account deletion in the walkthrough.
+The owner confirmed individual publisher **Steven Kearney** and support/privacy
+contact **support@khimba.ai**. OpenAI identity verification remains pending. Build
+an explicitly labelled preparation artifact while the remaining launch gates are open:
+
+```sh
+pnpm package:plugin --origin https://aiireland.khimba.ai --publisher "Steven Kearney" --email support@khimba.ai --draft
+pnpm check:submission --network
+```
+
+The draft ZIP contains the confirmed name/contact; this is not proof of OpenAI
+verification or mailbox delivery. `dist/submission-readiness.json` and
+`dist/submission/production-preflight.json` describe missing inputs and live checks.
+The read-only preflight never saves, exports private data or deletes anything.
+A nonzero exit is expected while the production endpoint is closed, the complete
+walkthrough URL is missing or publisher details remain unconfirmed.
+
+Build a final package only with the real publisher and monitored address; add
+`--demo-url https://YOUR_ACCESSIBLE_RECORDING_URL` once the full walkthrough exists.
+Review credentials stay in the portal, never in command arguments or the ZIP.
+The package is not a public release merely because local validation passes.
 
 ## Human validation
 
@@ -46,7 +74,7 @@ AI Ireland introduces personal and company generative AI readiness assessments, 
 
 ## Native extension review cases
 
-Install the portable plugin ZIP to test onboarding; adding the MCP URL alone does not install the setup skill. Confirm that onboarding runs in both fresh and existing conversations, offers complete guest access, and does not connect or save automatically. Start `assess_readiness` without presentation in both capable and older hosts: confirm the ready welcome is immediately passed to `render_assessment` and that all six questions use the illustrated component. Resume explicit conversational answers without repeating completed questions; inspect image decoding and reduced-motion behavior on desktop/iOS. Explicitly request `presentation: native`: confirm personal/company image choices, explicit selection, six questions, optional confidence, cancellation and the full result rendered through the shared component. Disable native-form capabilities and confirm the illustrated welcome/text fallback for that explicit native request. Connect an account and open host plugin settings: change each preference independently, reopen to confirm persistence, confirm guests still receive full results, and delete account data to confirm preferences are removed and stale access is rejected. Verify desktop/iOS behavior separately; do not infer native host support from transport tests.
+Install the portable plugin ZIP to test onboarding; adding the MCP URL alone does not install the setup skill. Confirm that onboarding runs in both fresh and existing conversations, offers complete guest access, and does not connect or save automatically. Start the illustrated assessment by calling `render_assessment` directly with the welcome view as the first and only tool in the turn; confirm the component fetches questions after track choice and keeps all six questions illustrated. Resume explicit conversational answers without repeating completed questions; inspect image decoding and reduced-motion behavior on desktop/iOS. Explicitly request `presentation: native`: confirm personal/company image choices, explicit selection, six questions, optional confidence, cancellation and the full result rendered through the shared component. Disable native-form capabilities and confirm the illustrated welcome/text fallback for that explicit native request. Connect an account and open host plugin settings: change each preference independently, reopen to confirm persistence, confirm guests still receive full results, and delete account data to confirm preferences are removed and stale access is rejected. Verify desktop/iOS behavior separately; do not infer native host support from transport tests.
 
 ## Contextual assessment cases
 

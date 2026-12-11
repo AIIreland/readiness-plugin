@@ -175,6 +175,7 @@ test('sign-in opens separately and preserves the current guest assessment', asyn
 test('public pages and OAuth discovery are available without an account', async ({
   page,
   request,
+  baseURL,
 }) => {
   for (const path of ['/', '/privacy', '/terms', '/support', '/account']) {
     await page.goto(path);
@@ -183,5 +184,5 @@ test('public pages and OAuth discovery are available without an account', async 
   }
   const discovery = await request.get('/.well-known/oauth-protected-resource');
   expect(discovery.ok()).toBe(true);
-  expect(await discovery.json()).toMatchObject({ resource: 'http://127.0.0.1:8787' });
+  expect(await discovery.json()).toMatchObject({ resource: baseURL });
 });

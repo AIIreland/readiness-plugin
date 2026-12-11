@@ -4,6 +4,7 @@ import {
   personalizationSchema,
   questionnaireSchema,
   resultSchema,
+  rubricVersionSchema,
   trackSchema,
 } from './assessment';
 import { eventSchema } from './events';
@@ -31,7 +32,11 @@ const definitions = {
     output: nativeResultSchema,
   },
   get_assessment: {
-    input: z.strictObject({ track: trackSchema, context: personalizationSchema.optional() }),
+    input: z.strictObject({
+      track: trackSchema,
+      context: personalizationSchema.optional(),
+      rubricVersion: rubricVersionSchema.optional(),
+    }),
     output: questionnaireSchema,
   },
   evaluate_assessment: {

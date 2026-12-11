@@ -2,7 +2,8 @@ import type { D1Database, D1PreparedStatement, D1Meta } from '@cloudflare/worker
 import { describe, expect, it } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 import { D1AssessmentStore } from '@ai-ireland/adapters';
-import { id, saved } from '../fixtures';
+import { assessment, id, saved } from '../fixtures';
+import { evaluate } from '@ai-ireland/domain';
 function setup() {
   const db = mockDeep<D1Database>();
   const statement = mockDeep<D1PreparedStatement>();
@@ -31,6 +32,26 @@ function row() {
   };
 }
 describe('D1 persistence adapter', () => {
+  it('reads, exports and retries historical assessments without changing their rubric', async () => {
+    const { statement, store } = setup();
+    const input = assessment({ rubricVersion: '2026-10-v1' });
+    const record = saved({ assessment: input, result: evaluate(input) });
+    const historical = {
+      id,
+      created_at: record.createdAt,
+      assessment: JSON.stringify(input),
+      result: JSON.stringify(record.result),
+    };
+    statement.first.mockResolvedValue(historical);
+    statement.all.mockResolvedValue({
+      success: true,
+      results: [historical],
+      meta: mockDeep<D1Meta & Record<string, unknown>>(),
+    });
+    expect(await store.get('owner', id)).toEqual(record);
+    expect(await store.exportPage('owner', 0, '')).toEqual([record]);
+    expect(await store.save('owner', id, record)).toEqual(record);
+  });
   it('saves idempotently and reads using owner and request key', async () => {
     const { db, statement, store } = setup();
     statement.first.mockResolvedValue(row());

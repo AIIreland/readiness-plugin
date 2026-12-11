@@ -1,5 +1,30 @@
 # Cloudflare staging
 
+Current release: `c2748b53-6a72-4168-b6b1-d55963ecf85d` (21 October 2026).
+See [submission status](submission/status.md) for current evidence and remaining
+gates; dated sections below retain the deployment history.
+
+On 21 October the owner promoted the shared EU-2 Auth0 tenant to Production.
+The existing AI Ireland Staging client, database connection and Worker credentials
+remain unchanged. A new production-only client and database connection were
+created in the same tenant; this is not tenant isolation. See
+[production authentication status](production.md) for the pending tenant-wide
+Management API grant, outbound email and end-to-end identity tests.
+
+## Production domain reservation — 19 October 2026
+
+`aiireland.khimba.ai` is reserved for the isolated production environment in
+[production.md](production.md). This supersedes the earlier plan to change
+staging's origin. `wrangler.staging.jsonc` retains
+`https://ai-ireland-staging.stevenkearney.workers.dev` for public/component origins.
+The running staging Worker and its database have not been redeployed or migrated
+for this preparation.
+
+The custom domain was attached to staging during DNS onboarding, but staging's
+origin check rejects requests there. Transfer the domain to the production Worker
+only after its launch prerequisites pass. Keep staging results and recovery keys
+on staging; they do not automatically transfer to the separate production database.
+
 ## Latest verified staging — architecture hardening, 17 October 2026
 
 Version `9bba82c3-2bf7-4164-96ea-8d234d322f5e` deploys code commit `a82b0d6`, including the typed tool contracts, isolated package environments, assessment reducer/controller, modular Worker routes, serialized account cleanup and stricter lint/dependency policy gates.
@@ -307,3 +332,51 @@ Completing the illustrated wizard saves full answers and the plan automatically,
 Live HTTPS checks matched the deployed preview and MCP resource exactly to the tested generated HTML, including compatibility for an older resource URI. Sixteen tools, renderer-only UI links, public health/privacy/OAuth endpoints and both questionnaire tracks passed. Synthetic live REST and MCP checks verified guest save/retry identity, wrong-key isolation, component-private export, typed deletion and rejection of delayed saves after deletion. Three mobile-sized browser checks against staging passed, including full guest completion, reload, recovery and deletion, plus illustrated rendering and inline plan expansion. Synthetic saved records were deleted. No real account was exported or deleted.
 
 The existing ChatGPT connection's Refresh tools action completed after deployment without a displayed error. Open a fresh assessment to load the new resource; existing mounted components retain their prior code. Native ChatGPT iOS completion and real OAuth account linking remain live-host checks. This is staging deployment evidence, not public-directory approval or production deployment.
+
+## Submission preparation deployment — 21 October 2026
+
+Worker version `047ac61d-8bbb-4071-91f1-cfefc925656c` successfully deployed the
+submission-preparation application code (`4f05344`) to the existing staging
+workers.dev origin. Live public checks confirmed 16 tools, renderer-only resource
+linking, OAuth discovery, guest-retention facts and identical preview/resource
+HTML. The component resource hash is unchanged because this release changed
+support/result copy and package tooling, not the generated component.
+
+A labelled standalone Chromium demo completed both tracks with synthetic data,
+exported its two guest results and confirmed their erasure. Its private key is
+masked on screen and was not logged. This is not native ChatGPT/iOS evidence or
+a production-account walkthrough. The support contact remains unset; production
+remains inaccessible. See [submission status](submission/status.md) for the ZIP,
+review materials, automated verification and remaining launch/host gates.
+
+## Individual publisher/contact update — 21 October 2026
+
+The owner confirmed individual publishing as Steven Kearney and steven@khimba.ai
+for support/privacy. Worker `d0055f21-1020-4d03-867f-0228da79f86e` deploys the public
+page presentation and configuration. Live privacy, terms and support checks each
+returned HTTP 200 with the provider name and mail link; the public read-only MCP
+preflight passed aside from its expected missing full reviewer-video URL.
+
+The current local `pnpm check:all` passed 245 unit/integration tests and all 80
+Chromium cases, with every per-file coverage requirement intact. The earlier Linux
+and WebKit evidence predates this publisher-copy revision. OpenAI individual
+identity verification, production authentication, actual ChatGPT/iOS testing and
+final submission remain pending. The production contact is configured locally;
+production ingress remains closed. No mailbox delivery test or production
+deployment is claimed.
+
+## Dedicated support/privacy contact — 21 October 2026
+
+Worker `c2748b53-6a72-4168-b6b1-d55963ecf85d` deploys support@khimba.ai as the public
+support/privacy contact. Cloudflare's email dashboard separately confirms an
+active exact-address forward to the same verified owner destination as the
+existing Steven address. The existing rule and disabled catch-all are preserved.
+
+The full local gate passed 245 unit/integration tests and 80 Chromium cases;
+coverage remains 99.64% lines and 97.22% branches, with every per-file gate intact.
+Live privacy, terms and support each returned HTTP 200 with the new mail link.
+Public read-only preflight passed except its expected missing complete video URL.
+The earlier [Linux/WebKit run](https://github.com/steven-khimba/aiwards/actions/runs/39590732440)
+passed the unchanged publisher-page code at 299103f. No delivery test, send-as
+setup, production deployment, OpenAI submission or native-host verification is
+claimed by this contact-only release.

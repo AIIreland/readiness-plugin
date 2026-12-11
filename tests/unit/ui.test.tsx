@@ -11,6 +11,7 @@ import {
   parseToolOutput,
   assessmentSchema,
   trackSchema,
+  rubricVersionSchema,
   personalizationSchema,
 } from '@ai-ireland/contracts';
 function deferred() {
@@ -32,6 +33,9 @@ function setup(embedded = false) {
           questionnaire(
             trackSchema.parse(args.track),
             args.context === undefined ? undefined : personalizationSchema.parse(args.context),
+            args.rubricVersion === undefined
+              ? undefined
+              : rubricVersionSchema.parse(args.rubricVersion),
           ),
         );
       if (name === 'evaluate_assessment')
@@ -89,6 +93,30 @@ async function complete(unknown = false) {
   await click('See my action plan');
 }
 describe('readiness interface', () => {
+  it('keeps historical questions and scoring together when removing context and restarting', async () => {
+    const { notify, call, bridge } = setup();
+    const context = personalizationSchema.parse({ confirmed: true, workflow: 'coding' });
+    const input = assessment({ rubricVersion: '2026-10-v1', context });
+    notify({
+      assessment: input,
+      questionnaire: questionnaire('personal', context, input.rubricVersion),
+      result: evaluate(input),
+    });
+    await click('Use general questions');
+    expect(call).toHaveBeenCalledWith('get_assessment', {
+      track: 'personal',
+      rubricVersion: input.rubricVersion,
+    });
+    fireEvent.click(screen.getByText('Why this result?'));
+    await click('Start a fresh assessment');
+    expect(bridge.remember).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        assessment: { track: 'personal', rubricVersion: input.rubricVersion, answers: {} },
+        questionnaire: questionnaire('personal', undefined, input.rubricVersion),
+        result: null,
+      }),
+    );
+  });
   it('automatically saves completion once, retains the result on failure and reuses the key on retry', async () => {
     const { call, notify } = setup();
     const input = assessment({ confidenceAfter: 4 });

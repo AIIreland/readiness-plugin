@@ -1,5 +1,32 @@
 # Deployment and account setup
 
+## Khimba application domains
+
+Use one first-level subdomain of `khimba.ai` per Cloudflare app. AI Ireland uses
+`aiireland.khimba.ai` (DNS hostnames are case-insensitive). Add each app as a
+Cloudflare Worker Custom Domain, with its own routing, access controls and
+identity-provider callback URLs.
+
+On 19 October 2026, `khimba.ai` was added to Cloudflare's Free plan in account
+`d015181a46d41c84d1826adfa15fb00b`, zone `e0f39ef35dd80baa44a0b1485eaa1bde`.
+AWS remains the registrar. Its nameservers were changed successfully to
+`albert.ns.cloudflare.com` and `roxy.ns.cloudflare.com` (AWS operation
+`f706c799-255f-41f5-8573-388be109f61b`). Cloudflare reports the zone active as of production preparation.
+
+All existing AWS service and certificate-validation targets were imported and
+verified against Cloudflare's authoritative DNS. Route 53 alias A/AAAA pairs
+became DNS-only CNAMEs to the same AWS targets; Cloudflare flattens the apex
+CNAME, with both A and AAAA answers verified. All 16 imported names remain
+DNS-only, preserving direct AWS routing. The original Route 53 hosted zone
+`Z0767394TH25N9S1QCBZ` is retained as a recovery reference. No DNSSEC keys were
+configured at the registrar.
+
+The custom domain is temporarily attached to `ai-ireland-staging`; its origin
+check rejects requests on that hostname. The new isolated production Worker will
+receive it after the [production prerequisites](production.md) pass. Staging keeps
+its workers.dev origin and separate data. Other existing Cloudflare apps have not
+been migrated.
+
 ## Local and staging
 
 Start with README.md. Anonymous assessments work without credentials. Copy `.env.example` to `.dev.vars` only when configuring real authentication; never commit it. Local HTTP previews cannot establish the Secure cookies required for the full identity flow reliably; use a staging HTTPS origin for end-to-end Auth0 testing.
@@ -30,7 +57,7 @@ Enable infrastructure monitoring of availability, response status and latency wi
 
 Configure edge rate limiting for anonymous tool calls, metrics and OAuth registration. Restrict production admin access. Recheck platform dependency updates with the full gate rather than blindly updating SDK major versions. Current code uses MCP server/core/client 2.x with MCP Apps 2.x; their major versions must remain compatible.
 
-Deploy additive database migrations first. Keep published UI resource URIs and tool schemas compatible while OpenAI reviews updates. Use a new UI URI for incompatible component changes and a new rubric version for scoring changes. Roll back Worker versions independently of retained assessment results.
+Deploy additive database migrations first. Keep published UI resource URIs and tool schemas compatible while OpenAI reviews updates. Use a new UI URI for incompatible component changes and a new rubric version for scoring changes. Roll back only to a Worker that accepts every rubric version already stored. Once v2 results exist, a v1-only Worker cannot read or export them; use a compatible rollback revision or a forward fix. Retained results must not be rewritten to make an older Worker accept them.
 
 ## Deletion and recovery
 
@@ -55,3 +82,17 @@ The account-cleanup coordinator must be deployed with its binding and class migr
 ### Guest completion saving
 
 Apply migration 0005 before deploying the automatic guest-save revision. It creates separate guest session-hash and assessment tables; existing account rows are unchanged. Unclaimed results have no expiry and remain until deleted, as requested by the product owner. Preserve guest deletion tombstones when restoring D1 backups, just as account revocation markers must be preserved. Verify synthetic guest save/retry, private export, wrong-key isolation and deletion without logging recovery keys or real answers. Refresh the ChatGPT connection to discover the two new app-only guest tools. Native ChatGPT recovery and mutation approvals remain live host checks.
+
+## Support and privacy email — 21 October 2026
+
+Cloudflare Email Routing now has an active exact-address rule for
+`support@khimba.ai`, forwarding to the same existing verified destination as
+`steven@khimba.ai`. The existing Steven rule remains active and the catch-all
+remains disabled. No MX/SPF, domain-wide routing or CLI permissions changed.
+The Cloudflare dashboard showed the new rule as Active after Save.
+
+This is an inbound forwarding address, not a separate mailbox or a new login.
+End-to-end delivery and sending/replying as support@khimba.ai have not been tested
+or configured by this change. Public app contact/configuration and the draft
+submission author email use support@khimba.ai. Individual publisher identity
+remains Steven Kearney, with OpenAI identity verification still separate.

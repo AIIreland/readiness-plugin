@@ -1,3 +1,4 @@
+import irelandLogo from '../../shared/ai-ireland-logo.png';
 import type { AssessmentController } from './assessment-controller';
 import { AssessmentScreen } from './assessment-screen';
 import type { Bridge } from './bridge';
@@ -10,10 +11,21 @@ export function AssessmentApp({ bridge }: { bridge: Bridge }): React.JSX.Element
   const controller = useAssessmentController(bridge);
   const { view, accountView, busyAction, busy, feedback, clearContext } = controller;
   return (
-    <main className={bridge.embedded ? 'assessment embedded' : 'assessment'} aria-busy={busy}>
+    <main
+      className={bridge.embedded ? 'assessment embedded' : 'assessment standalone'}
+      aria-busy={busy}
+    >
       {!bridge.embedded && (
         <header className="assessment-header">
-          <div className="eyebrow">AI Ireland</div>
+          <a href="/" aria-label="AI Ireland home">
+            <img
+              className="assessment-logo"
+              src={irelandLogo}
+              alt="AI Ireland"
+              width="480"
+              height="466"
+            />
+          </a>
           <nav aria-label="Account" className="account-links">
             <a
               href="/account/login"

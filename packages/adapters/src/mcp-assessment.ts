@@ -82,7 +82,8 @@ export function registerAssessment({
         annotations: read,
         _meta: { securitySchemes: [...noauth, ...security(['assessments:read'])] },
       },
-      ({ track, context }) => withPreferences(reply(questionnaire(track, context))),
+      ({ track, context, rubricVersion }) =>
+        withPreferences(reply(questionnaire(track, context, rubricVersion))),
     ),
   );
   registrations.set(
@@ -151,7 +152,11 @@ function canonicalView(view: AppView, origin: string): AppView {
   }
   return {
     ...view,
-    questionnaire: questionnaire(view.assessment.track, view.assessment.context),
+    questionnaire: questionnaire(
+      view.assessment.track,
+      view.assessment.context,
+      view.assessment.rubricVersion,
+    ),
     result: view.result ? evaluate(view.assessment) : null,
   };
 }

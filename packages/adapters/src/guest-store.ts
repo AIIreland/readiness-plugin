@@ -21,9 +21,9 @@ export class D1GuestStore implements GuestStore {
         .bind(hash),
       this.db
         .prepare(
-          'INSERT OR IGNORE INTO guest_assessments (key_hash, request_key, payload) SELECT ?, ?, ? WHERE EXISTS (SELECT 1 FROM guest_sessions WHERE key_hash = ? AND deleted = 0)',
+          'INSERT OR IGNORE INTO guest_assessments (key_hash, request_key, payload) SELECT ?, ?, ? WHERE EXISTS (SELECT 1 FROM guest_sessions WHERE key_hash = ? AND deleted = 0) AND NOT EXISTS (SELECT 1 FROM guest_transfers WHERE key_hash = ? AND request_key = ?)',
         )
-        .bind(hash, requestKey, JSON.stringify(value), hash),
+        .bind(hash, requestKey, JSON.stringify(value), hash, hash, requestKey),
     ]);
     const row = await this.db
       .prepare(
@@ -56,12 +56,18 @@ export class D1GuestStore implements GuestStore {
         )
         .bind(hash),
       this.db.prepare('DELETE FROM guest_assessments WHERE key_hash = ?').bind(hash),
+      this.db.prepare('DELETE FROM guest_transfers WHERE key_hash = ?').bind(hash),
     ]);
   }
   async remove(key: string, requestKey: string): Promise<void> {
-    await this.db
-      .prepare('DELETE FROM guest_assessments WHERE key_hash = ? AND request_key = ?')
-      .bind(owner(key), requestKey)
-      .run();
+    const hash = owner(key);
+    await this.db.batch([
+      this.db
+        .prepare('INSERT OR IGNORE INTO guest_transfers (key_hash, request_key) VALUES (?, ?)')
+        .bind(hash, requestKey),
+      this.db
+        .prepare('DELETE FROM guest_assessments WHERE key_hash = ? AND request_key = ?')
+        .bind(hash, requestKey),
+    ]);
   }
 }

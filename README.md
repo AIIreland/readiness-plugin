@@ -23,7 +23,7 @@ Open http://127.0.0.1:8787/preview for the functional assessment preview and htt
 
 `pnpm build:ui` builds the embedded UI and the public website from checked-in compressed WordPress snapshots; builds do not require the source site. `/news`, `/podcasts` and `/library` provide searchable indexes. Source images and recordings in imported publications retain their original hosting. Original forms, bookings and checkout link to AIIreland.ie.
 
-Run `pnpm content:sync` explicitly to refresh public posts, pages, workshop products and taxonomies from the WordPress API, then rebuild and run `pnpm check:all`. Snapshot counts and SHA-256 checksums are verified during the build. See [website scope, provenance and limitations](docs/design/website.md). This does not change AIIreland.ie DNS or publish password-protected contents.
+Run `pnpm content:sync` explicitly to refresh public posts, pages, workshop products and taxonomies from the WordPress API, then rebuild and run `pnpm check:all`. Refresh validates every collection before replacing the snapshot; failed installation restores the previous directory or reports its retained backup. Run refresh separately from builds. Snapshot counts and SHA-256 checksums are verified during the build. See [website scope, provenance and limitations](docs/design/website.md). This does not change AIIreland.ie DNS or publish password-protected contents.
 
 ## Implemented
 
@@ -44,9 +44,13 @@ No OpenAI model API key is needed: the host handles conversation; the server cal
 
 The guest assessment is deployed at [the staging preview](https://ai-ireland-staging.stevenkearney.workers.dev/preview). Connect ChatGPT to `https://ai-ireland-staging.stevenkearney.workers.dev/mcp` with No authentication to test guest tools. See [staging setup and verification](docs/staging.md) for connection instructions, deployment commands and remaining gates. Auth0 is configured for staging Google and email/password sign-in. Google sign-in through the website has been verified live; it currently uses development keys. Email/password, saved-account operations and actual ChatGPT account linking remain live test gates. The GDPR/data-controls code and migration 0004 are deployed; Auth0 Management API read:users/delete:users authorization is awaiting approval, so full sign-in-profile export/erasure is not yet enabled.
 
-## Production configuration still required
+## Submission preparation
 
-The local `wrangler.jsonc` uses **placeholder resource IDs**; `wrangler.staging.jsonc` configures the deployed test environment. For production, provision separate Cloudflare resources and identity configuration, configure public and dedicated widget domains, set secrets, and supply a real publisher/support contact. Complete live authentication tests, actual ChatGPT/Codex host behavior, human usability, directory review, and production operations are separate launch gates; local test results do not establish them.
+`pnpm package:plugin --origin https://aiireland.khimba.ai --publisher "Steven Kearney" --email support@khimba.ai --draft` builds the preparation ZIP using the owner-confirmed individual publisher and support/privacy contact. `pnpm check:submission --network` validates the local package and probes only public read-only endpoints; missing publisher/video details or closed ingress remain pending. See [current submission status](docs/submission/status.md), [the submission runbook](docs/submission.md), [walkthrough](docs/submission/walkthrough.md) and [reviewer-access worksheet](docs/submission/reviewer-access.md). Final publication is separate from local packaging.
+
+## Production preparation
+
+The local `wrangler.jsonc` uses **placeholder resource IDs**; `wrangler.staging.jsonc` configures the deployed test environment. `wrangler.production.jsonc` configures separate production resources, now live at [aiireland.khimba.ai](https://aiireland.khimba.ai). Guest save/export/deletion and the disposable account's real login, save/history, JSON export and permanent deletion passed live checks. Second-owner isolation and remaining authentication/host checks are still pending. See [production status and launch prerequisites](docs/production.md) for the provisioned resources, authentication setup, operational checks and domain cutover. Complete live authentication tests, actual ChatGPT/Codex host behavior, human usability, directory review, and production operations are separate launch gates; local test results do not establish them.
 
 See [deployment and account setup](docs/deployment.md), [architecture and quality rules](docs/architecture.md), [OpenAI conformance evidence](docs/openai-conformance.md), and [submission cases](docs/submission.md).
 

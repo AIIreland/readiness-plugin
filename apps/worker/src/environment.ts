@@ -1,5 +1,10 @@
 import type { OAuthHelpers } from '@cloudflare/workers-oauth-provider';
-import type { AnalyticsEngineDataset, D1Database, KVNamespace } from '@cloudflare/workers-types';
+import type {
+  AnalyticsEngineDataset,
+  D1Database,
+  KVNamespace,
+  RateLimit,
+} from '@cloudflare/workers-types';
 
 export interface Env {
   ACCOUNT_CLEANUP: {
@@ -9,6 +14,8 @@ export interface Env {
   };
   ASSETS?: { fetch(url: string, init: { method: string }): Promise<Response> } | undefined;
   METRICS?: AnalyticsEngineDataset;
+  ASSESSMENT_RATE_LIMIT?: RateLimit | undefined;
+  ACCOUNT_RATE_LIMIT?: RateLimit | undefined;
   DB: D1Database;
   OAUTH_KV: KVNamespace;
   OAUTH_PROVIDER: OAuthHelpers;
@@ -20,4 +27,5 @@ export interface Env {
   AUTH0_CLIENT_SECRET: string;
   SESSION_SECRET: string;
   SUPPORT_EMAIL: string;
+  PUBLISHER_NAME?: string | undefined;
 }

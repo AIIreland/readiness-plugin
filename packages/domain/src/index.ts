@@ -8,6 +8,7 @@ import type {
   Dimension,
   Questionnaire,
   Result,
+  RubricVersion,
   Track,
 } from '@ai-ireland/contracts';
 
@@ -117,10 +118,14 @@ const content: Record<
     ],
   },
 };
-export function questionnaire(track: Track, context?: Assessment['context']): Questionnaire {
+export function questionnaire(
+  track: Track,
+  context?: Assessment['context'],
+  rubricVersion: RubricVersion = RUBRIC_VERSION,
+): Questionnaire {
   const base: Questionnaire = {
     track,
-    rubricVersion: RUBRIC_VERSION,
+    rubricVersion,
     questions: dimensions.map((id) => {
       const [title, help, ...labels] = content[track][id];
       return {
@@ -250,8 +255,16 @@ function stageFor(average: number, complete: boolean, safe: number | null): Resu
   if (average < 2.5 || !complete || safe === null || safe < 2) return 'Building';
   return 'Leading';
 }
+function checkingMeetsRubric(assessment: Assessment): boolean {
+  const checking = score(assessment.answers.checking);
+  return assessment.rubricVersion === '2026-10-v1' || (checking !== null && checking >= 2);
+}
 export function evaluate(assessment: Assessment): Result {
-  const questions = questionnaire(assessment.track, assessment.context).questions;
+  const questions = questionnaire(
+    assessment.track,
+    assessment.context,
+    assessment.rubricVersion,
+  ).questions;
   const values = dimensions.map((dimension) => ({
     dimension,
     value: score(assessment.answers[dimension]),
@@ -263,7 +276,13 @@ export function evaluate(assessment: Assessment): Result {
   const average =
     known.reduce((total, entry) => total + entry.value, 0) / Math.max(known.length, 1);
   const stage =
-    known.length < 3 ? null : stageFor(average, complete, score(assessment.answers.safety));
+    known.length < 3
+      ? null
+      : stageFor(
+          average,
+          complete && checkingMeetsRubric(assessment),
+          score(assessment.answers.safety),
+        );
   const priorities = [...values].sort((a, b) => (a.value ?? -1) - (b.value ?? -1));
   const actions = priorities.slice(0, 3).map(({ dimension, value }, index): Action => ({
     ...(value !== null && value >= 2 ? developmentLibrary[dimension] : actionLibrary[dimension]),
@@ -275,9 +294,13 @@ export function evaluate(assessment: Assessment): Result {
     const option = question.options.find((item) => item.value === value);
     return option ? [`${question.title} ${option.label}.`] : [];
   });
+  const topics =
+    assessment.rubricVersion === '2026-10-v1'
+      ? priorities.slice(0, 3).map((entry) => actionLibrary[entry.dimension].title)
+      : actions.map((action) => action.title);
   const painPoint = assessment.painPoint?.trim();
   const result: Result = {
-    rubricVersion: RUBRIC_VERSION,
+    rubricVersion: assessment.rubricVersion,
     track: assessment.track,
     stage,
     provisional: !complete,
@@ -290,18 +313,17 @@ export function evaluate(assessment: Assessment): Result {
     strengths: known
       .filter((entry) => entry.value >= 2)
       .map((entry) => foundationLabels[entry.dimension]),
-    opportunities: priorities.slice(0, 3).map((entry) => actionLibrary[entry.dimension].title),
+    opportunities: topics,
     actions,
     exercise:
       typeof painPoint === 'string' && painPoint !== ''
         ? `For your goal “${painPoint}”, make a fictional or public example. Ask an approved AI tool for a first draft, improve the brief, then check the output before using it.`
         : 'Use a fictional meeting to practise: ask for an agenda, add context, then check whether every item serves the meeting goal.',
-    learningTopics: priorities.slice(0, 3).map((entry) => actionLibrary[entry.dimension].title),
+    learningTopics: topics,
     trainingFormats: [
       'Self-directed practice',
-      'Half-day practical workshop',
-      'Full-day guided practice',
-      'On-site team support',
+      'Peer review of a public example',
+      'A short team practice session',
     ],
     respondentNote: assessment.track === 'company' ? 'Based on one person’s answers.' : null,
     confidenceBefore: assessment.confidenceBefore ?? null,

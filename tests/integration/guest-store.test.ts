@@ -11,6 +11,7 @@ const key = 'a'.repeat(64);
 function setup() {
   const sql = new DatabaseSync(':memory:');
   sql.exec(readFileSync('migrations/0005_guest_assessments.sql', 'utf8'));
+  sql.exec(readFileSync('migrations/0006_guest_transfers.sql', 'utf8'));
   const db = mockDeep<D1Database>();
   db.prepare.mockImplementation((query) => {
     const stmt = mockDeep<D1PreparedStatement>();
@@ -88,4 +89,22 @@ describe('guest persistence with real SQL', () => {
     ).rejects.toThrow('unauthorized');
     sql.close();
   });
+});
+
+it('prevents delayed guest saves from recreating an assessment already linked to an account', async () => {
+  const { guests, sql } = setup();
+  const input = { assessment: assessment(), idempotencyKey: id, consent: true as const };
+  await guests.save(key, input);
+  await guests.remove(key, id);
+  await expect(guests.save(key, input)).rejects.toThrow('unauthorized');
+  expect(await guests.read(key)).toEqual([]);
+  await guests.remove(key, secondId);
+  await expect(guests.save(key, { ...input, idempotencyKey: secondId })).rejects.toThrow(
+    'unauthorized',
+  );
+  await guests.remove(key, secondId);
+  expect(await guests.save('b'.repeat(64), input)).toEqual(saved());
+  await guests.delete(key);
+  expect(await guests.read('b'.repeat(64))).toEqual([saved()]);
+  sql.close();
 });

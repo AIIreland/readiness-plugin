@@ -59,7 +59,11 @@ function view(state: State, complete: boolean): AppView {
   if (!state.assessment) return { screen: 'welcome' };
   return {
     assessment: state.assessment,
-    questionnaire: questionnaire(state.assessment.track, state.assessment.context),
+    questionnaire: questionnaire(
+      state.assessment.track,
+      state.assessment.context,
+      state.assessment.rubricVersion,
+    ),
     result: complete ? evaluate(state.assessment) : null,
   };
 }
@@ -143,7 +147,8 @@ function form(state: State, origin: string) {
     };
   const question =
     state.assessment &&
-    questionnaire(state.assessment.track, state.assessment.context).questions[state.step - 2];
+    questionnaire(state.assessment.track, state.assessment.context, state.assessment.rubricVersion)
+      .questions[state.step - 2];
   if (!question) throw new Error('Invalid assessment step');
   return {
     message: `${String(state.step - 1)} of 6 — ${question.title}\n${question.help}${typeof question.example === 'string' && question.example !== '' ? `\nExample: ${question.example}` : ''}`,
@@ -180,7 +185,8 @@ function advance(state: State, value: unknown, useContext: unknown): State {
       else assessment.confidenceAfter = confidence;
     }
   } else {
-    const question = questionnaire(assessment.track, assessment.context).questions[state.step - 2];
+    const question = questionnaire(assessment.track, assessment.context, assessment.rubricVersion)
+      .questions[state.step - 2];
     if (!question) throw new Error('Invalid question');
     assessment.answers[question.id] = choiceSchema.parse(value);
   }

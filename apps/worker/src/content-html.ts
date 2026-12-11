@@ -71,9 +71,8 @@ export function safeContentUrl(value: string, source: string): URL | null {
   }
 }
 export function safeImageUrl(value: string, source: string): URL | null {
-  const url = safeContentUrl(value, source);
-  if (!url || !['http:', 'https:'].includes(url.protocol)) return null;
-  url.protocol = 'https:';
+  const url = safeMediaUrl(value, source);
+  if (!url) return null;
   if (
     ['aiireland.ie', 'www.aiireland.ie'].includes(url.hostname) &&
     url.pathname.startsWith('/wp-content/uploads/')
@@ -81,6 +80,13 @@ export function safeImageUrl(value: string, source: string): URL | null {
     url.hostname = 'i0.wp.com';
     url.pathname = `/aiireland.ie${url.pathname}`;
   }
+  return url;
+}
+function safeMediaUrl(value: string, source: string): URL | null {
+  if (value.trim() === '') return null;
+  const url = safeContentUrl(value, source);
+  if (!url || !['http:', 'https:'].includes(url.protocol)) return null;
+  url.protocol = 'https:';
   return url;
 }
 export function sanitizeContent(
@@ -129,11 +135,14 @@ function sanitizeElement(element: Element, source: string, known: ReadonlySet<st
 }
 function replaceRecording(element: Element, source: string): void {
   const document = element.ownerDocument;
-  const url = safeContentUrl(
-    element.getAttribute('src') ?? element.querySelector('source')?.getAttribute('src') ?? '',
+  const url = safeMediaUrl(
+    nonempty(
+      element.getAttribute('src'),
+      nonempty(element.querySelector('source')?.getAttribute('src'), ''),
+    ),
     source,
   );
-  if (url && url.origin !== new URL(source).origin && ['https:', 'http:'].includes(url.protocol)) {
+  if (url) {
     const link = document.createElement('a');
     if (
       ['www.youtube.com', 'youtube.com', 'www.youtube-nocookie.com'].includes(url.hostname) &&
@@ -201,8 +210,9 @@ function sanitizeMediaAndTable(
     element.setAttribute('preload', 'none');
   }
   if (tag === 'audio' || tag === 'source') {
-    const url = safeContentUrl(nonempty(attrs.get('src'), ''), source);
-    if (url && ['https:', 'http:'].includes(url.protocol)) element.setAttribute('src', url.href);
+    const url = safeMediaUrl(nonempty(attrs.get('src'), ''), source);
+    if (url) element.setAttribute('src', url.href);
+    else if (tag === 'source') element.remove();
   }
   for (const name of ['colspan', 'rowspan']) {
     const value = attrs.get(name);
@@ -217,6 +227,8 @@ function sanitizeMediaAndTable(
 }
 function normalizeOutlineAndImages(fragment: DocumentFragment): void {
   const document = fragment.ownerDocument;
+  for (const audio of Array.from(fragment.querySelectorAll('audio')))
+    if (!audio.hasAttribute('src') && !audio.querySelector('source[src]')) audio.remove();
   let level = 1;
   for (const heading of Array.from(fragment.querySelectorAll('h2,h3,h4,h5,h6'))) {
     const next = Math.min(Number(heading.tagName.slice(1)), level + 1);

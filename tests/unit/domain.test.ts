@@ -1,10 +1,31 @@
 import { describe, expect, it } from 'vitest';
 import { evaluate, questionnaire } from '@ai-ireland/domain';
-import { assessmentSchema, resultSchema, questionnaireSchema } from '@ai-ireland/contracts';
+import {
+  assessmentSchema,
+  resultSchema,
+  questionnaireSchema,
+  viewSchema,
+} from '@ai-ireland/contracts';
 import type { Choice } from '@ai-ireland/contracts';
 import { assessment } from '../fixtures';
 
 describe('directional readiness', () => {
+  it('recommends development topics for established skills while preserving historical topics', () => {
+    const result = evaluate(assessment());
+    expect(result.opportunities).toEqual([
+      'Improve a familiar workflow',
+      'Make a useful brief reusable',
+      'Strengthen a quality check',
+    ]);
+    expect(result.learningTopics).toEqual(result.opportunities);
+    const original = evaluate(assessment({ rubricVersion: '2026-10-v1' }));
+    expect(original.opportunities).toEqual([
+      'Try one small task',
+      'Give the AI a clearer brief',
+      'Practise checking an answer',
+    ]);
+    expect(original.learningTopics).toEqual(original.opportunities);
+  });
   it.each(['personal', 'company'] as const)(
     'provides six bounded, anchored %s questions',
     (track) => {
@@ -62,6 +83,74 @@ describe('directional readiness', () => {
       },
     });
     expect(evaluate(input).stage).toBe('Building');
+  });
+  it.each(['0', '1', 'unknown', 'skip'] as const)(
+    'requires checking evidence for the highest current stage: %s',
+    (checking) => {
+      expect(
+        evaluate(
+          assessment({
+            answers: {
+              use: '3',
+              prompting: '3',
+              checking,
+              safety: '3',
+              access: '3',
+              improvement: '3',
+            },
+          }),
+        ).stage,
+      ).toBe('Building');
+    },
+  );
+  it('preserves the original rubric when explicitly replaying an older assessment', () => {
+    const result = evaluate(
+      assessment({
+        rubricVersion: '2026-10-v1',
+        answers: {
+          use: '3',
+          prompting: '3',
+          checking: '0',
+          safety: '3',
+          access: '3',
+          improvement: '3',
+        },
+      }),
+    );
+    expect(result).toMatchObject({ rubricVersion: '2026-10-v1', stage: 'Leading' });
+  });
+  it.each(['personal', 'company'] as const)(
+    'accepts demonstrated checking for the highest %s stage',
+    (track) => {
+      const input = assessment({
+        track,
+        answers: {
+          use: '3',
+          prompting: '3',
+          checking: '2',
+          safety: '3',
+          access: '3',
+          improvement: '3',
+        },
+      });
+      expect(evaluate(input)).toMatchObject({ stage: 'Leading', provisional: false });
+    },
+  );
+  it('preserves historical views and rejects mixed rubric versions', () => {
+    const input = assessment({ rubricVersion: '2026-10-v1' });
+    const questions = questionnaire('personal', undefined, input.rubricVersion);
+    const view = { assessment: input, questionnaire: questions, result: evaluate(input) };
+    expect(viewSchema.parse(view)).toEqual(view);
+    expect(
+      viewSchema.safeParse({ ...view, questionnaire: questionnaire('personal') }).success,
+    ).toBe(false);
+    expect(viewSchema.safeParse({ ...view, result: evaluate(assessment()) }).success).toBe(false);
+    expect(
+      viewSchema.safeParse({
+        ...view,
+        result: evaluate(assessment({ track: 'company', rubricVersion: input.rubricVersion })),
+      }).success,
+    ).toBe(false);
   });
   it('treats unknown safety as missing evidence', () => {
     expect(

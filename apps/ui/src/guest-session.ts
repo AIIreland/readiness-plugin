@@ -36,8 +36,7 @@ export class GuestSession {
   }
   forgetView(): void {
     this.view = undefined;
-    if (this.embedded && this.value === undefined) window.openai?.setWidgetState?.(null);
-    else this.persist();
+    this.persist();
   }
   rotate(): void {
     this.view = undefined;
@@ -49,17 +48,20 @@ export class GuestSession {
     );
   }
   private persist(): void {
-    if (this.embedded) {
-      window.openai?.setWidgetState?.({
-        ...(this.view ? { view: this.view } : {}),
-        ...(this.value !== undefined ? { guestKey: this.value } : {}),
-      });
-      return;
-    }
     try {
-      if (this.value !== undefined) localStorage.setItem(storageKey, this.value);
+      if (this.embedded) {
+        window.openai?.setWidgetState?.(
+          this.view === undefined && this.value === undefined
+            ? null
+            : {
+                ...(this.view ? { view: this.view } : {}),
+                ...(this.value !== undefined ? { guestKey: this.value } : {}),
+              },
+        );
+      } else if (this.value !== undefined) localStorage.setItem(storageKey, this.value);
     } catch {
-      /* The recovery key can still be backed up from the privacy panel. */
+      /* Optional recovery storage must not block server actions or local erasure.
+         The in-memory key can still be backed up from the privacy panel. */
     }
   }
 }

@@ -1,5 +1,20 @@
 # OpenAI conformance evidence
 
+## Prepared production origin — 19 October 2026
+
+`wrangler.production.jsonc` targets `https://aiireland.khimba.ai` for the public
+origin and the component origin unique to AI Ireland. Staging retains its
+workers.dev origin. The [official OpenAI reference](https://developers.openai.com/plugins/reference)
+was rechecked on 19 October: resource `_meta.ui.domain` declares the dedicated
+component origin, and `openai/widgetDomain` remains its compatibility alias.
+Both fields still derive from `UI_ORIGIN`; bridge, CSP, tool visibility and
+ownership behavior are unchanged.
+
+Production is being provisioned without public ingress while its separate Auth0
+configuration and publisher details are completed. Actual ChatGPT/Codex component
+loading, guest recovery, authenticated linking and directory review on the new
+origin remain pending. See [production preparation](production.md).
+
 ## Loading failure narration — 17 October 2026
 
 A new user photograph shows “Couldn't open Show AI Ireland screen” followed by directions to an unavailable panel. A fresh desktop ChatGPT test reproduces the loading failure and incorrect success narration. Retry loads the illustrated welcome; selecting a track then reports a recoverable question-loading failure. This is not a working end-to-end host assessment.
@@ -200,3 +215,51 @@ Staging version `9bba82c3-2bf7-4164-96ea-8d234d322f5e` now serves this revision.
 ## Completion saving and guest recovery
 
 Rechecked the official [plugin reference](https://developers.openai.com/plugins/reference) for tool-result `_meta` and component-only data delivery. Guest ownership is app-generated, not inferred from MCP client info or the host widget-session identifier. The component sends its recovery key in private request metadata, and guest exports use private result metadata with a filename-only public output. Both guest data tools declare app-only visibility; only render tools link UI resources. The existing save tool advertises noauth alongside scoped OAuth, while the server enforces either a private guest key or the authenticated write scope and current account version. Completion disclosure replaces the former guest-transient copy. Native/text-only clients still need an explicit save request and remain useful without UI. Actual host approval, recovery persistence and native iOS behavior require separate live checks.
+
+## Submission preparation — 21 October 2026
+
+Re-fetched the official [submission guide](https://developers.openai.com/plugins/deploy/submission),
+[packaging/authentication guide](https://developers.openai.com/plugins/build/plugins)
+and [plugin guidelines](https://developers.openai.com/plugins/plugin-guidelines)
+before changing package metadata and review material. The listing now includes
+all four required URLs, a subtitle below 30 characters, the unchanged official
+logo inside a self-contained square SVG, three starter prompts and accurate
+illustrated guest-save/recovery disclosure. Exactly five positive and three
+negative acceptance cases and initial release notes are embedded; none is marked
+as having passed in production or a real host. No reviewer password/instructions,
+secret, lifecycle hook or installed app-reference is included in the ZIP.
+
+OpenAI documents `extensions.com.openai.auth` on an MCP server, including mixed
+OAuth/CIMD. The fetched bare Agent Plugins MCP JSON schema nevertheless disallows
+that property. The package keeps OpenAI's documented declaration and explicitly
+requires portal validation; local success is not reported as external schema or
+submission approval. The new preflight is read-only and reports public ingress,
+publisher/video and other unmet requirements honestly. Production remained closed
+in the live health probe (HTTP 403); Auth0 and final publisher details remain pending.
+
+The setup workflow no longer offers paid training; fresh recommendation-format
+copy uses neutral self/peer/team practice. The public-review plugin does not sell
+services, initiate bookings or direct users to checkout. This does not assert
+that any future training commerce would meet current policy. Directory scans,
+publisher identity, complete reviewer video, real production account-lifecycle
+checks and native ChatGPT/iOS behavior remain separate gates.
+
+### Individual publisher details — 21 October 2026
+
+Rechecked the official [submission publisher fields](https://developers.openai.com/plugins/deploy/submission)
+and [individual verification requirement](https://developers.openai.com/plugins/deploy/app-review).
+The owner supplied Steven Kearney as the individual publisher and steven@khimba.ai
+as support/privacy contact. The regenerated draft uses these values for author
+and developerName; public legal/support pages identify the same provider/contact.
+This records owner-supplied details, not completed OpenAI identity verification,
+mailbox verification, legal certification or public production deployment.
+
+### Dedicated support/privacy address — 21 October 2026
+
+The user requested support@khimba.ai. Cloudflare's dashboard confirms an Active
+exact-address forwarding rule to the owner's existing verified destination,
+matching the existing Steven address. Rechecked the official
+[submission author/contact fields](https://developers.openai.com/plugins/deploy/submission)
+before rebuilding the draft with the dedicated address. Publisher identity stays
+Steven Kearney. Routing configuration is verified; end-to-end mail delivery,
+send-as setup, OpenAI verification and final submission are not claimed.

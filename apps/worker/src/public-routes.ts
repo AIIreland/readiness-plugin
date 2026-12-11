@@ -5,8 +5,8 @@ import {
   PRIVACY_SOURCES,
   assessmentSchema,
   eventSchema,
-  personalizationSchema,
   trackSchema,
+  toolContracts,
 } from '@ai-ireland/contracts';
 import { evaluate, questionnaire } from '@ai-ireland/domain';
 import { z } from 'zod';
@@ -42,9 +42,14 @@ export async function publicHandler(request: Request, env: Env): Promise<Respons
   if (url.pathname.startsWith('/account'))
     return page(
       'Connect account',
-      '<h1>Save your progress</h1><p>Connect your account to revisit full answers, results, and action plans.</p><p><a href="/account/login">Connect my account</a></p>',
+      '<h1>Save your progress</h1><p>Connect your account to revisit full answers, results, and action plans.</p><p><a class="account-cta" href="/account/login">Connect my account</a></p>',
     );
-  const publicResponse = publicPage(url.pathname, env.SUPPORT_EMAIL, url.search);
+  const publicResponse = publicPage(
+    url.pathname,
+    env.SUPPORT_EMAIL,
+    url.search,
+    env.PUBLISHER_NAME ?? '',
+  );
   if (publicResponse) return publicResponse;
   const asset = await assetResponse(request, env);
   if (asset) return asset;
@@ -81,10 +86,8 @@ async function publicTool(request: Request, env: Env, url: URL): Promise<Respons
   if (url.pathname === '/public/tools/get_assessment')
     return Response.json(
       (() => {
-        const { track, context } = z
-          .strictObject({ track: trackSchema, context: personalizationSchema.optional() })
-          .parse(input);
-        return questionnaire(track, context);
+        const { track, context, rubricVersion } = toolContracts.get_assessment.input.parse(input);
+        return questionnaire(track, context, rubricVersion);
       })(),
     );
   if (url.pathname === '/public/tools/evaluate_assessment')

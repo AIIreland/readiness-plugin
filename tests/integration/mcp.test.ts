@@ -170,6 +170,17 @@ describe('MCP public contract', () => {
     expect(assessments.save).not.toHaveBeenCalled();
     expect(JSON.stringify(result.result?.content)).toContain('Building');
   });
+  it('loads and renders historical questions with their original scoring version', async () => {
+    const { call } = setup();
+    const input = assessment({ rubricVersion: '2026-10-v1' });
+    const questions = questionnaire('personal', undefined, input.rubricVersion);
+    expect(
+      (await call('get_assessment', { track: 'personal', rubricVersion: input.rubricVersion }))
+        .result?.structuredContent,
+    ).toEqual(questions);
+    const view = { assessment: input, questionnaire: questions, result: evaluate(input) };
+    expect((await call('render_assessment', { view })).result?.structuredContent).toEqual({ view });
+  });
   it('gives text-only clients a browser fallback without claiming the component opened', async () => {
     const { handler, call, assessments } = setup();
     const discovery = await rpc(handler, 'tools/list');

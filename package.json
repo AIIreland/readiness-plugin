@@ -25,7 +25,8 @@
     "db:migrate:local": "wrangler d1 migrations apply ai-ireland --local",
     "package:plugin": "node scripts/package-plugin.mjs",
     "content:sync": "node scripts/sync-content.mjs",
-    "test:policy": "node scripts/check-policy.mjs"
+    "test:policy": "node scripts/check-policy.mjs",
+    "check:submission": "node scripts/check-submission.mjs"
   },
   "dependencies": {
     "@cloudflare/workers-oauth-provider": "^1.2.3",

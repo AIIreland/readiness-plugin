@@ -11,6 +11,33 @@ function sanitize(html: string) {
   );
 }
 describe('public content import sanitization', () => {
+  it('preserves same-origin recordings and nested audio sources without inventing a page source', () => {
+    const html = sanitize(
+      '<video src="/recording.mp4"></video><video src=" "><source src="/nested.mp4"></video><audio><source src="/episode.mp3"></audio>',
+    );
+    const template = document.createElement('template');
+    template.innerHTML = html;
+    expect(Array.from(template.content.querySelectorAll('a'), (link) => link.href)).toEqual([
+      'https://aiireland.ie/recording.mp4',
+      'https://aiireland.ie/nested.mp4',
+    ]);
+    expect(template.content.querySelector('audio')?.getAttribute('src')).toBeNull();
+    expect(template.content.querySelector('source')?.getAttribute('src')).toBe(
+      'https://aiireland.ie/episode.mp3',
+    );
+  });
+  it('matches the HTTPS media policy and omits empty or unsafe media', () => {
+    const html = sanitize(
+      '<audio src="http://audio.example/episode.mp3"></audio><audio><source src="http://audio.example/alternate.ogg"></audio><audio src=" "><source></audio><audio src="javascript:bad()"></audio><iframe></iframe><video src=" "></video><video src="mailto:person@example.com"></video>',
+    );
+    expect(html).toContain('src="https://audio.example/episode.mp3"');
+    expect(html).toContain('src="https://audio.example/alternate.ogg"');
+    expect(html).not.toMatch(/http:|javascript:|mailto:|aiireland.ie\/source/);
+    const template = document.createElement('template');
+    template.innerHTML = html;
+    expect(template.content.querySelectorAll('audio')).toHaveLength(2);
+    expect(template.content.querySelectorAll('a')).toHaveLength(0);
+  });
   it('preserves article text and safe links while removing executable markup and tracking pixels', () => {
     const html = sanitize(
       '<section><h1 onclick="bad()">A title</h1><h6>Details</h6><p style="color:red">Full <strong>article</strong> text.</p><script>bad()</script><style>.bad{}</style><form><input name="secret"></form><svg><path></path></svg><a href="/about/" onclick="bad()">About</a><a href="https://example.com/resource">External</a><a href="javascript:bad()">Bad link text</a><a>No link</a><img src="https://pixel.example/pixel" width="1"><img src="javascript:bad()"><img src="https://image.example/photo.jpg" alt="Workshop" onerror="bad()"><table><tr><th colspan="2">Heading</th><td rowspan="invalid">Cell</td></tr></table></section>',
