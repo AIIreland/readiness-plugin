@@ -19,7 +19,7 @@ jobs:
           node-version: '24'
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium webkit
+      - run: pnpm --filter ai-ireland exec playwright install --with-deps chromium webkit
       - run: pnpm build:ui
       - run: pnpm db:migrate:local
       - run: pnpm check:all
@@ -29,6 +29,7 @@ jobs:
         with:
           name: validation-evidence
           path: |
-            coverage/
-            test-results/
+            apps/ai-ireland/coverage/
+            apps/ai-ireland/test-results/
+            packages/ui/test-results/
           retention-days: 7

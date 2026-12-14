@@ -1,6 +1,9 @@
 packages:
-  - packages/*
   - apps/*
+  - packages/*
 onlyBuiltDependencies:
   - esbuild
   - workerd
+  - sharp
+dedupePeerDependents: false
+resolvePeersFromWorkspaceRoot: false

@@ -1,14 +1,14 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
+  "$schema": "apps/ai-ireland/node_modules/wrangler/config-schema.json",
   "name": "aiireland-ready-test-61e3",
   "assets": {
-    "directory": "dist/public",
+    "directory": "apps/ai-ireland/dist/public",
     "binding": "ASSETS",
     "run_worker_first": true,
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "none",
   },
-  "main": "apps/worker/src/index.ts",
+  "main": "apps/ai-ireland/apps/worker/src/index.ts",
   "compatibility_date": "2026-10-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "triggers": {
@@ -44,7 +44,7 @@
       "binding": "DB",
       "database_name": "aiireland-ready-test-61e3-eu",
       "database_id": "fecc65ed-6312-4848-8687-8c9f11304f6b",
-      "migrations_dir": "migrations",
+      "migrations_dir": "apps/ai-ireland/migrations",
     },
   ],
   "kv_namespaces": [

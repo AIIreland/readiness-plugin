@@ -1,0 +1,25 @@
+{
+  "name": "@kimba-ai/test-support",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./viewport": {
+      "types": "./viewport.d.ts",
+      "default": "./viewport.js"
+    },
+    "./startup-host": {
+      "types": "./startup-host.d.ts",
+      "default": "./startup-host.js"
+    }
+  },
+  "files": [
+    "viewport.js",
+    "viewport.d.ts",
+    "startup-host.js",
+    "startup-host.d.ts"
+  ],
+  "peerDependencies": {
+    "@playwright/test": "1.64.1"
+  }
+}
