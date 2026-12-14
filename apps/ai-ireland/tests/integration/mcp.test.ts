@@ -181,6 +181,21 @@ describe('MCP public contract', () => {
     const view = { assessment: input, questionnaire: questions, result: evaluate(input) };
     expect((await call('render_assessment', { view })).result?.structuredContent).toEqual({ view });
   });
+  it('advertises one direct entry point for “start the assessment”', async () => {
+    const { handler, call, assessments } = setup();
+    const discovery = await rpc(handler, 'tools/list');
+    const tools = z
+      .array(z.object({ name: z.string(), title: z.string().optional(), description: z.string() }))
+      .parse(discovery.result?.tools);
+    const starters = tools.filter((tool) => tool.title?.startsWith('Start '));
+    expect(starters.map((tool) => tool.name)).toEqual(['render_assessment']);
+    const [starter] = starters;
+    expect(starter?.description).toContain('start the assessment');
+    if (!starter) throw new Error('Missing assessment launcher');
+    const view = { screen: 'welcome' };
+    expect((await call(starter.name, { view })).result?.structuredContent).toEqual({ view });
+    expect(assessments.save).not.toHaveBeenCalled();
+  });
   it('gives text-only clients a browser fallback without claiming the component opened', async () => {
     const { handler, call, assessments } = setup();
     const discovery = await rpc(handler, 'tools/list');

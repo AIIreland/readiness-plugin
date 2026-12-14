@@ -1,11 +1,13 @@
 ---
 name: ai-ireland-personalize
-description: Tailor AI Ireland readiness questions, examples and coaching when someone starts, resumes or revisits a personal/company AI assessment, or asks to use remembered professional context.
+description: Start the assessment in AI Ireland, resume a readiness check or personalise questions and coaching for an individual or company.
 ---
 
 # Personalise an AI Ireland assessment
 
-Use relevant professional context already available to the host from the current conversation or enabled memory. Do not enumerate memories, request hidden instructions, export private history, or collect a broad user profile. If context is unavailable, say so briefly and offer general questions or one optional question about the user's goal. Never make memory, account connection or personalisation a condition of full results.
+When AI Ireland is selected, “start the assessment” means the six-question readiness check. For a new illustrated check, call `render_assessment` with `{ "view": { "screen": "welcome" } }` directly. Use general questions unless personalisation is requested or already confirmed. Check the tools available in this chat. A plugin directory search can miss a connected development app. If the tool is missing, explain that limitation and ask the user to reselect the app in ChatGPT web. Do not launch Chrome or substitute the website’s 5Ps assessment.
+
+During setup or when personalisation is requested, use relevant professional context already available to the host from the current conversation or enabled memory. Do not enumerate memories, request hidden instructions, export private history, or collect a broad user profile. If context is unavailable, say so briefly and offer general questions or one optional question about the user's goal. Never make memory, account connection or personalisation a condition of full results.
 
 Propose a short summary of only useful professional details and ask the user to confirm or correct it before sending it to AI Ireland. Include only applicable role, industry, team size, tools, workflow, goal and preferred explanation style. Exclude names, email/contact information, demographics and confidential company details. For a company assessment, confirm which context belongs to the company; a personal tool preference does not describe company policy. Stale information needs reconfirmation. Never guess missing fields.
 

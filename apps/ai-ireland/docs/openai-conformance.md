@@ -4,6 +4,12 @@
 
 Use [the cutover guide](ai-ireland-cutover.md) for https://mcp.aiireland.ie/mcp. Keep the existing service active until verification succeeds. The previous deployment evidence below applies only to Khimba.
 
+## Assessment launch — 14 December 2026
+
+A ChatGPT Business screenshot showed a selected AI Ireland Dev mention followed by Plugin Management and Chrome, with no visible assessment call. Both public MCP endpoints listed assessment tools. In a separate Codex session the connected development renderer returned a welcome view even though a directory search did not surface AI Ireland. This does not establish tool availability in the affected workspace.
+
+Following [OpenAI’s metadata guidance](https://developers.openai.com/apps-sdk/guides/optimize-metadata/), the illustrated renderer owns the start title and the native forms tool has a narrower title. The guest review prompt is “start the assessment”. The local MCP test checks discovery and direct welcome delivery. Host selection remains unverified. After rollout, [refresh the workspace tools](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt) and test in a new ChatGPT web conversation with AI Ireland selected. Record the first tool, welcome arguments and whether the Personal and Company choices appear without opening a website.
+
 ## Prepared production origin — 19 October 2026
 
 The October configuration targeted `https://aiireland.khimba.ai` for the public

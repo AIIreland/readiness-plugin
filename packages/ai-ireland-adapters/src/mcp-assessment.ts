@@ -24,7 +24,7 @@ export function registerAssessment({
       options.recordClient,
       'assess_readiness',
       {
-        title: 'Start AI readiness assessment',
+        title: 'Provide native forms or legacy welcome data',
         description:
           'Provide explicitly requested native forms or a legacy illustrated welcome payload. For a new illustrated assessment, call render_assessment directly with {view:{screen:"welcome"}} as the first and only tool in the turn; this tool is not a prerequisite. Set presentation to native only when the user explicitly requests ChatGPT-native forms; unsupported native hosts receive the illustrated welcome view. To resume existing answers, use get_assessment and render the prepared partial assessment. Guests receive complete results without saving. Use optional context only after the user confirms the minimal professional summary. Never export memories or infer scored answers. Never automatically save or change account settings.',
         inputSchema: toolContracts.assess_readiness.input,
@@ -111,9 +111,9 @@ export function registerAssessment({
       options.recordClient,
       'render_assessment',
       {
-        title: 'Show AI Ireland screen',
+        title: 'Start the AI Ireland assessment or show a prepared view',
         description:
-          'Start a new illustrated AI Ireland assessment by calling this tool directly with {view:{screen:"welcome"}}, plus optional user-confirmed view.context, as the first and only tool in the turn. No preliminary data or settings call is needed for welcome. The mounted component fetches questions after the user chooses a track. Keep questions and results inside this component. Also render prepared assessment questions/results, history and receipts in the same style. For an existing assessment or result, supply its actual prepared data; never invent answers or results. For history, first call list_assessments; for a saved record, first call get_saved_assessment. Show a receipt only after the corresponding save_assessment, delete_assessment or delete_account succeeds. This tool renders supplied assessment data and may read the connected account’s assessment preferences. It never loads saved assessments or saves or deletes account data. ' +
+          'For “start the assessment” in AI Ireland, start the six-question illustrated readiness assessment directly with {view:{screen:"welcome"}}, plus optional user-confirmed view.context, as the first and only tool in the turn. No preliminary data or settings call is needed for welcome. The mounted component fetches questions after the user chooses a track. Keep questions and results inside this component. Also render prepared assessment questions/results, history and receipts in the same style. For an existing assessment or result, supply its actual prepared data; never invent answers or results. For history, first call list_assessments; for a saved record, first call get_saved_assessment. Show a receipt only after the corresponding save_assessment, delete_assessment or delete_account succeeds. This tool renders supplied assessment data and may read the connected account’s assessment preferences. It never loads saved assessments or saves or deletes account data. ' +
           renderGuidance,
         inputSchema: toolContracts.render_assessment.input,
         outputSchema: toolContracts.render_assessment.output,

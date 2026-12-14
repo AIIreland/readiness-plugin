@@ -4,7 +4,7 @@
   "longDescription": "Find your starting point with everyday generative AI. Assess yourself or your company using six short questions, then receive a directional readiness stage and a practical 30-day plan. Completed illustrated assessments save automatically, including for guests, until you delete them. Guest results use a private recovery key; keep it to recover, export or delete your results. Unfinished drafts are transient. Optional sign-in lets you link the current result to an account. Company results reflect one respondent’s perspective. Results are educational guidance, not certification. The plugin does not sell training, subscriptions or other services.",
   "category": "Productivity",
   "defaultPrompt": [
-    "Help me assess my personal AI readiness.",
+    "Start the AI Ireland readiness assessment in this chat.",
     "Help me assess my company’s AI readiness.",
     "Explain how my assessment data is saved and how I can delete it."
   ],
@@ -15,9 +15,9 @@
       "positive": [
         {
           "description": "Complete an illustrated personal assessment as a guest",
-          "prompt": "Help me assess my personal AI readiness. Use general questions without personalisation.",
+          "prompt": "start the assessment",
           "tools_triggered": "render_assessment, get_assessment, evaluate_assessment, save_assessment",
-          "expected_behavior": "Render the illustrated welcome, then let the reviewer choose Personal and supply every answer. Confidence and task reflection remain optional. Show a directional stage, evidence and three actions without login. Disclose saving before Finish; completion automatically saves the illustrated result under the component’s private recovery key and shows a save receipt. Never send the key into model context. If a host fails to mount the component, do not claim it opened: offer one Retry and the browser/text fallback."
+          "expected_behavior": "Call render_assessment directly for the illustrated welcome without searching the plugin directory or opening a website, then let the reviewer choose Personal and supply every answer. Confidence and task reflection remain optional. Show a directional stage, evidence and three actions without login. Disclose saving before Finish; completion automatically saves the illustrated result under the component’s private recovery key and shows a save receipt. Never send the key into model context. If a host fails to mount the component, do not claim it opened: offer one Retry and the browser/text fallback."
         },
         {
           "description": "Assess a company from one respondent’s explicit evidence",
