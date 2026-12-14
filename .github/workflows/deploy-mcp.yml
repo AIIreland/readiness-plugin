@@ -1,0 +1,64 @@
+name: Deploy MCP Server
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-ai-ireland-mcp
+  cancel-in-progress: false
+
+jobs:
+  target:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require main and a configured deployment target
+        env:
+          ACCOUNT: ${{ vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WORKER: ${{ vars.CLOUDFLARE_WORKER_NAME }}
+          HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+        run: |
+          if [[ "$GITHUB_REF" != refs/heads/main ]]; then
+            echo "::error::Select the main branch to deploy."
+            exit 1
+          fi
+          if [[ -z "$ACCOUNT" || -z "$WORKER" || "$HAS_TOKEN" != true ]]; then
+            echo "::error::Set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_WORKER_NAME in Actions variables and CLOUDFLARE_API_TOKEN in Actions secrets. See README.md."
+            exit 1
+          fi
+
+  verify:
+    needs: target
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:ui
+      - name: Reject a superseded main revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [[ "$latest" != "$GITHUB_SHA" ]]; then
+            echo "::error::main has changed. Start a new deployment for the latest commit."
+            exit 1
+          fi
+      - name: Upload, apply pending D1 migrations, deploy and verify MCP
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_WORKER_NAME: ${{ vars.CLOUDFLARE_WORKER_NAME }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: node scripts/deploy-mcp.mjs
