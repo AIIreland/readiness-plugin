@@ -1,11 +1,10 @@
 # Deployment and account setup
 
-## Khimba application domains
+## AI Ireland production target
 
-Use one first-level subdomain of `khimba.ai` per Cloudflare app. AI Ireland uses
-`aiireland.khimba.ai` (DNS hostnames are case-insensitive). Add each app as a
-Cloudflare Worker Custom Domain, with its own routing, access controls and
-identity-provider callback URLs.
+Use [the cutover guide](ai-ireland-cutover.md) for https://mcp.aiireland.ie/mcp. Keep the existing service active until verification succeeds. The previous deployment evidence below applies only to Khimba.
+
+## Historical Khimba application domains
 
 On 19 October 2026, `khimba.ai` was added to Cloudflare's Free plan in account
 `d015181a46d41c84d1826adfa15fb00b`, zone `e0f39ef35dd80baa44a0b1485eaa1bde`.

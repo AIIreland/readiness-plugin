@@ -1,8 +1,12 @@
 # OpenAI conformance evidence
 
+## AI Ireland production target
+
+Use [the cutover guide](ai-ireland-cutover.md) for https://mcp.aiireland.ie/mcp. Keep the existing service active until verification succeeds. The previous deployment evidence below applies only to Khimba.
+
 ## Prepared production origin — 19 October 2026
 
-`wrangler.production.jsonc` targets `https://aiireland.khimba.ai` for the public
+The October configuration targeted `https://aiireland.khimba.ai` for the public
 origin and the component origin unique to AI Ireland. Staging retains its
 workers.dev origin. The [official OpenAI reference](https://developers.openai.com/plugins/reference)
 was rechecked on 19 October: resource `_meta.ui.domain` declares the dedicated

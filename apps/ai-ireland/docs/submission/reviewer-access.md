@@ -1,9 +1,16 @@
 # Reviewer access worksheet
 
+## AI Ireland production target
+
+Use [the cutover guide](../ai-ireland-cutover.md) for https://mcp.aiireland.ie/mcp. Keep the existing service active until verification succeeds. The previous deployment evidence below applies only to Khimba.
+
 Complete these fields in OpenAI **Review information → Review details**, not in
 the plugin ZIP. This worksheet intentionally contains no account credentials.
 
-- Final production login URL: `https://aiireland.khimba.ai/account/login`
+- AI Ireland login target after Auth0 setup: `https://mcp.aiireland.ie/account/login`
+
+## Previous reviewer evidence
+
 - Environment: promoted EU-2 Auth0 tenant, with a dedicated AI Ireland Production
   client and database connection. Other apps share the tenant; production
   website login/save/export/deletion and verification-email delivery are verified.

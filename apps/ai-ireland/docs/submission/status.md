@@ -1,5 +1,9 @@
 # Submission preparation status — 22 October 2026
 
+## AI Ireland production target
+
+Use [the cutover guide](../ai-ireland-cutover.md) for https://mcp.aiireland.ie/mcp. Keep the existing service active until verification succeeds. The previous deployment evidence below applies only to Khimba.
+
 ## Current status: submitted for review
 
 On 22 October 2026 at approximately 21:14 UTC, the owner explicitly approved the
@@ -59,7 +63,7 @@ or published by OpenAI. The disposable website account lifecycle is verified;
 production ChatGPT guest interactions have been exercised and the owner reports
 iPhone success. The remaining authenticated/recovery/isolation tests are pending.**
 
-## Current public deployment
+## Historical Khimba deployment
 
 - Website: [aiireland.khimba.ai](https://aiireland.khimba.ai).
 - Assessment: [production preview](https://aiireland.khimba.ai/preview).
@@ -222,7 +226,7 @@ The review branch is [PR #1](https://github.com/steven-khimba/aiwards/pull/1).
 ## Regeneration
 
 ```sh
-pnpm package:plugin --origin https://aiireland.khimba.ai --publisher "Steven Kearney" --email support@khimba.ai --draft
+pnpm package:plugin --origin https://mcp.aiireland.ie --draft
 pnpm check:submission --network --output dist/submission/production-preflight.json
 ```
 

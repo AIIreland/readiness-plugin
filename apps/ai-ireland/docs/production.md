@@ -1,5 +1,9 @@
 # Production environment
 
+## AI Ireland production target
+
+Use [the cutover guide](ai-ireland-cutover.md) for https://mcp.aiireland.ie/mcp. Keep the existing service active until verification succeeds. The previous deployment evidence below applies only to Khimba.
+
 ## State and resources
 
 Infrastructure was provisioned and the Worker deployed on 19 October 2026.

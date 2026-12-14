@@ -2,7 +2,7 @@
 
 AI Ireland helps individuals and companies assess how they use generative AI. Six questions lead to a readiness stage and a practical 30-day plan. The illustrated assessment saves completed results for guests. Keep the private recovery key to export or delete them.
 
-[Try the assessment](https://aiireland.khimba.ai/preview) · [Application guide](apps/ai-ireland/README.md) · [Architecture](apps/ai-ireland/docs/architecture.md)
+[Production cutover](apps/ai-ireland/docs/ai-ireland-cutover.md) · [Application guide](apps/ai-ireland/README.md) · [Architecture](apps/ai-ireland/docs/architecture.md)
 
 ## Run locally
 
