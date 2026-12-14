@@ -1,0 +1,193 @@
+@import '@kimba-ai/design-tokens/tokens.css';
+
+/* Shared interaction baseline. Products keep layout and domain-specific visuals. */
+:where(button, select, summary, input:not([type='checkbox'], [type='radio'], [type='range'])) {
+  min-height: var(--kimba-target);
+}
+:where(button, [role='button']) {
+  min-width: var(--kimba-target);
+}
+:where(button, a, input, select, textarea, summary):focus-visible {
+  outline: 3px solid var(--kimba-focus);
+  outline-offset: 3px;
+}
+
+.kimba-shell {
+  font: 400 var(--kimba-text-body)/1.5 var(--kimba-font);
+  color: var(--kimba-ink);
+  background: var(--kimba-paper);
+  min-width: 0;
+}
+
+.kimba-shell *,
+.kimba-shell *::before,
+.kimba-shell *::after {
+  box-sizing: border-box;
+}
+.kimba-shell button,
+.kimba-shell input,
+.kimba-shell textarea,
+.kimba-shell select {
+  font: inherit;
+}
+.kimba-shell :focus-visible {
+  outline: 3px solid var(--kimba-focus);
+  outline-offset: 3px;
+}
+.kimba-product-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--kimba-content-gap);
+  padding: var(--kimba-panel-padding) 0;
+}
+.kimba-product-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+}
+.kimba-product-name img {
+  object-fit: contain;
+}
+.kimba-family,
+.kimba-secondary {
+  color: var(--kimba-muted);
+}
+.kimba-button {
+  min-height: var(--kimba-target);
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: var(--kimba-radius-control);
+  font-weight: 600;
+  cursor: pointer;
+}
+.kimba-button-primary {
+  color: var(--kimba-on-primary);
+  background: var(--kimba-primary);
+}
+.kimba-button-primary:hover:not(:disabled) {
+  background: var(--kimba-primary-hover);
+}
+.kimba-button-secondary {
+  color: var(--kimba-ink);
+  background: var(--kimba-surface);
+  border-color: var(--kimba-line);
+}
+.kimba-button-quiet {
+  color: var(--kimba-ink);
+  background: transparent;
+}
+.kimba-button-danger {
+  color: var(--kimba-danger);
+  border-color: var(--kimba-danger);
+  background: var(--kimba-surface);
+}
+.kimba-button:disabled,
+.kimba-choice:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.kimba-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: var(--kimba-content-gap);
+}
+.kimba-choice {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: var(--kimba-content-gap);
+  min-height: var(--kimba-target);
+  padding: var(--kimba-panel-padding);
+  color: var(--kimba-ink);
+  background: var(--kimba-surface);
+  border: 1px solid var(--kimba-line);
+  border-radius: var(--kimba-radius-card);
+  text-align: center;
+  cursor: pointer;
+}
+.kimba-choice[aria-pressed='true'] {
+  background: var(--kimba-tint);
+  border-color: var(--kimba-primary);
+  box-shadow: inset 0 0 0 1px var(--kimba-primary);
+}
+.kimba-choice img {
+  max-width: 100%;
+  object-fit: contain;
+}
+.kimba-choice-title {
+  font-size: var(--kimba-text-lead);
+  font-weight: 600;
+}
+.kimba-progress ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: var(--kimba-content-gap) 0 var(--kimba-section-gap);
+}
+.kimba-progress li {
+  flex: 1;
+  min-width: 100px;
+  padding-top: 10px;
+  border-top: 3px solid var(--kimba-line);
+  color: var(--kimba-muted);
+}
+.kimba-progress li[aria-current='step'],
+.kimba-progress li[data-complete='true'] {
+  border-color: var(--kimba-primary);
+  color: var(--kimba-ink);
+}
+.kimba-notice {
+  padding: var(--kimba-panel-padding);
+  border-radius: var(--kimba-radius-control);
+  background: var(--kimba-tint);
+}
+.kimba-notice-error {
+  color: var(--kimba-danger);
+  border: 1px solid currentColor;
+}
+.kimba-empty {
+  text-align: center;
+  padding: var(--kimba-section-gap) var(--kimba-panel-padding);
+}
+.kimba-empty img {
+  max-width: 100%;
+  object-fit: contain;
+}
+.kimba-empty p {
+  color: var(--kimba-muted);
+  max-width: 48ch;
+  margin-inline: auto;
+}
+.kimba-disclosure {
+  border-block-end: 1px solid var(--kimba-line);
+  padding-block: 12px;
+}
+.kimba-disclosure summary {
+  cursor: pointer;
+  min-height: var(--kimba-target);
+  display: flex;
+  align-items: center;
+}
+.kimba-dialog {
+  color: var(--kimba-ink);
+  background: var(--kimba-surface);
+  border: 1px solid var(--kimba-line);
+  border-radius: var(--kimba-radius-panel);
+  padding: var(--kimba-section-gap);
+  width: min(560px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+}
+.kimba-dialog header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+}
+.kimba-dialog::backdrop {
+  background: var(--kimba-scrim);
+}

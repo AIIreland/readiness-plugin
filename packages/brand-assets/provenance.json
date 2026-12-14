@@ -1,0 +1,58 @@
+[
+  {
+    "file": "illustrations/company-readiness.webp",
+    "sha256": "b127b58d73df07fa66ebf0c9d6e0f4a0875fb4318709e9f703d1448a45621c2b",
+    "provenance": "AI Ireland original generated artwork; source retained in the import commit",
+    "sourceFile": "source/company-readiness.png",
+    "sourceSha256": "2afd6954e08b122b5aff0ff188da274c1b8bea888de350b3966ece6d363ff70b"
+  },
+  {
+    "file": "illustrations/personal-readiness.webp",
+    "sha256": "f8164a2ba78773a0004d8c002db4335bdf7bba1071ed6be39cb80176663dc485",
+    "provenance": "AI Ireland original generated artwork; source retained in the import commit",
+    "sourceFile": "source/personal-readiness.png",
+    "sourceSha256": "b2d1b214972d0b78d861be5b87db85080fbda954c1e43490e5c9cbc9f83a6935"
+  },
+  {
+    "file": "illustrations/question-access.webp",
+    "sha256": "b981a628e2c8ad0928368e35dd42dad30f4dd7792c365618dd610ae305c0dd10",
+    "provenance": "AI Ireland original generated artwork; source retained in the import commit",
+    "sourceFile": "source/question-access.png",
+    "sourceSha256": "3043586287d233e9f185b0508bdae6e02b6db6b4b3fe458ef3b7de0f4a061be5"
+  },
+  {
+    "file": "illustrations/question-checking.webp",
+    "sha256": "2bd7adc0a5635a27afa2ebaebcf9c4f3d19d4898ccd34890e319ca76ddc8a32c",
+    "provenance": "AI Ireland original generated artwork; source retained in the import commit",
+    "sourceFile": "source/question-checking.png",
+    "sourceSha256": "50737340f18646dc4d9752d4cb2fc63b2661d29a5a46fc41f411218dd0fb8e71"
+  },
+  {
+    "file": "illustrations/question-improvement.webp",
+    "sha256": "5c3764e0ca386fc99fb7400f89626282b28096ee5b5160dda5b0119a5747ed91",
+    "provenance": "AI Ireland original generated artwork; source retained in the import commit",
+    "sourceFile": "source/question-improvement.png",
+    "sourceSha256": "ad3ce77391730d4327c2aa5e1b3d37621c4df864309bc6bcd5c7e24d3f1ce275"
+  },
+  {
+    "file": "illustrations/question-prompting.webp",
+    "sha256": "4af446505f9e7b5bb8110ac60b73d949664027018f3d1dc2a738e05e319e96c4",
+    "provenance": "AI Ireland original generated artwork; source retained in the import commit",
+    "sourceFile": "source/question-prompting.png",
+    "sourceSha256": "cc6f2ffe601897cd27355571c529ff27b6fa3ca615a75eef46a024c1b156b5d9"
+  },
+  {
+    "file": "illustrations/question-safety.webp",
+    "sha256": "082025858addd60fe6de954959b1aa410ab42f84992e793c3f23961c76d2cbba",
+    "provenance": "AI Ireland original generated artwork; source retained in the import commit",
+    "sourceFile": "source/question-safety.png",
+    "sourceSha256": "a91bd1c0e338ec2b43c0e794525b21cfc79e2c05caa989e75d47bcf28c65ae52"
+  },
+  {
+    "file": "illustrations/question-use.webp",
+    "sha256": "6f17a186b95e22c9b159054ec96e48c237c9185c251894fa6b75e6e8bab84771",
+    "provenance": "AI Ireland original generated artwork; source retained in the import commit",
+    "sourceFile": "source/question-use.png",
+    "sourceSha256": "213c16761e444d2a17ca4b320af644772d4f6828dc1a93cdce8d5772b0c8544d"
+  }
+]

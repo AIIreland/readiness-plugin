@@ -1,0 +1,89 @@
+:root {
+  color-scheme: light dark;
+  --kimba-font: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --kimba-paper: light-dark(#f7f7f7, #171717);
+  --kimba-surface: light-dark(#ffffff, #202020);
+  --kimba-ink: light-dark(#202020, #ededed);
+  --kimba-muted: light-dark(#606060, #b8b8b8);
+  --kimba-line: light-dark(#dcdcdc, #444444);
+  --kimba-tint: light-dark(#f1f1f1, #2b2b2b);
+  --kimba-primary: light-dark(#146b4d, #a0e6bd);
+  --kimba-primary-hover: light-dark(#0d563c, #b9efd0);
+  --kimba-on-primary: light-dark(#ffffff, #173c28);
+  --kimba-clay: light-dark(#85543f, #e9b49c);
+  --kimba-danger-fill: #a12222;
+  --kimba-danger: light-dark(#a12222, #ffb5b5);
+  --kimba-focus: light-dark(#1558bc, #a8c7fa);
+  --kimba-success: light-dark(#326451, #94d4b7);
+  --kimba-success-soft: light-dark(#e9f2ed, #203b33);
+  --kimba-warning: light-dark(#79551e, #f0c782);
+  --kimba-warning-soft: light-dark(#fcf3e3, #3b3020);
+  --kimba-warning-line: light-dark(#e9d6b8, #75603b);
+  --kimba-danger-soft: light-dark(#fff0ee, #412927);
+  --kimba-hero: #202020;
+  --kimba-hero-detail: #383838;
+  --kimba-on-hero: #fff;
+  --kimba-on-hero-muted: #d0d0d0;
+  --kimba-plot-current: light-dark(#076d79, #74d5dd);
+  --kimba-plot-earlier: light-dark(#7855ad, #c4abef);
+  --kimba-plot-soft: light-dark(#f1f1f1, #2b2b2b);
+  --kimba-plot-range: light-dark(#c5e5e5, #355856);
+  --kimba-reference-band: light-dark(#b7cbb2, #82a88c);
+  --kimba-highlight: light-dark(#ffe6a3, #584510);
+  --kimba-highlight-line: light-dark(#806315, #e8c76e);
+  --kimba-shadow: color-mix(in srgb, var(--kimba-ink) 8%, transparent);
+  --kimba-scrim: rgb(0 0 0 / 0.45);
+  --kimba-print-paper: #fff;
+  --kimba-print-ink: #000;
+  --kimba-text-caption: 12px;
+  --kimba-text-control: 14px;
+  --kimba-text-body: 16px;
+  --kimba-text-lead: 18px;
+  --kimba-text-title: 24px;
+  --kimba-text-step: 28px;
+  --kimba-text-display: 32px;
+  --kimba-space-1: 4px;
+  --kimba-space-2: 8px;
+  --kimba-space-3: 12px;
+  --kimba-space-4: 16px;
+  --kimba-space-5: 20px;
+  --kimba-space-6: 24px;
+  --kimba-space-8: 32px;
+  --kimba-content-gap: 8px;
+  --kimba-section-gap: 16px;
+  --kimba-panel-padding: 12px;
+  --kimba-page-padding: clamp(12px, 2vw, 24px);
+  --kimba-radius-control: 12px;
+  --kimba-radius-small: 8px;
+  --kimba-radius-card: 16px;
+  --kimba-radius-panel: 24px;
+  --kimba-target: 44px;
+  --kimba-motion: 180ms;
+  --kimba-motion-enter: 420ms;
+  --kimba-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-kimba-theme='light'],
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+[data-kimba-theme='dark'],
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+.kimba-embedded {
+  --kimba-paper: var(--color-background-primary, light-dark(#f7f7f7, #171717));
+  --kimba-surface: var(--color-background-secondary, light-dark(#ffffff, #202020));
+  --kimba-ink: var(--color-text-primary, light-dark(#202020, #ededed));
+  --kimba-muted: var(--color-text-secondary, light-dark(#606060, #b8b8b8));
+  --kimba-line: var(--color-border-primary, light-dark(#dcdcdc, #444444));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --kimba-motion: 0ms;
+    --kimba-motion-enter: 0ms;
+  }
+}

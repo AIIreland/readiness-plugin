@@ -1,0 +1,9 @@
+{
+  "name": "@kimba-ai/typescript-config",
+  "version": "0.1.0",
+  "private": true,
+  "exports": {
+    "./strict.json": "./strict.json",
+    "./react.json": "./react.json"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "verbatimModuleSyntax": true,
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
+    "paths": {
+      "@ai-ireland/contracts": ["./../../packages/ai-ireland-contracts/src/index.ts"],
+      "@ai-ireland/domain": ["./../../packages/ai-ireland-domain/src/index.ts"],
+      "@ai-ireland/application": ["./../../packages/ai-ireland-application/src/index.ts"],
+      "@ai-ireland/adapters": ["./../../packages/ai-ireland-adapters/src/index.ts"]
+    }
+  },
+  "extends": "@kimba-ai/typescript-config/strict.json"
+}

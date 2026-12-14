@@ -1,0 +1,14 @@
+{
+  "name": "@kimba-ai/brand-assets",
+  "version": "0.1.0",
+  "private": true,
+  "exports": {
+    "./illustrations/*": "./illustrations/*",
+    "./provenance.json": "./provenance.json"
+  },
+  "files": [
+    "illustrations",
+    "source",
+    "provenance.json"
+  ]
+}

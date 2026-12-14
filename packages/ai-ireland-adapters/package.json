@@ -1,0 +1,22 @@
+{
+  "name": "@ai-ireland/adapters",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@ai-ireland/application": "workspace:*",
+    "@modelcontextprotocol/server": "2.3.1",
+    "@cloudflare/workers-oauth-provider": "1.2.3",
+    "@openai/mcp-extensions": "0.2.0",
+    "@ai-ireland/contracts": "workspace:*",
+    "@ai-ireland/domain": "workspace:*",
+    "zod": "4.6.7",
+    "@modelcontextprotocol/ext-apps": "2.0.3",
+    "jose": "6.2.12"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261016.1",
+    "@types/node": "26.6.5"
+  }
+}
