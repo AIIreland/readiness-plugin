@@ -33,14 +33,14 @@
     "UI_ORIGIN": "https://mcp.aiireland.ie",
     "AUTH0_DOMAIN": "",
     "AUTH0_CLIENT_ID": "",
-    "SUPPORT_EMAIL": "",
-    "PUBLISHER_NAME": ""
+    "SUPPORT_EMAIL": "mark@aiireland.ie",
+    "PUBLISHER_NAME": "AI Ireland"
   },
   "google": "Optional. Use publisher-owned production Google OAuth credentials; Auth0 development keys are not production configuration.",
   "publisher": {
-    "name": null,
-    "supportAndPrivacyEmail": null,
-    "openaiIdentityVerification": "pending"
+    "name": "AI Ireland",
+    "supportAndPrivacyEmail": "mark@aiireland.ie",
+    "openaiIdentityVerification": "business approved"
   },
   "workerSecretNames": ["SESSION_SECRET", "AUTH0_CLIENT_SECRET"],
   "email": {

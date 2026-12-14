@@ -42,15 +42,15 @@ not evidence of completed end-to-end production authentication.
 The [AI Ireland production client](submission/mcp.production.json) targets `https://mcp.aiireland.ie/mcp`. Build the draft from the repository root and compare the generated `apps/ai-ireland/dist/plugin/mcp.json` with that file. Keep the existing listing unchanged until the new hostname, publisher, support mailbox, authentication and widget have been verified.
 
 ```sh
-pnpm package:plugin --origin https://mcp.aiireland.ie --draft
+pnpm package:plugin --origin https://mcp.aiireland.ie --publisher "AI Ireland" --email mark@aiireland.ie --draft
 pnpm check:submission --network
 ```
 
-The draft omits unconfirmed publisher and support details. `dist/submission-readiness.json` and
+The draft identifies AI Ireland as the publisher and uses mark@aiireland.ie for support and privacy. `dist/submission-readiness.json` and
 `dist/submission/production-preflight.json` describe missing inputs and live checks.
 The read-only preflight never saves, exports private data or deletes anything.
 A nonzero exit is expected while the production endpoint is closed, the complete
-walkthrough URL is missing or publisher details remain unconfirmed.
+walkthrough URL is missing or inbox monitoring remains unconfirmed.
 
 Build a final package only with the real publisher and monitored address; add
 `--demo-url https://YOUR_ACCESSIBLE_RECORDING_URL` once the full walkthrough exists.

@@ -28,6 +28,8 @@ if (!values.draft && (!values.publisher || !values.email))
   throw new Error(
     'Provide --publisher "Legal publisher name" and --email support@your-real-domain, or use --draft.',
   );
+const website =
+  origin.origin === 'https://mcp.aiireland.ie' ? 'https://aiireland.ie' : origin.origin;
 const publisher =
   values.publisher === undefined
     ? 'Publisher confirmation required'
@@ -92,8 +94,8 @@ const manifest = {
   version,
   description:
     'Understand your generative AI readiness and build confidence with a practical 30-day action plan.',
-  author: { name: publisher, ...(email === undefined ? {} : { email }), url: origin.origin },
-  homepage: origin.origin,
+  author: { name: publisher, ...(email === undefined ? {} : { email }), url: website },
+  homepage: website,
   keywords: ['ai-readiness', 'learning', 'productivity'],
   extensions: {
     'com.openai': {
@@ -105,7 +107,7 @@ const manifest = {
         developerName: publisher,
         category: source.category,
         capabilities: ['Read assessments', 'Save and delete owned assessments'],
-        websiteURL: origin.origin,
+        websiteURL: website,
         supportURL: `${origin.origin}/support`,
         privacyPolicyURL: `${origin.origin}/privacy`,
         termsOfServiceURL: `${origin.origin}/terms`,

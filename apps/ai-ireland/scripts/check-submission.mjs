@@ -61,7 +61,7 @@ const config = z
   .parse(JSON.parse(await readFile(`${folder}/mcp.json`, 'utf8')));
 
 const extension = manifest.extensions['com.openai'];
-const origin = new URL(values.origin ?? extension.interface.websiteURL);
+const origin = new URL(values.origin ?? config.mcpServers['ai-ireland'].url.replace(/\/mcp$/, ''));
 if (
   origin.protocol !== 'https:' ||
   origin.username ||
@@ -80,8 +80,14 @@ check(
   manifest.author.name !== 'Publisher confirmation required' && manifest.author.email !== undefined,
   'Confirm the legal publisher, monitored email and OpenAI verification separately.',
 );
+const website =
+  origin.origin === 'https://mcp.aiireland.ie' ? 'https://aiireland.ie' : origin.origin;
+check(
+  'websiteURL',
+  extension.interface.websiteURL === website,
+  'Use the publisher website for this release.',
+);
 for (const [name, path] of Object.entries({
-  websiteURL: '',
   supportURL: '/support',
   privacyPolicyURL: '/privacy',
   termsOfServiceURL: '/terms',

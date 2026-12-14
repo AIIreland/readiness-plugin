@@ -65,5 +65,5 @@
     "commerce": false,
     "commerce_description": "The plugin provides assessments and neutral learning guidance. It does not sell training or services, show prices, promote paid upgrades or initiate checkout."
   },
-  "releaseNotes": "Initial public-review candidate: personal and company readiness assessments with a versioned rubric and practical plans; private guest recovery, optional explicit account linking, private exports and typed deletion. Known desktop host limitation: an initial component load may require one Retry; browser and text fallbacks are available. Dedicated reviewer login, authenticated MCP history and website data-lifecycle flows were verified. Native iOS verification is pending."
+  "releaseNotes": "AI Ireland offers six-question personal and company assessments with practical 30-day plans. Guests can recover, export and delete results with a private key. Account features and desktop and mobile host checks are pending for this deployment."
 }

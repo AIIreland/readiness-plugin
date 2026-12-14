@@ -1,5 +1,9 @@
 # OpenAI conformance evidence
 
+## Publisher check on 14 December 2026
+
+OpenAI Platform showed business verification approved for AI Ireland. The draft uses AI Ireland as author and developer, https://aiireland.ie as the company website and mark@aiireland.ie as the proposed support and privacy contact. Confirm mailbox monitoring before distribution. Business verification does not establish plugin approval. The production tool scan, authenticated flows and host tests remain pending. See [OpenAI review requirements](https://developers.openai.com/plugins/deploy/app-review).
+
 ## AI Ireland production target
 
 Use [the cutover guide](ai-ireland-cutover.md) for https://mcp.aiireland.ie/mcp. Keep the existing service active until verification succeeds. The previous deployment evidence below applies only to Khimba.

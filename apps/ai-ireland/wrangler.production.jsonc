@@ -37,7 +37,8 @@
     "UI_ORIGIN": "https://mcp.aiireland.ie",
     "AUTH0_DOMAIN": "",
     "AUTH0_CLIENT_ID": "",
-    "SUPPORT_EMAIL": "",
+    "SUPPORT_EMAIL": "mark@aiireland.ie",
+    "PUBLISHER_NAME": "AI Ireland",
   },
   "d1_databases": [
     {

@@ -226,7 +226,7 @@ The review branch is [PR #1](https://github.com/steven-khimba/aiwards/pull/1).
 ## Regeneration
 
 ```sh
-pnpm package:plugin --origin https://mcp.aiireland.ie --draft
+pnpm package:plugin --origin https://mcp.aiireland.ie --publisher "AI Ireland" --email mark@aiireland.ie --draft
 pnpm check:submission --network --output dist/submission/production-preflight.json
 ```
 
