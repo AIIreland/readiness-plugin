@@ -13,7 +13,7 @@ Management API grant, outbound email and end-to-end identity tests.
 
 ## Production domain reservation — 19 October 2026
 
-`aiireland.khimba.ai` is reserved for the isolated production environment in
+`aiireland.khimba.ai` was reserved for the previous production environment in
 [production.md](production.md). This supersedes the earlier plan to change
 staging's origin. `wrangler.staging.jsonc` retains
 `https://ai-ireland-staging.stevenkearney.workers.dev` for public/component origins.

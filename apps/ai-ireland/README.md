@@ -46,11 +46,11 @@ The guest assessment is deployed at [the staging preview](https://ai-ireland-sta
 
 ## Submission preparation
 
-`pnpm package:plugin --origin https://aiireland.khimba.ai --publisher "Steven Kearney" --email support@khimba.ai --draft` builds the preparation ZIP using the owner-confirmed individual publisher and support/privacy contact. `pnpm check:submission --network` validates the local package and probes only public read-only endpoints; missing publisher/video details or closed ingress remain pending. See [current submission status](docs/submission/status.md), [the submission runbook](docs/submission.md), [walkthrough](docs/submission/walkthrough.md) and [reviewer-access worksheet](docs/submission/reviewer-access.md). Final publication is separate from local packaging.
+`pnpm package:plugin --origin https://mcp.aiireland.ie --draft` builds the AI Ireland draft ZIP. Confirm the publisher, support inbox, TLS, and hosted widget before distribution. `pnpm check:submission --network` validates the local package and probes only public read-only endpoints; missing publisher/video details or closed ingress remain pending. See [current submission status](docs/submission/status.md), [the submission runbook](docs/submission.md), [walkthrough](docs/submission/walkthrough.md) and [reviewer-access worksheet](docs/submission/reviewer-access.md). Final publication is separate from local packaging.
 
 ## Production preparation
 
-The local `wrangler.jsonc` uses **placeholder resource IDs**; `wrangler.staging.jsonc` configures the deployed test environment. `wrangler.production.jsonc` configures separate production resources, now live at [aiireland.khimba.ai](https://aiireland.khimba.ai). Guest save/export/deletion and the disposable account's real login, save/history, JSON export and permanent deletion passed live checks. Second-owner isolation and remaining authentication/host checks are still pending. See [production status and launch prerequisites](docs/production.md) for the provisioned resources, authentication setup, operational checks and domain cutover. Complete live authentication tests, actual ChatGPT/Codex host behavior, human usability, directory review, and production operations are separate launch gates; local test results do not establish them.
+Follow [AI Ireland production setup](docs/ai-ireland-cutover.md). Use `wrangler.production.jsonc` only after successful domain verification. Keep local and staging configurations separate.
 
 See [deployment and account setup](docs/deployment.md), [architecture and quality rules](docs/architecture.md), [OpenAI conformance evidence](docs/openai-conformance.md), and [submission cases](docs/submission.md).
 

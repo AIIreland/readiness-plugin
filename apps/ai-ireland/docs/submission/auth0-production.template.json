@@ -1,18 +1,18 @@
 {
-  "status": "Production publicly deployed; Cloudflare SMTP and exact Management API client grant configured; authenticated lifecycle verification pending",
+  "status": "Pending AI Ireland tenant setup. Keep authentication disabled until verified.",
   "tenant": {
-    "name": "dev-54lp7iowe62el7yt",
+    "name": null,
     "environment": "production",
     "region": "eu",
-    "isolation": "Owner chose the existing shared tenant. Production has a dedicated client/database; Management API permissions remain tenant-wide, including other applications. No users or application records copied."
+    "isolation": "Use an AI Ireland-owned tenant dedicated to this application."
   },
   "application": {
     "name": "AI Ireland Production",
-    "client_id": "9KIuiNl0k5UpXYo0lwe0B2r2Dtyra8PS",
+    "client_id": null,
     "database_connection": "AI-Ireland-Production",
     "app_type": "regular_web",
-    "callbacks": ["https://aiireland.khimba.ai/auth/callback"],
-    "allowed_logout_urls": ["https://aiireland.khimba.ai/"],
+    "callbacks": ["https://mcp.aiireland.ie/auth/callback"],
+    "allowed_logout_urls": ["https://mcp.aiireland.ie/"],
     "grant_types": ["authorization_code", "client_credentials"],
     "token_endpoint_auth_method": "client_secret_post",
     "jwt_configuration": {
@@ -20,39 +20,31 @@
     }
   },
   "managementGrant": {
-    "audience": "https://dev-54lp7iowe62el7yt.eu.auth0.com/api/v2/",
+    "audience": "https://{AI_IRELAND_AUTH0_DOMAIN}/api/v2/",
     "scope": ["read:users", "delete:users"],
-    "status": "Owner approved; persisted 2 / 280 permissions verified after dashboard reload on 2026-10-21",
-    "grantId": "cgr_s8AwULKnTw8G6oI2",
-    "tenantWideRisk": "These permissions apply across this shared tenant, including Leaving Cert Maths users. The server binds use to the authenticated owner, but credential compromise has tenant-wide impact."
+    "status": "pending"
   },
   "reviewer": {
     "access": "Dedicated disposable password-based reviewer account with synthetic data and no interactive MFA/email/SMS dependency.",
     "credentials": "Create and enter privately in Auth0 and the OpenAI Review details form. Do not add passwords or reviewer instructions to the ZIP."
   },
   "workerConfiguration": {
-    "AUTH0_DOMAIN": "dev-54lp7iowe62el7yt.eu.auth0.com",
-    "AUTH0_CLIENT_ID": "9KIuiNl0k5UpXYo0lwe0B2r2Dtyra8PS",
-    "AUTH0_CLIENT_SECRET": "Installed only as production Worker secret with Wrangler input; never commit or place in command arguments",
-    "SUPPORT_EMAIL": "support@khimba.ai",
-    "SESSION_SECRET": "Already isolated for production; preserve it during redeploys",
-    "PUBLISHER_NAME": "Steven Kearney"
+    "PUBLIC_ORIGIN": "https://mcp.aiireland.ie",
+    "UI_ORIGIN": "https://mcp.aiireland.ie",
+    "AUTH0_DOMAIN": "",
+    "AUTH0_CLIENT_ID": "",
+    "SUPPORT_EMAIL": "",
+    "PUBLISHER_NAME": ""
   },
   "google": "Optional. Use publisher-owned production Google OAuth credentials; Auth0 development keys are not production configuration.",
   "publisher": {
-    "type": "individual",
-    "name": "Steven Kearney",
-    "supportAndPrivacyEmail": "support@khimba.ai",
+    "name": null,
+    "supportAndPrivacyEmail": null,
     "openaiIdentityVerification": "pending"
   },
-  "emailProvider": {
-    "provider": "SMTP",
-    "host": "smtp.mx.cloudflare.net",
-    "port": 465,
-    "username": "api_token",
-    "from": "AI Ireland <support@khimba.ai>",
-    "credential": "Stored privately in Auth0 only; expires 2027-10-21",
-    "scope": "Tenant-wide provider; account-wide sending-only token",
-    "verification": "Direct SMTP setup check delivered to owner alias; Auth0 verification/password recovery pending"
+  "workerSecretNames": ["SESSION_SECRET", "AUTH0_CLIENT_SECRET"],
+  "email": {
+    "from": null,
+    "verification": "Configure AI Ireland transactional email and test verification and password recovery before launch."
   }
 }

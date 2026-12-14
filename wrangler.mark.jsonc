@@ -1,0 +1,59 @@
+{
+  "$schema": "apps/ai-ireland/node_modules/wrangler/config-schema.json",
+  "name": "aiireland-ready-test-61e3",
+  "assets": {
+    "directory": "apps/ai-ireland/dist/public",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none",
+  },
+  "main": "apps/ai-ireland/apps/worker/src/index.ts",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "triggers": {
+    "crons": ["*/5 * * * *"],
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "ACCOUNT_CLEANUP",
+        "class_name": "AccountCleanup",
+      },
+    ],
+  },
+  "migrations": [
+    {
+      "tag": "v1-account-cleanup",
+      "new_sqlite_classes": ["AccountCleanup"],
+    },
+  ],
+  "observability": {
+    "enabled": false,
+  },
+  "vars": {
+    "OPENAI_DOMAIN_CHALLENGE": "",
+    "PUBLIC_ORIGIN": "https://aiireland-ready-test-61e3.mark-kelly-ai.workers.dev",
+    "UI_ORIGIN": "https://aiireland-ready-test-61e3.mark-kelly-ai.workers.dev",
+    "AUTH0_DOMAIN": "",
+    "AUTH0_CLIENT_ID": "",
+    "SUPPORT_EMAIL": "",
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "aiireland-ready-test-61e3-eu",
+      "database_id": "fecc65ed-6312-4848-8687-8c9f11304f6b",
+      "migrations_dir": "apps/ai-ireland/migrations",
+    },
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "OAUTH_KV",
+      "id": "ca7c7d25d90c4c17895f0365e8b53412",
+    },
+  ],
+  "account_id": "b44287001e0a85693f7c4a03dba561e3",
+  "workers_dev": true,
+  "preview_urls": false,
+}

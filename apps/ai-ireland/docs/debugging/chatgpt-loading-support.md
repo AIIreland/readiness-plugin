@@ -38,7 +38,7 @@ Fresh account-linked execution and the independent iPhone check remain pending.
 4. The render tool prepares `{ "view": { "screen": "welcome" } }`, but the host shows **Couldn’t display AI Ireland Production** and **This response couldn’t load**.
 5. In the paired test, one host **Try again** mounted the illustrated welcome without another observed Worker request. No assessment was completed or saved.
 
-Current production endpoint: `https://aiireland.khimba.ai/mcp`.
+AI Ireland production target: `https://mcp.aiireland.ie/mcp`. Confirm the cutover before testing.
 
 Custom plugin: `plugin_asdk_app_6ad90b0dea048191a25303d090f7f5bd`.
 App: `asdk_app_6ad90b0dea048191a25303d090f7f5bd`.

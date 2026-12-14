@@ -39,17 +39,14 @@ records the promoted tenant and dedicated production client/database. Management
 API access, outbound email and live identity tests remain pending; this file is
 not evidence of completed end-to-end production authentication.
 
-The owner confirmed individual publisher **Steven Kearney** and support/privacy
-contact **support@khimba.ai**. OpenAI identity verification remains pending. Build
-an explicitly labelled preparation artifact while the remaining launch gates are open:
+The [AI Ireland production client](submission/mcp.production.json) targets `https://mcp.aiireland.ie/mcp`. Build the draft from the repository root and compare the generated `apps/ai-ireland/dist/plugin/mcp.json` with that file. Keep the existing listing unchanged until the new hostname, publisher, support mailbox, authentication and widget have been verified.
 
 ```sh
-pnpm package:plugin --origin https://aiireland.khimba.ai --publisher "Steven Kearney" --email support@khimba.ai --draft
+pnpm package:plugin --origin https://mcp.aiireland.ie --draft
 pnpm check:submission --network
 ```
 
-The draft ZIP contains the confirmed name/contact; this is not proof of OpenAI
-verification or mailbox delivery. `dist/submission-readiness.json` and
+The draft omits unconfirmed publisher and support details. `dist/submission-readiness.json` and
 `dist/submission/production-preflight.json` describe missing inputs and live checks.
 The read-only preflight never saves, exports private data or deletes anything.
 A nonzero exit is expected while the production endpoint is closed, the complete

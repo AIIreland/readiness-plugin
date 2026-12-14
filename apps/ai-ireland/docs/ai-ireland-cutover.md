@@ -1,0 +1,11 @@
+# AI Ireland production cutover
+
+The target is https://mcp.aiireland.ie/mcp on the existing Worker `aiireland-ready-test-61e3` in Mark Kelly AI. The Worker name stays the same to preserve its Durable Object namespace.
+
+1. Compare both assigned Cloudflare servers with live WordPress DNS, including the wildcard, both apex addresses and all mail and verification records. Keep WordPress and mail DNS-only. Recheck DS records. Obtain explicit owner approval before changing nameservers. Retain the WordPress zone for rollback.
+2. After zone activation, attach only mcp.aiireland.ie as a Worker Custom Domain. An explicit hostname overrides the wildcard. Keep workers.dev enabled. Verify the certificate and https://mcp.aiireland.ie/health before setting both PUBLIC_ORIGIN and UI_ORIGIN to https://mcp.aiireland.ie.
+3. Preserve DB, OAUTH_KV, ACCOUNT_CLEANUP, SESSION_SECRET and the cleanup schedule. Keep sign-in disabled until the dedicated tenant, verified email and account lifecycle checks in [the template](submission/auth0-production.template.json) are ready. Confirm publisher, support inbox, privacy policy and domain challenge before sharing.
+4. Use the manual Deploy MCP Server workflow on reviewed main. Confirm the account and Worker variables and store CLOUDFLARE_API_TOKEN in GitHub Actions secrets. The workflow reuses live bindings. Verify health, MCP initialization, the 16 tools, both assessments, widget rendering in an agent, guest export and deletion, WordPress and email DNS.
+5. Disable workers.dev only once all checks pass and clients have moved. The app's wrangler.production.jsonc describes this final state. The root wrangler.mark.jsonc is for bootstrap only. Avoid applying either file over later dashboard settings without comparing live variables and bindings.
+
+For rollback, re-enable workers.dev first and restore both previous origins and the last verified Worker version. Remove the custom domain only if required. Restore ns1.wordpress.com, ns2.wordpress.com and ns3.wordpress.com at the registrar if the DNS switch fails, coordinating DNSSEC and allowing for caches. Worker rollback leaves D1 migrations in place. Preserve deletions and check schema compatibility before rolling back code.
